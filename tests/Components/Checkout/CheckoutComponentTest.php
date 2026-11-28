@@ -72,6 +72,22 @@ final class CheckoutComponentTest extends WebTestCase
         self::assertEmailCount(1);
     }
 
+    public function testGuestPasswordTypedBeforeTheOtherFieldsStillCreatesTheAccount(): void
+    {
+        $checkout = $this->guestCheckout();
+        $email = 'nouveau-client-'.bin2hex(random_bytes(4)).'@example.com';
+
+        // Saisie champ par champ, comme dans le navigateur : chaque changement relance un rendu du composant,
+        // et un champ mot de passe revient vide au rendu. Le compte n'était pas créé, sans aucun message.
+        $checkout->set('checkout.password', 'MotDePasse-2026!');
+        foreach (['email' => $email] + self::IDENTITY as $field => $value) {
+            $checkout->set('checkout.'.$field, $value);
+        }
+        $checkout->call('saveGuest');
+
+        self::assertInstanceOf(User::class, $this->entityManager()->getRepository(User::class)->findOneBy(['email' => $email]));
+    }
+
     public function testGuestAccountFollowsThePasswordPolicy(): void
     {
         $checkout = $this->guestCheckout();
