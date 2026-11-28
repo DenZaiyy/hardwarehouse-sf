@@ -1,7 +1,6 @@
+{% import 'user/_macros.html.twig' as account %}
 {% set user = app.user %}
-{% set name = user.username ?: user.email %}
-{% set words = name|split(' ')|filter(word => word is not empty) %}
-{% set initials = words|length > 1 ? words|first|first ~ words|last|first : name|slice(0, 2) %}
+{% set initials = account.initials(user.username ?: user.email) %}
 
 <nav class="w-full shrink-0 rounded-xl border border-secondary bg-white p-4 lg:w-70" aria-label="{{ 'user.account.menu.label'|trans }}">
     <div class="flex items-center gap-3 pb-3">

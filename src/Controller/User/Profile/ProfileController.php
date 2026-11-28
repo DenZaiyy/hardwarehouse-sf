@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Enum\AddressType;
 use App\Form\User\ChangePasswordFormType;
 use App\Form\User\UpdateInfosFormType;
+use App\Repository\OrderRepository;
 use App\Service\ImageUploadService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -35,17 +36,14 @@ class ProfileController extends AbstractController
     }
 
     #[Route('', name: 'index', options: ['sitemap' => true])]
-    public function index(): Response
+    public function index(OrderRepository $orders): Response
     {
         $user = $this->checkCurrentUser($this->getUser());
 
-        $deliveryDefaultAddress = $this->em->getRepository(Address::class)->findOneBy(['user' => $user, 'is_default' => true, 'type' => AddressType::DELIVERY]);
-        $billingDefaultAddress = $this->em->getRepository(Address::class)->findOneBy(['user' => $user, 'is_default' => true, 'type' => AddressType::BILLING]);
-
         return $this->render('user/profile/index.html.twig', [
             'user' => $user,
-            'deliveryDefaultAddress' => $deliveryDefaultAddress,
-            'billingDefaultAddress' => $billingDefaultAddress,
+            'deliveryDefaultAddress' => $this->em->getRepository(Address::class)->findOneBy(['user' => $user, 'is_default' => true, 'type' => AddressType::DELIVERY]),
+            'lastOrder' => $orders->findLatestForCustomer($user),
         ]);
     }
 

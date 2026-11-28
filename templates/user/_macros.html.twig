@@ -1,0 +1,8 @@
+{#
+    Initiales du compte, pour l'avatar du menu et celui du profil : premières lettres du premier et du dernier mot du
+    pseudonyme, ou ses deux premières lettres.
+#}
+{% macro initials(name) -%}
+    {%- set words = name|split(' ')|filter(word => word is not empty) -%}
+    {{- (words|length > 1 ? words|first|first ~ words|last|first : name|slice(0, 2))|upper -}}
+{%- endmacro %}

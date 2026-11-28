@@ -61,7 +61,9 @@ user:
     profile:
         title: 'Mon profil'
         avatar: { alt: 'Votre avatar' }
-        informations: { title: 'Mes informations', email: { label: 'Adresse e-mail' }, username: { label: Pseudo }, addresses: { label: 'Adresse par défaut', default: { delivery: { label: 'Adresse de livraison par défaut' }, billing: { label: 'Adresse de facturation par défaut' } } }, password: { edit: { label: 'Modifier le mot de passe' } }, infos: { edit: { label: 'Modifier mes informations' } } }
+        informations: { title: 'Mes informations', member_since: 'Membre depuis', email: { label: 'Adresse e-mail' }, username: { label: Pseudo }, addresses: { label: 'Adresse par défaut', default: { delivery: { label: 'Adresse de livraison par défaut' }, billing: { label: 'Adresse de facturation par défaut' } } }, password: { edit: { label: 'Modifier le mot de passe' } }, infos: { edit: { label: 'Modifier mes informations' } } }
+        default_address: { none: 'Aucune adresse de livraison par défaut.', manage: 'Gérer mes adresses' }
+        last_order: { title: 'Dernière commande', all: 'Voir toutes mes commandes', none: 'Aucune commande pour le moment.' }
         addresses: { label: "Liste d'adresses", add: { label: 'Ajouter une adresse' }, address: { label: Intitulé }, empty: { label: 'Aucune adresse enregistrée' } }
     update:
         infos: { email: { label: 'Adresse email', already_exists: 'Cette adresse e-mail est déjà utilisée par un autre compte.' }, username: { label: Pseudo }, avatar: { label: Avatar }, submit: { label: 'Mettre à jour' }, not_logged: { message: 'Connectez-vous pour accéder à votre profil.' }, success: 'Vos informations ont été mises à jour.' }

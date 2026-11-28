@@ -44,6 +44,38 @@ final class ProfileControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
+    public function testProfileShowsTheDefaultDeliveryAddressAndTheLatestOrder(): void
+    {
+        $client = static::createClient();
+        $customer = $this->createUser();
+        $this->createAddress($customer)->setIsDefault(true);
+        $this->createOrder($customer);
+        $latest = $this->createOrder($customer);
+        $this->entityManager()->flush();
+        $client->loginUser($customer);
+
+        $crawler = $client->request('GET', '/fr/profile');
+
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('12 rue des Essais', $crawler->filter('.profile-default-address')->text());
+        $lastOrder = str_replace(["\u{a0}", "\u{202f}"], ' ', $crawler->filter('.profile-last-order')->text());
+        self::assertStringContainsString((string) $latest->getReference(), $lastOrder);
+        self::assertStringContainsString('124,90 €', $lastOrder);
+        self::assertStringContainsString('Membre depuis', $crawler->filter('#user-infos-displayed')->text());
+        self::assertSelectorTextContains('[aria-current="page"]', 'Mon profil');
+    }
+
+    public function testProfileWithoutAddressOrOrderSaysSo(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser());
+
+        $crawler = $client->request('GET', '/fr/profile');
+
+        self::assertStringContainsString('Aucune adresse de livraison par défaut', $crawler->filter('.profile-default-address')->text());
+        self::assertStringContainsString('Aucune commande pour le moment', $crawler->filter('.profile-last-order')->text());
+    }
+
     public function testPasswordPageBelongsToTheCustomerArea(): void
     {
         $client = static::createClient();

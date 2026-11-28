@@ -67,7 +67,9 @@ user:
     profile:
         title: 'My profile'
         avatar: { alt: 'Your avatar' }
-        informations: { title: 'My information', email: { label: 'Email address' }, username: { label: Nickname }, addresses: { label: 'Default address', default: { delivery: { label: "Default delivery address" }, billing: { label: "Default billing address" } } }, password: { edit: { label: 'Change password' } }, infos: { edit: { label: 'Edit my information' } } }
+        informations: { title: 'My information', member_since: 'Member since', email: { label: 'Email address' }, username: { label: Nickname }, addresses: { label: 'Default address', default: { delivery: { label: "Default delivery address" }, billing: { label: "Default billing address" } } }, password: { edit: { label: 'Change password' } }, infos: { edit: { label: 'Edit my information' } } }
+        default_address: { none: 'No default delivery address.', manage: 'Manage my addresses' }
+        last_order: { title: 'Latest order', all: 'View all my orders', none: 'No order yet.' }
         addresses: { label: 'Address list', add: { label: 'Add an address' }, address: { label: Title }, empty: { label: 'No addresses saved' } }
     update:
         infos: { email: { label: 'Email address', already_exists: 'The email address you entered is already being used by another user.' }, username: { label: Nickname }, avatar: { label: Avatar }, submit: { label: Update }, not_logged: { message: "Please log in to access your profile." }, success: "Your details have been updated." }
