@@ -44,6 +44,20 @@ final class ProfileControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
+    public function testPasswordPageBelongsToTheCustomerArea(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser());
+
+        $crawler = $client->request('GET', '/fr/profile/password');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main h1', 'Mot de passe');
+        self::assertSelectorTextContains('[aria-current="page"]', 'Mot de passe');
+        // L'entrée Mes configurations manquait au menu de l'espace client
+        self::assertCount(1, $crawler->filter('nav a[href$="/configurations"]'));
+    }
+
     public function testPasswordChangedElsewhereEndsTheSession(): void
     {
         $client = static::createClient();

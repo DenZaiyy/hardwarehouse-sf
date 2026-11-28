@@ -4,6 +4,7 @@ user:
             label: 'Espace client'
             profile: 'Mon profil'
             orders: 'Mes commandes'
+            configurations: 'Mes configurations'
             addresses: 'Mes adresses'
             password: 'Mot de passe'
             logout: 'Se déconnecter'
@@ -76,6 +77,8 @@ user:
         save: { success: 'Votre adresse a été enregistrée.' }
         default: { replaced: 'Cette adresse devient votre adresse par défaut, à la place de la précédente.' }
     password:
+        title: 'Modifier le mot de passe'
+        changed: 'Votre mot de passe a été modifié.'
         first: 'Nouveau mot de passe'
         second: 'Confirmez le mot de passe'
         invalid: 'Les deux mots de passe doivent être identiques.'

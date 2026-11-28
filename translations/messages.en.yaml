@@ -4,6 +4,7 @@ user:
             label: 'Customer area'
             profile: 'My profile'
             orders: 'My orders'
+            configurations: 'My configurations'
             addresses: 'My addresses'
             password: Password
             logout: 'Log out'
@@ -51,6 +52,8 @@ user:
     register:
         email: { confirm: { subject: 'Please confirm your e-mail address.' } }
     password:
+        title: 'Change your password'
+        changed: 'Your password has been changed.'
         first: 'New password'
         second: 'Confirm the password'
         invalid: 'The two passwords must match.'
