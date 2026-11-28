@@ -42,11 +42,48 @@ final readonly class ConfigurationService
     {
         $products = $this->catalog->specs($state->productIds());
 
-        return ['products' => $products, 'issues' => [
+        return ['products' => $products, 'issues' => $this->issues($state, $products)];
+    }
+
+    /**
+     * Problèmes de chaque configuration sauvegardée, pour les badges de Mes configurations : les composants de toutes
+     * les configurations sont relus en un seul appel, puis chacune est vérifiée comme le fait review().
+     *
+     * @param list<Configuration> $configurations
+     *
+     * @return array<int, list<ConfiguratorIssue>> par identifiant de configuration
+     */
+    public function reviewAll(array $configurations): array
+    {
+        $states = [];
+        foreach ($configurations as $configuration) {
+            $id = $configuration->getId();
+            if (null !== $id) {
+                $states[$id] = $this->load($configuration);
+            }
+        }
+
+        $ids = array_values(array_unique(array_merge([], ...array_map(
+            static fn (ConfiguratorState $state): array => $state->productIds(),
+            array_values($states),
+        ))));
+        $products = [] === $ids ? [] : $this->catalog->specs($ids);
+
+        return array_map(fn (ConfiguratorState $state): array => $this->issues($state, $products), $states);
+    }
+
+    /**
+     * @param array<string, ProductSpecDto> $products composants relus, éventuellement ceux d'autres configurations
+     *
+     * @return list<ConfiguratorIssue>
+     */
+    private function issues(ConfiguratorState $state, array $products): array
+    {
+        return [
             ...$this->unavailable($state, $products),
             ...$this->compatibility->violations($state->productsBySlot($products)),
             ...$this->completeness->issues($state->linesWith($products)),
-        ]];
+        ];
     }
 
     /**

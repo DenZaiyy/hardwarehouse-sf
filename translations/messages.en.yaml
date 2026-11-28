@@ -359,6 +359,12 @@ configurator:
         name_required: 'Name the configuration to save it.'
         done: 'Configuration saved in My configurations.'
     saved:
+        new: 'New configuration'
+        open: Open
+        price: 'Price when saved'
+        unavailable: unavailable
+        review_hint: 'Fix it in the configurator to be able to order it.'
+        badge: { ready: Compatible, review: 'To review' }
         open_configurator: 'Open the configurator'
         empty: 'No saved configuration yet: build your PC in the configurator, then save it.'
         summary: '{1}1 component, saved on %date%|]1,Inf[%count% components, saved on %date%'

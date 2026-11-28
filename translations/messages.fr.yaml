@@ -361,6 +361,12 @@ configurator:
         name_required: 'Donnez un nom à la configuration pour la sauvegarder.'
         done: 'Configuration enregistrée dans Mes configurations.'
     saved:
+        new: 'Nouvelle configuration'
+        open: Ouvrir
+        price: "Prix lors de l'enregistrement"
+        unavailable: indisponible
+        review_hint: 'Corrigez-la dans le configurateur pour pouvoir la commander.'
+        badge: { ready: Compatible, review: 'À revoir' }
         open_configurator: 'Ouvrir le configurateur'
         empty: 'Aucune configuration sauvegardée pour le moment : composez votre PC dans le configurateur, puis sauvegardez-le.'
         summary: '{1}1 composant, enregistrée le %date%|]1,Inf[%count% composants, enregistrée le %date%'

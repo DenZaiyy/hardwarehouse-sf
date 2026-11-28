@@ -1,11 +1,13 @@
-{% extends 'base.html.twig' %}
+{% extends 'user/_account_layout.html.twig' %}
+
+{% set accountMenuActive = 'configurations' %}
 
 {% block title %}{{ configuration.name }} - HardWareHouse{% endblock %}
 
-{% block body %}
+{% block account_content %}
     {# Prix enregistrés à la sauvegarde, hors taxe : affichés TTC comme partout dans la boutique #}
     {% set total = configuration.items|reduce((sum, item) => sum + (item.unitPriceSnapshot|ttc) * item.quantity, 0) %}
-    <div class="container mx-auto max-w-3xl space-y-4">
+    <div class="max-w-3xl space-y-4">
         <a href="{{ path('configuration.index') }}" class="inline-flex items-center gap-1 text-primary hover:underline">
             {{ ux_icon('lucide:arrow-left', {'aria-hidden': 'true'}) }}
             {{ 'configurator.my_configurations'|trans }}

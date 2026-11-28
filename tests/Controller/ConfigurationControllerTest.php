@@ -12,6 +12,7 @@ use App\Entity\User;
 use App\Enum\ComponentSlot;
 use App\Service\ConfigurationService;
 use App\Service\Configurator\ConfiguratorStateManager;
+use App\Tests\Http\ApiMockResponseFactory;
 use App\Tests\Support\CreatesShopEntities;
 use App\Tests\Support\FakesConfiguratorCatalog;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -58,6 +59,58 @@ final class ConfigurationControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main', 'Poste de jeu');
         self::assertSelectorTextNotContains('main', 'Poste bureautique');
+    }
+
+    public function testReadyConfigurationIsMarkedCompatibleOnTheList(): void
+    {
+        $client = static::createClient();
+        $owner = $this->createUser('owner');
+        $this->savedConfiguration($owner, 'Poste de jeu', $this->completeBuild());
+        $client->loginUser($owner);
+
+        $crawler = $client->request('GET', '/fr/configurations');
+
+        $card = $crawler->filter('.configuration-card');
+        self::assertCount(1, $card);
+        self::assertStringContainsString('Compatible', $card->text());
+        self::assertCount(0, $card->filter('button[disabled]'));
+        self::assertSelectorTextContains('[aria-current="page"]', 'Mes configurations');
+    }
+
+    public function testConfigurationWithAnUnavailablePartIsToReview(): void
+    {
+        $client = static::createClient();
+        $owner = $this->createUser('owner');
+        $this->savedConfiguration($owner, 'Poste de jeu', $this->completeBuild());
+        // La carte graphique a été retirée du catalogue depuis la sauvegarde
+        $this->specs = array_map(static fn (array $spec): array => str_starts_with($spec['slug'], 'cartes-graphiques-') ? ['active' => false] + $spec : $spec, $this->specs);
+        ApiMockResponseFactory::respondWith('products', ['data' => $this->specs, 'total' => \count($this->specs)]);
+        $client->loginUser($owner);
+
+        $crawler = $client->request('GET', '/fr/configurations');
+
+        $card = $crawler->filter('.configuration-card');
+        self::assertStringContainsString('À revoir', $card->text());
+        self::assertStringContainsString('(indisponible)', $card->text());
+        self::assertStringContainsString('composant indisponible, à remplacer', $card->text());
+        self::assertCount(1, $card->filter('button[disabled]'));
+    }
+
+    public function testListStillShowsTheConfigurationsWhenTheCatalogueIsDown(): void
+    {
+        $client = static::createClient();
+        $owner = $this->createUser('owner');
+        $this->savedConfiguration($owner, 'Poste de jeu');
+        $this->apiFailsOn('products');
+        $client->loginUser($owner);
+
+        $crawler = $client->request('GET', '/fr/configurations');
+
+        self::assertResponseIsSuccessful();
+        $card = $crawler->filter('.configuration-card')->text();
+        self::assertStringContainsString('Poste de jeu', $card);
+        self::assertStringNotContainsString('Compatible', $card);
+        self::assertStringNotContainsString('À revoir', $card);
     }
 
     public function testOwnerSeesTheSavedComponents(): void

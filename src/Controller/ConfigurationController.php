@@ -48,8 +48,19 @@ final class ConfigurationController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
 
+        $configurations = $repository->findByUserWithItems($user);
+
+        try {
+            $issues = $this->configurationService->reviewAll($configurations);
+        } catch (ApiException) {
+            // Sans le catalogue, la liste s'affiche sans badge : l'ajout au panier vérifie de toute façon
+            $issues = null;
+        }
+
         return $this->render('configuration/index.html.twig', [
-            'configurations' => $repository->findByUserWithItems($user),
+            'configurations' => $configurations,
+            'issues' => $issues,
+            'slots' => ComponentSlot::cases(),
         ]);
     }
 
