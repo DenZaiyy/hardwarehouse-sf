@@ -67,7 +67,7 @@ user:
         addresses: { label: "Liste d'adresses", add: { label: 'Ajouter une adresse' }, address: { label: Intitulé }, empty: { label: 'Aucune adresse enregistrée' } }
     update:
         infos: { email: { label: 'Adresse email', already_exists: 'Cette adresse e-mail est déjà utilisée par un autre compte.' }, username: { label: Pseudo }, avatar: { label: Avatar }, submit: { label: 'Mettre à jour' }, not_logged: { message: 'Connectez-vous pour accéder à votre profil.' }, success: 'Vos informations ont été mises à jour.' }
-        changePassword: { current: { label: 'Mot de passe', help: 'Saisissez votre mot de passe actuel' }, new: { first: { label: 'Nouveau mot de passe', help: '12 à 32 caractères, dont au moins une majuscule, une minuscule, un chiffre et un caractère spécial.' }, second: { label: 'Répétez le mot de passe', help: 'Répétez votre nouveau mot de passe' }, invalid: { message: "Votre mot de passe n'est pas valide." } }, submit: { label: 'Mettre à jour' } }
+        changePassword: { current: { label: 'Mot de passe actuel', help: 'Saisissez votre mot de passe actuel' }, new: { first: { label: 'Nouveau mot de passe', help: '12 à 32 caractères, dont au moins une majuscule, une minuscule, un chiffre et un caractère spécial.' }, second: { label: 'Confirmez le nouveau mot de passe', help: 'Répétez votre nouveau mot de passe' }, invalid: { message: "Votre mot de passe n'est pas valide." } }, submit: { label: 'Enregistrer le nouveau mot de passe' } }
     changePassword:
         current: { constraint: { not_blank: 'Saisissez votre mot de passe actuel.', invalid: 'Ce mot de passe ne correspond pas à votre mot de passe actuel.' } }
     address:

@@ -73,7 +73,7 @@ user:
         addresses: { label: 'Address list', add: { label: 'Add an address' }, address: { label: Title }, empty: { label: 'No addresses saved' } }
     update:
         infos: { email: { label: 'Email address', already_exists: 'The email address you entered is already being used by another user.' }, username: { label: Nickname }, avatar: { label: Avatar }, submit: { label: Update }, not_logged: { message: "Please log in to access your profile." }, success: "Your details have been updated." }
-        changePassword: { current: { label: Password, help: 'Enter your current password' }, new: { first: { label: 'New password', help: 'Enter the new password' }, constraint: { not_blank: 'The new password cannot be blank.', length: { minMessage: 'Your password must contain at least 12 characters.' } }, second: { label: 'Repeat the password', help: 'Repeat your new password' }, invalid: { message: 'Your password is invalid.' } }, submit: { label: Update } }
+        changePassword: { current: { label: 'Current password', help: 'Enter your current password' }, new: { first: { label: 'New password', help: 'Enter the new password' }, constraint: { not_blank: 'The new password cannot be blank.', length: { minMessage: 'Your password must contain at least 12 characters.' } }, second: { label: 'Confirm the new password', help: 'Repeat your new password' }, invalid: { message: 'Your password is invalid.' } }, submit: { label: 'Save the new password' } }
     changePassword:
         current: { constraint: { not_blank: "Please enter your current password.", invalid: "This password does not match your current password." } }
     address:
