@@ -1,18 +1,19 @@
+{# update et non replace : remplacer le cadre par la liste le faisait disparaître, l'enregistrement suivant n'avait plus de cible #}
 <turbo-stream action="update" target="flash-messages">
     <template>
         {% include '_partials/_flash_messages.html.twig' %}
     </template>
 </turbo-stream>
 
-<turbo-stream action="replace" target="address_list_delivery">
+<turbo-stream action="update" target="address_list_delivery">
     <template>
-        {% include 'user/address/_list.html.twig' with { addresses: deliveryAddresses } %}
+        {% include 'user/address/_list.html.twig' with {addresses: deliveryAddresses} only %}
     </template>
 </turbo-stream>
 
-<turbo-stream action="replace" target="address_list_billing">
+<turbo-stream action="update" target="address_list_billing">
     <template>
-        {% include 'user/address/_list.html.twig' with { addresses: billingAddresses } %}
+        {% include 'user/address/_list.html.twig' with {addresses: billingAddresses} only %}
     </template>
 </turbo-stream>
 
@@ -29,3 +30,7 @@
         </script>
     </template>
 </turbo-stream>
+
+{% if deliveryAddresses is not empty or billingAddresses is not empty %}
+    <turbo-stream action="remove" target="address-empty"></turbo-stream>
+{% endif %}

@@ -1,57 +1,31 @@
-<table>
-    <thead>
-    <tr>
-        <th>{{ 'user.address.home.table.label.label'|trans }}</th>
-        <th>{{ 'user.address.home.table.firstname.label'|trans }}</th>
-        <th>{{ 'user.address.home.table.lastname.label'|trans }}</th>
-        <th>{{ 'user.address.home.table.address.label'|trans }}</th>
-        <th>{{ 'user.address.home.table.cp.label'|trans }}</th>
-        <th>{{ 'user.address.home.table.city.label'|trans }}</th>
-        <th>{{ 'user.address.home.table.country.label'|trans }}</th>
-        <th>{{ 'user.address.home.table.default.label'|trans }}</th>
-        <th>{{ 'user.address.home.table.actions.label'|trans }}</th>
-    </tr>
-    </thead>
-    <tbody>
-    {% if addresses is not empty %}
-        {% for address in addresses %}
-            <tr>
-                <td>
-                    <a
-                        href="{{ path('address.edit', {id: address.id}) }}"
-                        data-turbo-frame="modal_content"
-                    >
-                        {{ address.label }}
-                    </a>
-                </td>
-                <td>{{ address.firstName }}</td>
-                <td>{{ address.lastName }}</td>
-                <td>{{ address.address }}</td>
-                <td>{{ address.postalCode }}</td>
-                <td>{{ address.city }}</td>
-                <td>{{ address.country.name }}</td>
-                <td>{{ address.default ? "Oui" : "Non" }}</td>
-                <td class="flex gap-2 items-center">
-                    <div>
-                        <a
-                            href="{{ path('address.edit', {id: address.id}) }}"
-                            data-turbo-frame="modal_content"
-                        >{{ ux_icon('heroicons-solid:pencil-square', {class: 'size-4'}) }}</a>
-                    </div>
-                    <div>
-                        {% include '_partials/_form_delete.html.twig' with {
-                            'action': path('address.delete', {id: address.id}),
-                            'item': address
-                        } %}
-                    </div>
-                </td>
-
-            </tr>
-        {% endfor %}
-    {% else %}
-        <tr>
-            <td colspan="8">{{ 'user.address.home.no_items.message'|trans }}</td>
-        </tr>
-    {% endif %}
-    </tbody>
-</table>
+{# Cartes d'adresses d'un type (livraison ou facturation), dans le cadre que le flux met à jour #}
+{% for address in addresses %}
+    <article class="address-card rounded-xl border border-secondary bg-white p-6">
+        <div class="flex flex-wrap items-center gap-2">
+            <h2 class="mb-0 text-xl text-primary">{{ address.label }}</h2>
+            {# Libellé court du badge (Livraison, Facturation), comme la maquette #}
+            <span class="rounded-full bg-paragraph px-2.5 py-0.5 text-xs font-semibold text-primary">{{ ('user.address.card.' ~ address.type.value|lower)|trans }}</span>
+            {% if address.default %}
+                <span class="rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-paragraph">{{ 'user.address.card.default'|trans }}</span>
+            {% endif %}
+        </div>
+        <address class="mt-3 space-y-1 text-sm not-italic text-ink">
+            <p>{{ address.firstName }} {{ address.lastName }}</p>
+            <p>{{ address.address }}</p>
+            <p>{{ address.postalCode }} {{ address.city }}</p>
+            <p>{{ address.country|trans }}</p>
+        </address>
+        <div class="mt-4 flex flex-wrap items-center gap-4">
+            <a href="{{ path('address.edit', {id: address.id}) }}" data-turbo-frame="modal_content" class="rounded-lg border-2 border-primary bg-white px-4 py-1.5 text-sm font-semibold text-primary no-underline hover:bg-paragraph">
+                {{ 'user.address.card.edit'|trans }}
+            </a>
+            {# Même jeton et même confirmation que _form_delete.html.twig, en lien rouge comme la maquette #}
+            <form action="{{ path('address.delete', {id: address.id}) }}" method="post" data-turbo-confirm="{{ 'form.delete.confirm.message'|trans }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ address.id) }}">
+                <button type="submit" class="bg-transparent p-0 font-sans text-sm font-semibold text-danger underline hover:bg-transparent hover:text-red-800">
+                    {{ 'user.address.card.delete'|trans }}
+                </button>
+            </form>
+        </div>
+    </article>
+{% endfor %}

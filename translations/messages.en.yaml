@@ -82,6 +82,7 @@ user:
         delete: { success: "Your address has been deleted." }
         save: { success: "Your address has been saved." }
         default: { replaced: "This address is now your default address, replacing the previous one." }
+        card: { default: Default, edit: Edit, delete: Delete, delivery: Delivery, billing: Billing }
     roles:
         superadmin: { label: Founder }
         admin: { label: Administrator }

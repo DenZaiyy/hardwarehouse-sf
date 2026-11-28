@@ -1,41 +1,32 @@
-{% extends 'base.html.twig' %}
+{% extends 'user/_account_layout.html.twig' %}
+
+{% set accountMenuActive = 'addresses' %}
 
 {% block title %}{{ 'user.address.home.title'|trans(domain = "title") }} - HardWareHouse{% endblock %}
 
-{% block body %}
-    <div class="container mx-auto">
-        <div class="md:flex md:gap-2 md:items-center md:mb-4">
-            <h1>{{ 'user.address.home.title'|trans }}</h1>
-
-            <a
-                href="{{ path('address.new') }}"
-                data-turbo-frame="modal_content"
-                class="btn btn-primary"
-            >
-                {{ 'user.address.home.button.add.label'|trans }}
-            </a>
-        </div>
-
-        <div class="space-y-4">
-            {% if deliveryAddresses is not empty %}
-                <section>
-                    <h2>{{ 'user.address.home.delivery.label'|trans }}</h2>
-                    <turbo-frame id="address_list_delivery">
-                        {% include 'user/address/_list.html.twig' with { addresses: deliveryAddresses }  %}
-                    </turbo-frame>
-                </section>
-            {% endif %}
-
-            {% if billingAddresses is not empty %}
-                <section>
-                    <h2>{{ 'user.address.home.billing.label'|trans }}</h2>
-
-                    <turbo-frame id="address_list_billing">
-                        {% include 'user/address/_list.html.twig' with { addresses: billingAddresses } %}
-                    </turbo-frame>
-                </section>
-            {% endif %}
-        </div>
+{% block account_content %}
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="mb-0">{{ 'user.address.home.title'|trans }}</h1>
+        <a href="{{ path('address.new') }}" data-turbo-frame="modal_content" class="rounded-lg bg-primary px-5 py-2.5 font-semibold text-paragraph no-underline hover:bg-primary-dark">
+            {{ 'user.address.home.button.add.label'|trans }}
+        </a>
     </div>
+
+    {% if deliveryAddresses is empty and billingAddresses is empty %}
+        {# Retiré par le flux dès la première adresse enregistrée #}
+        <p id="address-empty" class="rounded-xl border border-secondary bg-white p-6 text-muted">{{ 'user.address.home.no_items.message'|trans }}</p>
+    {% endif %}
+
+    {# Une seule grille de cartes, comme la maquette : les deux cadres, que le flux met à jour après un
+       enregistrement dans la fenêtre modale, n'ajoutent pas de boîte (display: contents) #}
+    <div class="grid gap-6 md:grid-cols-2">
+        <turbo-frame id="address_list_delivery" class="contents">
+            {% include 'user/address/_list.html.twig' with {addresses: deliveryAddresses} only %}
+        </turbo-frame>
+        <turbo-frame id="address_list_billing" class="contents">
+            {% include 'user/address/_list.html.twig' with {addresses: billingAddresses} only %}
+        </turbo-frame>
+    </div>
+
     {% include '_partials/_modal.html.twig' %}
 {% endblock %}
