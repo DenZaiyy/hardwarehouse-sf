@@ -21,7 +21,8 @@ final class ContactController extends AbstractController
         private readonly MailerService $mailerService,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
-        #[Autowire('%env(FROM_EMAIL)%')]
+        // La boîte de l'administrateur, et non l'adresse d'expédition, que personne ne lit
+        #[Autowire('%env(ADMIN_EMAIL)%')]
         private readonly string $adminEmail,
     ) {
     }
@@ -47,7 +48,7 @@ final class ContactController extends AbstractController
             $message = $contact->message;
 
             try {
-                $this->mailerService->sendTemplatedEmail(
+                $sent = $this->mailerService->sendTemplatedEmail(
                     $this->adminEmail,
                     '[CONTACT] '.$name,
                     'emails/contact/contact.html.twig',
@@ -58,11 +59,16 @@ final class ContactController extends AbstractController
                         'message' => $message,
                         'timestamp' => new \DateTime(),
                     ],
-                    $email
+                    // Le visiteur en adresse de réponse seulement, l'expéditeur reste la boutique
+                    replyTo: $email,
                 );
             } catch (\Exception $exception) {
                 // Le détail (serveur de messagerie, adresse, identifiants) reste dans le journal, jamais à l'écran
                 $this->logger->error('Envoi du message de contact impossible.', ['exception' => $exception]);
+                $sent = false;
+            }
+
+            if (!$sent) {
                 $this->addFlash('danger', $this->translator->trans('contact.flash.error'));
 
                 return $this->redirectToRoute('app.contact');

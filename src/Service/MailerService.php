@@ -6,16 +6,16 @@ use App\Entity\Order;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 readonly class MailerService
 {
     public function __construct(
-        private RequestStack $requestStack,
         private MailerInterface $mailer,
         private LoggerInterface $logger,
+        private UrlGeneratorInterface $urlGenerator,
         #[Autowire('%env(ADMIN_EMAIL)%')]
         private string $adminEmail = 'grischko.kevin@gmail.com',
         #[Autowire('%env(FROM_EMAIL)%')]
@@ -34,21 +34,24 @@ readonly class MailerService
             return false;
         }
 
-        $this->sendTemplatedEmail(
+        $sent = $this->sendTemplatedEmail(
             $userEmail,
             'Bienvenue',
             'emails/welcome.html.twig',
             [
                 'userEmail' => $userEmail,
-                'loginUrl' => $this->getBaseDomain().'/login',
+                // Route localisée (/fr/connexion, /en/login) : l'ancien lien /login ne correspondait à aucune route
+                'loginUrl' => $this->urlGenerator->generate('app.login', [], UrlGeneratorInterface::ABSOLUTE_URL),
             ]
         );
 
-        $this->logger->info('Email de bienvenue envoyé', [
-            'recipient' => $userEmail,
-        ]);
+        if ($sent) {
+            $this->logger->info('Email de bienvenue envoyé', [
+                'recipient' => $userEmail,
+            ]);
+        }
 
-        return true;
+        return $sent;
     }
 
     /**
@@ -69,15 +72,13 @@ readonly class MailerService
             return false;
         }
 
-        $this->sendTemplatedEmail(
+        return $this->sendTemplatedEmail(
             $email,
             sprintf('Confirmation de votre commande %s', $order->getReference()),
             'emails/order/confirmation.html.twig',
             ['order' => $order],
             attachments: $attachments,
         );
-
-        return true;
     }
 
     /**
@@ -94,7 +95,7 @@ readonly class MailerService
             return false;
         }
 
-        $this->sendTemplatedEmail(
+        $sent = $this->sendTemplatedEmail(
             $this->adminEmail,
             '[ADMIN] '.$subject,
             'emails/admin/notification.html.twig',
@@ -105,23 +106,29 @@ readonly class MailerService
             ]
         );
 
-        $this->logger->info('Notification admin envoyé', [
-            'subject' => $subject,
-            'context' => $context,
-        ]);
+        if ($sent) {
+            $this->logger->info('Notification admin envoyé', [
+                'subject' => $subject,
+                'context' => $context,
+            ]);
+        }
 
-        return true;
+        return $sent;
     }
 
     /**
      * @param array<string, mixed>  $context
      * @param array<string, string> $attachments chemin du fichier => nom proposé au destinataire
+     *
+     * @return bool false si le transport a refusé l'envoi (l'erreur est journalisée)
      */
-    public function sendTemplatedEmail(string $to, string $subject, string $template, array $context = [], ?string $from = null, array $attachments = []): void
+    public function sendTemplatedEmail(string $to, string $subject, string $template, array $context = [], ?string $replyTo = null, array $attachments = []): bool
     {
         try {
+            // Toujours l'adresse de la boutique en expéditeur : le serveur d'envoi refuse de signer pour un autre domaine,
+            // et un expéditeur étranger échoue aux contrôles SPF et DMARC du destinataire
             $email = new TemplatedEmail()
-                ->from($from ?? $this->fromEmail)
+                ->from($this->fromEmail)
                 ->to($to)
                 ->subject($subject)
                 ->htmlTemplate($template)
@@ -129,13 +136,21 @@ readonly class MailerService
             foreach ($attachments as $path => $name) {
                 $email->attachFromPath($path, $name);
             }
+            if (null !== $replyTo) {
+                $email->replyTo($replyTo);
+            }
             $this->mailer->send($email);
+
+            return true;
         } catch (TransportExceptionInterface $e) {
+            // Journalisé et signalé à l'appelant : passé sous silence, un échec se lisait comme un envoi réussi
             $this->logger->error('Erreur lors de l\'envoi de l\'email template', [
                 'error' => $e->getMessage(),
                 'recipient' => $to,
                 'subject' => $subject,
             ]);
+
+            return false;
         }
     }
 
@@ -144,16 +159,5 @@ readonly class MailerService
         $pattern = "/^[_a-z0-9-]+(\.[_a-z0-9-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,})$/i";
 
         return (bool) preg_match($pattern, $email);
-    }
-
-    private function getBaseDomain(): ?string
-    {
-        $request = $this->requestStack->getCurrentRequest();
-
-        if (!$request) {
-            return null;
-        }
-
-        return $request->getSchemeAndHttpHost();
     }
 }
