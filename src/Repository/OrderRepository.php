@@ -60,6 +60,20 @@ class OrderRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /** Commande la plus récente du client, pour la carte Dernière commande du profil. */
+    public function findLatestForCustomer(User $customer): ?Order
+    {
+        /** @var Order|null */
+        return $this->createQueryBuilder('o')
+            ->andWhere('o.user = :customer')
+            ->setParameter('customer', $customer)
+            ->orderBy('o.created_at', 'DESC')
+            ->addOrderBy('o.id', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
     public function findOneByReference(string $reference): ?Order
     {
         return $this->findOneBy(['reference' => $reference]);

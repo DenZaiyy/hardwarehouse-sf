@@ -4,6 +4,7 @@ user:
             label: 'Customer area'
             profile: 'My profile'
             orders: 'My orders'
+            configurations: 'My configurations'
             addresses: 'My addresses'
             password: Password
             logout: 'Log out'
@@ -51,6 +52,8 @@ user:
     register:
         email: { confirm: { subject: 'Please confirm your e-mail address.' } }
     password:
+        title: 'Change your password'
+        changed: 'Your password has been changed.'
         first: 'New password'
         second: 'Confirm the password'
         invalid: 'The two passwords must match.'
@@ -64,11 +67,13 @@ user:
     profile:
         title: 'My profile'
         avatar: { alt: 'Your avatar' }
-        informations: { title: 'My information', email: { label: 'Email address' }, username: { label: Nickname }, addresses: { label: 'Default address', default: { delivery: { label: "Default delivery address" }, billing: { label: "Default billing address" } } }, password: { edit: { label: 'Change password' } }, infos: { edit: { label: 'Edit my information' } } }
+        informations: { title: 'My information', member_since: 'Member since', email: { label: 'Email address' }, username: { label: Nickname }, addresses: { label: 'Default address', default: { delivery: { label: "Default delivery address" }, billing: { label: "Default billing address" } } }, password: { edit: { label: 'Change password' } }, infos: { edit: { label: 'Edit my information' } } }
+        default_address: { none: 'No default delivery address.', manage: 'Manage my addresses' }
+        last_order: { title: 'Latest order', all: 'View all my orders', none: 'No order yet.' }
         addresses: { label: 'Address list', add: { label: 'Add an address' }, address: { label: Title }, empty: { label: 'No addresses saved' } }
     update:
         infos: { email: { label: 'Email address', already_exists: 'The email address you entered is already being used by another user.' }, username: { label: Nickname }, avatar: { label: Avatar }, submit: { label: Update }, not_logged: { message: "Please log in to access your profile." }, success: "Your details have been updated." }
-        changePassword: { current: { label: Password, help: 'Enter your current password' }, new: { first: { label: 'New password', help: 'Enter the new password' }, constraint: { not_blank: 'The new password cannot be blank.', length: { minMessage: 'Your password must contain at least 12 characters.' } }, second: { label: 'Repeat the password', help: 'Repeat your new password' }, invalid: { message: 'Your password is invalid.' } }, submit: { label: Update } }
+        changePassword: { current: { label: 'Current password', help: 'Enter your current password' }, new: { first: { label: 'New password', help: 'Enter the new password' }, constraint: { not_blank: 'The new password cannot be blank.', length: { minMessage: 'Your password must contain at least 12 characters.' } }, second: { label: 'Confirm the new password', help: 'Repeat your new password' }, invalid: { message: 'Your password is invalid.' } }, submit: { label: 'Save the new password' } }
     changePassword:
         current: { constraint: { not_blank: "Please enter your current password.", invalid: "This password does not match your current password." } }
     address:
@@ -77,6 +82,7 @@ user:
         delete: { success: "Your address has been deleted." }
         save: { success: "Your address has been saved." }
         default: { replaced: "This address is now your default address, replacing the previous one." }
+        card: { default: Default, edit: Edit, delete: Delete, delivery: Delivery, billing: Billing }
     roles:
         superadmin: { label: Founder }
         admin: { label: Administrator }
@@ -353,6 +359,12 @@ configurator:
         name_required: 'Name the configuration to save it.'
         done: 'Configuration saved in My configurations.'
     saved:
+        new: 'New configuration'
+        open: Open
+        price: 'Price when saved'
+        unavailable: unavailable
+        review_hint: 'Fix it in the configurator to be able to order it.'
+        badge: { ready: Compatible, review: 'To review' }
         open_configurator: 'Open the configurator'
         empty: 'No saved configuration yet: build your PC in the configurator, then save it.'
         summary: '{1}1 component, saved on %date%|]1,Inf[%count% components, saved on %date%'

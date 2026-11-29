@@ -4,6 +4,7 @@ user:
             label: 'Espace client'
             profile: 'Mon profil'
             orders: 'Mes commandes'
+            configurations: 'Mes configurations'
             addresses: 'Mes adresses'
             password: 'Mot de passe'
             logout: 'Se déconnecter'
@@ -60,11 +61,13 @@ user:
     profile:
         title: 'Mon profil'
         avatar: { alt: 'Votre avatar' }
-        informations: { title: 'Mes informations', email: { label: 'Adresse e-mail' }, username: { label: Pseudo }, addresses: { label: 'Adresse par défaut', default: { delivery: { label: 'Adresse de livraison par défaut' }, billing: { label: 'Adresse de facturation par défaut' } } }, password: { edit: { label: 'Modifier le mot de passe' } }, infos: { edit: { label: 'Modifier mes informations' } } }
+        informations: { title: 'Mes informations', member_since: 'Membre depuis', email: { label: 'Adresse e-mail' }, username: { label: Pseudo }, addresses: { label: 'Adresse par défaut', default: { delivery: { label: 'Adresse de livraison par défaut' }, billing: { label: 'Adresse de facturation par défaut' } } }, password: { edit: { label: 'Modifier le mot de passe' } }, infos: { edit: { label: 'Modifier mes informations' } } }
+        default_address: { none: 'Aucune adresse de livraison par défaut.', manage: 'Gérer mes adresses' }
+        last_order: { title: 'Dernière commande', all: 'Voir toutes mes commandes', none: 'Aucune commande pour le moment.' }
         addresses: { label: "Liste d'adresses", add: { label: 'Ajouter une adresse' }, address: { label: Intitulé }, empty: { label: 'Aucune adresse enregistrée' } }
     update:
         infos: { email: { label: 'Adresse email', already_exists: 'Cette adresse e-mail est déjà utilisée par un autre compte.' }, username: { label: Pseudo }, avatar: { label: Avatar }, submit: { label: 'Mettre à jour' }, not_logged: { message: 'Connectez-vous pour accéder à votre profil.' }, success: 'Vos informations ont été mises à jour.' }
-        changePassword: { current: { label: 'Mot de passe', help: 'Saisissez votre mot de passe actuel' }, new: { first: { label: 'Nouveau mot de passe', help: '12 à 32 caractères, dont au moins une majuscule, une minuscule, un chiffre et un caractère spécial.' }, second: { label: 'Répétez le mot de passe', help: 'Répétez votre nouveau mot de passe' }, invalid: { message: "Votre mot de passe n'est pas valide." } }, submit: { label: 'Mettre à jour' } }
+        changePassword: { current: { label: 'Mot de passe actuel', help: 'Saisissez votre mot de passe actuel' }, new: { first: { label: 'Nouveau mot de passe', help: '12 à 32 caractères, dont au moins une majuscule, une minuscule, un chiffre et un caractère spécial.' }, second: { label: 'Confirmez le nouveau mot de passe', help: 'Répétez votre nouveau mot de passe' }, invalid: { message: "Votre mot de passe n'est pas valide." } }, submit: { label: 'Enregistrer le nouveau mot de passe' } }
     changePassword:
         current: { constraint: { not_blank: 'Saisissez votre mot de passe actuel.', invalid: 'Ce mot de passe ne correspond pas à votre mot de passe actuel.' } }
     address:
@@ -75,7 +78,10 @@ user:
         delete: { success: 'Votre adresse a été supprimée.' }
         save: { success: 'Votre adresse a été enregistrée.' }
         default: { replaced: 'Cette adresse devient votre adresse par défaut, à la place de la précédente.' }
+        card: { default: 'Par défaut', edit: Modifier, delete: Supprimer, delivery: Livraison, billing: Facturation }
     password:
+        title: 'Modifier le mot de passe'
+        changed: 'Votre mot de passe a été modifié.'
         first: 'Nouveau mot de passe'
         second: 'Confirmez le mot de passe'
         invalid: 'Les deux mots de passe doivent être identiques.'
@@ -355,6 +361,12 @@ configurator:
         name_required: 'Donnez un nom à la configuration pour la sauvegarder.'
         done: 'Configuration enregistrée dans Mes configurations.'
     saved:
+        new: 'Nouvelle configuration'
+        open: Ouvrir
+        price: "Prix lors de l'enregistrement"
+        unavailable: indisponible
+        review_hint: 'Corrigez-la dans le configurateur pour pouvoir la commander.'
+        badge: { ready: Compatible, review: 'À revoir' }
         open_configurator: 'Ouvrir le configurateur'
         empty: 'Aucune configuration sauvegardée pour le moment : composez votre PC dans le configurateur, puis sauvegardez-le.'
         summary: '{1}1 composant, enregistrée le %date%|]1,Inf[%count% composants, enregistrée le %date%'

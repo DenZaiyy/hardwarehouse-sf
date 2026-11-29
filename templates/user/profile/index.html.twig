@@ -1,72 +1,63 @@
-{% extends 'base.html.twig' %}
+{% extends 'user/_account_layout.html.twig' %}
+
+{% set accountMenuActive = 'profile' %}
 
 {% block title %}{{ 'user.profile.title'|trans(domain = "title") }} - HardWareHouse{% endblock %}
 
-{% block body %}
-    <div class="md:mx-auto md:container">
-        <h1>{{ 'user.profile.title'|trans }}</h1>
-            <h2>{{ 'user.profile.informations.title'|trans }}</h2>
+{% block account_content %}
+    <h1 class="mb-0">{{ 'user.profile.title'|trans }}</h1>
 
-        <div class="md:flex md:gap-2">
-            <div id="user-avatar" class="img">
-                {% if user.avatar %}
-                    <img src="{{ '/uploads/images/avatar/' ~ user.avatar }}" loading="lazy" alt="{{ 'user.profile.avatar.alt'|trans }}" class="object-cover rounded-md size-40" />
-                    {% else %}
-                        {# Icône locale : la CSP (img-src) bloquait l'image de placehold.net #}
-                        {{ ux_icon('lucide:circle-user-round', {class: 'size-40 text-primary', 'aria-hidden': 'true'}) }}
-                {% endif %}
-            </div>
-            <div id="user-infos-displayed" class="flex flex-col flex-1">
-                <div>
-                    {{ 'user.profile.informations.email.label'|trans }} : <span id="email-text">{{ user.email }}</span>
-                </div>
-                <div>
-                    {{ 'user.profile.informations.username.label'|trans }} : <span id="username-text">{{ user.username }}</span>
-                </div>
-
-                {% if deliveryDefaultAddress is not empty %}
-                    <div>
-                        {{ 'user.profile.informations.addresses.default.delivery.label'|trans }} : <span id="addresses-text"><a href="{{ path('address.edit', {id: deliveryDefaultAddress.id }) }}" data-turbo-frame="modal_content">{{ deliveryDefaultAddress.label }}</a></span>
-                    </div>
-                {% endif %}
-
-                {% if billingDefaultAddress is not empty %}
-                    <div>
-                        {{ 'user.profile.informations.addresses.default.billing.label'|trans }} : <span id="addresses-text"><a href="{{ path('address.edit', {id: billingDefaultAddress.id }) }}" data-turbo-frame="modal_content">{{ billingDefaultAddress.label }}</a></span>
-                    </div>
-                {% endif %}
-
-                <div class="w-full">
-                    <a href="{{ path('profile.password') }}" data-turbo-frame="modal_content">{{ 'user.profile.informations.password.edit.label'|trans }}</a>
-                </div>
-                <div class="w-full">
-                    <a href="{{ path('profile.infos') }}" data-turbo-frame="modal_content">{{ 'user.profile.informations.infos.edit.label'|trans }}</a>
-                </div>
-            </div>
+    <section class="rounded-xl border border-secondary bg-white p-6">
+        <h2 class="mb-4 text-xl text-primary">{{ 'user.profile.informations.title'|trans }}</h2>
+        <div class="flex flex-wrap items-center gap-6">
+            {% include 'user/profile/_avatar.html.twig' %}
+            {% include 'user/profile/_infos.html.twig' %}
         </div>
-
-        <div class="flex flex-col gap-2 mt-2">
-            <div class="md:flex md:gap-2 md:items-center">
-                <h2 class="mb-0">{{ 'user.profile.addresses.label'|trans }}</h2>
-                <a href="{{ path('address.new') }}" data-turbo-frame="modal_content">{{ 'user.profile.addresses.add.label'|trans }}</a>
-            </div>
-            <div>
-                <ul>
-                    {% if user.addresses is not empty %}
-                        {% for address in user.addresses %}
-                            <li class="flex gap-2 items-center">
-                                <a href="{{ path('address.edit', {id: address.id}) }}" data-turbo-frame="modal_content">{{ ux_icon('heroicons-solid:pencil-square', {class: 'size-6'}) }}</a>
-                                <span>{{ 'user.profile.addresses.address.label'|trans }}: {{ address.label }} ({{ address.type|trans }})</span>
-                            </li>
-                        {% endfor %}
-                        {% else %}
-                        <li><span>{{ 'user.profile.addresses.empty.label'|trans }}</span></li>
-                    {% endif %}
-
-                </ul>
-
-            </div>
+        <div class="mt-5 flex flex-wrap items-center gap-4">
+            {# Les informations se modifient dans la fenêtre modale, le mot de passe sur sa page de l'espace client #}
+            <a href="{{ path('profile.infos') }}" data-turbo-frame="modal_content" class="rounded-lg border-2 border-primary bg-white px-4 py-2 text-sm font-semibold text-primary no-underline hover:bg-paragraph">
+                {{ 'user.profile.informations.infos.edit.label'|trans }}
+            </a>
+            <a href="{{ path('profile.password') }}" class="text-sm font-semibold text-primary underline">{{ 'user.profile.informations.password.edit.label'|trans }}</a>
         </div>
+    </section>
+
+    <div class="grid gap-6 md:grid-cols-2">
+        <section class="profile-default-address rounded-xl border border-secondary bg-white p-6">
+            <h2 class="mb-3 text-xl text-primary">{{ 'user.profile.informations.addresses.default.delivery.label'|trans }}</h2>
+            {% if deliveryDefaultAddress %}
+                <p class="font-semibold text-ink">{{ deliveryDefaultAddress.label }}</p>
+                <address class="mt-2 space-y-1 text-sm not-italic text-ink">
+                    <p>{{ deliveryDefaultAddress.firstName }} {{ deliveryDefaultAddress.lastName }}</p>
+                    <p>{{ deliveryDefaultAddress.address }}</p>
+                    <p>{{ deliveryDefaultAddress.postalCode }} {{ deliveryDefaultAddress.city }}</p>
+                    <p>{{ deliveryDefaultAddress.country|trans }}</p>
+                </address>
+            {% else %}
+                <p class="text-sm text-muted">{{ 'user.profile.default_address.none'|trans }}</p>
+            {% endif %}
+            <a href="{{ path('address.index') }}" class="mt-4 inline-block text-sm font-semibold text-primary underline">{{ 'user.profile.default_address.manage'|trans }}</a>
+        </section>
+
+        <section class="profile-last-order rounded-xl border border-secondary bg-white p-6">
+            <h2 class="mb-3 text-xl text-primary">{{ 'user.profile.last_order.title'|trans }}</h2>
+            {% if lastOrder %}
+                <dl class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
+                    <dt class="text-muted">{{ 'user.orders.columns.reference'|trans }}</dt>
+                    <dd class="font-semibold text-ink">{{ lastOrder.reference }}</dd>
+                    <dt class="text-muted">{{ 'user.orders.columns.date'|trans }}</dt>
+                    <dd class="font-semibold text-ink">{{ lastOrder.createdAt|format_date('long') }}</dd>
+                    <dt class="text-muted">{{ 'user.orders.columns.status'|trans }}</dt>
+                    <dd>{% include 'user/order/_status_badge.html.twig' with {status: lastOrder.status} only %}</dd>
+                    <dt class="text-muted">{{ 'user.orders.columns.total'|trans }}</dt>
+                    <dd class="font-semibold text-ink">{{ lastOrder.totalAmount|format_currency('EUR') }}</dd>
+                </dl>
+                <a href="{{ path('order.index') }}" class="mt-4 inline-block text-sm font-semibold text-primary underline">{{ 'user.profile.last_order.all'|trans }}</a>
+            {% else %}
+                <p class="text-sm text-muted">{{ 'user.profile.last_order.none'|trans }}</p>
+                <a href="{{ path('product.index') }}" class="mt-4 inline-block text-sm font-semibold text-primary underline">{{ 'checkout.summary.continue_shopping'|trans }}</a>
+            {% endif %}
+        </section>
     </div>
 
     {% include '_partials/_modal.html.twig' %}

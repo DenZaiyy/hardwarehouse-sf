@@ -1,0 +1,11 @@
+{# Informations du profil, remplacées telles quelles par le flux après modification (#user-infos-displayed) #}
+<dl id="user-infos-displayed" class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+    <dt class="text-muted">{{ 'user.profile.informations.username.label'|trans }}</dt>
+    <dd class="font-semibold text-ink"><span id="username-text">{{ user.username }}</span></dd>
+    <dt class="text-muted">{{ 'user.profile.informations.email.label'|trans }}</dt>
+    <dd class="font-semibold text-ink"><span id="email-text">{{ user.email }}</span></dd>
+    {% if user.createdAt %}
+        <dt class="text-muted">{{ 'user.profile.informations.member_since'|trans }}</dt>
+        <dd class="font-semibold text-ink">{{ user.createdAt|format_date(pattern = 'MMMM yyyy') }}</dd>
+    {% endif %}
+</dl>
