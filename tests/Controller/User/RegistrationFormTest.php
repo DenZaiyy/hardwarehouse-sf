@@ -39,6 +39,30 @@ final class RegistrationFormTest extends WebTestCase
         self::assertSelectorTextContains('#registration-form', "Vous devez accepter les conditions générales d'utilisation.");
     }
 
+    public function testAvatarThatIsNotAnImageIsRefusedWithAMessage(): void
+    {
+        $client = static::createClient();
+        $crawler = $client->request('GET', '/fr/inscription');
+
+        $form = $crawler->selectButton('Créer mon compte')->form([
+            'registration_form[username]' => 'avatar-'.bin2hex(random_bytes(3)),
+            'registration_form[email]' => 'avatar-'.bin2hex(random_bytes(3)).'@example.com',
+            'registration_form[plainPassword][first]' => 'PasswordTest168!',
+            'registration_form[plainPassword][second]' => 'PasswordTest168!',
+        ]);
+        $form['registration_form[agreeTerms]']->tick();
+        $textFile = (string) tempnam(sys_get_temp_dir(), 'avatar');
+        file_put_contents($textFile, "Ceci n'est pas une image.");
+        $form['registration_form[avatar]']->upload($textFile);
+
+        // Sans contrainte sur le champ, le service d'envoi levait une exception : erreur 500 au lieu d'un message
+        $client->submit($form);
+        unlink($textFile);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('#registration-form', 'Choisissez une image au format JPG, PNG ou WEBP.');
+    }
+
     public function testCaptchaScriptsCarryTheCspNonce(): void
     {
         static::createClient();

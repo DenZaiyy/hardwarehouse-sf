@@ -217,6 +217,7 @@ Error: Error
 'Please select a valid range.': 'Please select a valid range.'
 'Please enter a valid week.': 'Please enter a valid week.'
 user:
+    avatar: { format: 'Choose a JPG, PNG or WEBP image.' }
     password:
         not_blank: 'Please enter a password.'
         requirements: 'The password must be 12 to 32 characters long and include at least one uppercase letter, one lowercase letter, one digit and one special character.'

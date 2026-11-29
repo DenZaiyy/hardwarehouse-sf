@@ -98,9 +98,10 @@ class ProfileController extends AbstractController
             return $this->redirectToRoute('profile.index', [], Response::HTTP_SEE_OTHER);
         }
 
+        // Le formulaire et non sa vue : render() répond 422 s'il est invalide, sans quoi Turbo n'affiche pas les erreurs
         return $this->render('user/profile/infos.html.twig', [
             'user' => $user,
-            'form' => $form->createView(),
+            'form' => $form,
         ]);
     }
 

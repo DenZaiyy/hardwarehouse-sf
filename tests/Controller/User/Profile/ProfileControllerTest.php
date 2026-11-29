@@ -76,6 +76,23 @@ final class ProfileControllerTest extends WebTestCase
         self::assertStringContainsString('Aucune commande pour le moment', $crawler->filter('.profile-last-order')->text());
     }
 
+    public function testAvatarThatIsNotAnImageIsRefusedWithAMessage(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser());
+
+        $form = $client->request('GET', '/fr/profile/infos')->filter('form[name="update_infos_form"]')->form();
+        $textFile = (string) tempnam(sys_get_temp_dir(), 'avatar');
+        file_put_contents($textFile, "Ceci n'est pas une image.");
+        $form['update_infos_form[avatar]']->upload($textFile);
+
+        $client->submit($form);
+        unlink($textFile);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('form[name="update_infos_form"]', 'Choisissez une image au format JPG, PNG ou WEBP.');
+    }
+
     public function testPasswordPageBelongsToTheCustomerArea(): void
     {
         $client = static::createClient();
