@@ -227,7 +227,6 @@ user:
         agree_terms: { is_true: "Vous devez accepter les conditions générales d'utilisation." }
         captcha: { invalid: 'La vérification anti-robot a échoué. Rechargez la page et réessayez ; si le problème persiste, contactez-nous.' }
     assert:
-        password: { not_blank: 'Le mot de passe doit être renseigné', min_length: 'Votre mot de passe doit contenir au moins {{ limit }} caractères.' }
         username: { unique: "Ce nom d'utilisateur est déjà utilisé." }
 'There is already an account with this email': 'Il existe déjà un compte avec cette adresse email.'
 "Format d'adresse invalide":

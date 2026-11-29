@@ -227,7 +227,6 @@ user:
         agree_terms: { is_true: 'You must accept the terms of use.' }
         captcha: { invalid: 'The anti-bot check failed. Reload the page and try again; if the problem persists, contact us.' }
     assert:
-        password: { not_blank: 'Password cannot be blank, please enter your password', min_length: 'Your password should be at least {{ limit }} characters' }
         username: { unique: 'This username is already taken.' }
 'There is already an account with this email': 'There is already an account with this email'
 "Format d'adresse invalide":
