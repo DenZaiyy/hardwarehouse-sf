@@ -12,6 +12,9 @@
 
     <div class="mx-auto my-8 flex w-full max-w-[880px] flex-col gap-4 rounded-xl border border-secondary bg-white p-4 sm:p-8">
         <h1>{{ 'user.registration.title'|trans }}</h1>
+        <p id="registration-demo-notice" class="rounded-md bg-paragraph px-4 py-3 text-sm text-primary" role="note">
+            {{ 'demo.registration'|trans }}
+        </p>
 
         {{ form_start(registrationForm, { 'attr': {'class': 'flex flex-col gap-4', 'id': 'registration-form' }}) }}
         {# Erreurs du formulaire entier, dont le refus de la vérification anti-robot (champ caché) #}
