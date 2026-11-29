@@ -78,9 +78,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\OneToMany(targetEntity: Rating::class, mappedBy: 'user')]
     private Collection $ratings;
 
-    #[ORM\OneToOne(mappedBy: 'user', cascade: ['persist', 'remove'])]
-    private ?Cart $cart = null;
-
     public function __construct()
     {
         $this->addresses = new ArrayCollection();
@@ -305,27 +302,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         return $this;
     }
 
-    public function getCart(): ?Cart
-    {
-        return $this->cart;
-    }
-
-    public function setCart(?Cart $cart): static
-    {
-        // unset the owning side of the relation if necessary
-        if (null === $cart && null !== $this->cart) {
-            $this->cart->setUser(null);
-        }
-
-        // set the owning side of the relation if necessary
-        if (null !== $cart && $cart->getUser() !== $this) {
-            $cart->setUser($this);
-        }
-
-        $this->cart = $cart;
-
-        return $this;
-    }
 
     /**
      * À chaque requête, Symfony compare l'utilisateur gardé en session ($this) à celui relu en base, et ferme la
