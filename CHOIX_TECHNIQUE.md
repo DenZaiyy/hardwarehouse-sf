@@ -1,9 +1,11 @@
 # Choix techniques de HardWareHouse
 
-Ce document justifie les choix de conception du projet HardWareHouse. Les deux premières parties portent sur le projet
-entier : son découpage en deux applications, les technologies, les bases de données et le paiement. Les suivantes
-détaillent la boutique Symfony, l'application de ce dépôt : architecture, échanges avec l'API du catalogue, données,
-sécurité et qualité. Le document explique pourquoi chaque solution a été retenue, le code en montre le détail.
+Ce document justifie les choix de conception du projet HardWareHouse, comme on les expliquerait à un développeur qui
+rejoint l'équipe. Les deux premières parties portent sur le projet entier : son découpage en deux applications, les
+technologies, les bases de données et le paiement. La troisième répond aux questions qu'on se pose en arrivant sur le
+projet (serveur web, Docker, authentification, e-mails, honeypot, tests, hébergement, cache). Les suivantes détaillent
+la boutique Symfony, l'application de ce dépôt : architecture, échanges avec l'API du catalogue, données, sécurité et
+qualité. Le document explique pourquoi chaque solution a été retenue, le code en montre le détail.
 
 Le fonctionnement interne de l'API est documenté dans son dépôt (`hardwarehouse-api`, `README.md` et
 `deploy/README.md`). L'infrastructure réseau (Cloudflare, TLS, pare-feu) est décrite dans
@@ -102,7 +104,93 @@ Stripe prend aussi en charge l'authentification forte exigée par la DSP2 (3-D S
 intégration supplémentaire. La boutique ne garde aucune donnée de carte, seulement le moyen de paiement choisi, et ne
 confirme une commande qu'à réception d'un webhook dont elle a vérifié la signature.
 
-## 3. Stack et versions
+## 3. Les questions de l'équipe
+
+### Pourquoi Nginx, et pas Apache ?
+
+Un seul VPS héberge les deux applications, et Nginx les sert toutes les deux : la boutique par FastCGI vers PHP-FPM
+8.4, l'API par un proxy inverse vers le processus Node.js de Next.js. Apache le permettrait aussi, avec ses modules de
+proxy, mais Nginx est conçu dès l'origine comme serveur web et proxy inverse à architecture événementielle, et couvre
+ces deux rôles avec une configuration courte. Il porte aussi les protections liées à Cloudflare (restitution de l'IP
+réelle du visiteur, Authenticated Origin Pulls), détaillées dans [INFRASTRUCTURE.md](INFRASTRUCTURE.md).
+
+### Pourquoi Docker, et seulement en développement ?
+
+En développement, Docker Compose fournit les services dont la boutique dépend, sans rien installer sur le poste :
+PostgreSQL 16 (`compose.yaml`), la même version qu'en production, et Mailpit (`compose.override.yaml`). Chaque
+développeur travaille ainsi sur la même base que la production. En production, la boutique n'est pas conteneurisée :
+le VPS exécute directement Nginx, PHP-FPM et PostgreSQL, et l'intégration continue y déploie le code, migre la base et
+réchauffe le cache ([DEPLOYMENT.md](DEPLOYMENT.md)).
+
+### Pourquoi ce format d'authentification ?
+
+La boutique est rendue côté serveur (Twig, Turbo) : l'authentification par formulaire, avec une session, est le format
+naturel de Symfony Security pour ce cas. Le navigateur ne garde qu'un cookie de session, inaccessible au JavaScript
+(`httponly`), limité aux requêtes du site (`samesite: lax`) et transmis en HTTPS seulement (`secure`). Un jeton JWT
+stocké dans le navigateur n'apporterait rien ici, sinon une exposition aux failles XSS. Les protections qui
+l'accompagnent (limitation des tentatives, vérification de l'e-mail, sessions fermées après un changement de mot de
+passe) sont décrites dans la partie Sécurité.
+
+Côté API, chaque usage a son format : une session Clerk pour les administrateurs du back-office, un jeton partagé pour
+la sortie de stock, appel de serveur à serveur, et aucune authentification pour la lecture publique du catalogue.
+
+### Pourquoi Mailpit, et pas Mailhog ?
+
+En développement, Mailpit capture tous les e-mails envoyés par l'application et les affiche dans une interface web :
+on vérifie un e-mail (contenu, pièces jointes, en-têtes) sans risque d'écrire à une vraie adresse. C'est le successeur
+maintenu de Mailhog, dont le développement est arrêté, et le service que propose la recette Symfony de Mailer. En
+test, le transport `null://null` n'envoie rien, et PHPUnit vérifie les e-mails produits. En production, les e-mails
+partent par le SMTP d'OVH, avec toujours l'adresse du compte authentifié en expéditeur : OVH bloque tout autre
+expéditeur. L'adresse d'un visiteur, sur le formulaire de contact, n'est donc qu'une adresse de réponse.
+
+### Et la connexion avec Google ?
+
+La boutique ne propose pas de connexion par Google, donc aucun bundle OAuth. Un compte local suffit (adresse e-mail
+vérifiée et mot de passe), et la commande en invité permet même d'acheter sans compte. Côté API, l'authentification du
+back-office est confiée à Clerk.
+
+### Pourquoi cette méthode pour le honeypot ?
+
+Le formulaire d'inscription contient un champ `website` masqué (`display:none`) : invisible pour un humain, il est
+rempli par les robots qui complètent tous les champs d'un formulaire. `HoneypotSubscriber` le contrôle après la
+soumission et rejette l'inscription s'il est rempli. La méthode ne demande aucun effort à un humain, contrairement à un
+captcha à résoudre. Un robot qui interprète le CSS peut l'éviter : c'est pourquoi elle s'ajoute au reCAPTCHA v3,
+invisible lui aussi, et au limiteur de débit (5 inscriptions par heure).
+
+### Comment les tests sont-ils structurés ?
+
+Le dossier `tests/` reprend l'arborescence de `src/` : `Controller` pour les tests fonctionnels par requête HTTP,
+`Service`, `DTO`, `Entity` et `Validator` pour les tests unitaires, `Components` pour les Live Components (tunnel,
+configurateur), `MessageHandler` et `EventListener` pour les traitements déclenchés par des événements. Des dossiers
+transverses vérifient ce qu'aucune classe ne porte seule : `Performance` (le nombre de requêtes d'une liste ne grandit
+pas avec ses lignes), `SEO` (données structurées), `Templates` (CSP, jetons CSRF, cibles Turbo) et `Translation`
+(catalogues). `Support` regroupe les traits qui créent les données de test, `Http` la simulation de l'API du catalogue.
+
+Chaque test s'exécute dans une transaction annulée (DAMA Doctrine Test Bundle), sur une base recréée par les
+migrations et chargée de fixtures (`make tests`) : les tests restent indépendants les uns des autres, et les
+migrations sont vérifiées à chaque exécution.
+
+### Pourquoi cette plateforme d'hébergement ?
+
+Les deux applications tournent sur un même VPS OVH. Le projet a besoin d'un serveur qu'il maîtrise entièrement :
+PHP-FPM, PostgreSQL, le worker Messenger des sorties de stock et le processus Node.js de l'API (PM2) doivent y tourner
+en permanence, ce qu'un hébergement mutualisé ne permet pas. OVH héberge aussi la messagerie du domaine. Cloudflare,
+placé devant le VPS, apporte la protection contre les dénis de service, le masquage de l'adresse du serveur et le CDN
+des fichiers statiques ([INFRASTRUCTURE.md](INFRASTRUCTURE.md)).
+
+### Qu'est-ce qui est mis en cache, et pourquoi ?
+
+- **Les données de navigation de l'API** (catégories, marques, remise mise en avant), pendant 300 secondes. Elles
+  changent rarement et figurent sur presque chaque page, dans le menu. Les prix, les stocks, les paniers et les
+  commandes ne sont jamais mis en cache : ils doivent être exacts.
+- **Les requêtes Doctrine compilées** en production : une requête DQL n'est pas réanalysée à chaque appel.
+- **Le conteneur, les routes et les gabarits Twig compilés** par Symfony, réchauffés à chaque déploiement.
+- **Les ressources (CSS, JavaScript, images)**, compilées par AssetMapper au déploiement, avec une empreinte dans leur
+  nom : un fichier modifié change d'adresse, ce qui permet au navigateur et au CDN de les garder longtemps sans servir
+  une version périmée.
+- **Le sitemap**, généré en fichiers statiques au déploiement : un robot qui le lit ne déclenche aucun appel à l'API.
+
+## 4. Stack et versions
 
 - **PHP 8.4** et **Symfony 8.1** (8.1.12 installée), avec Twig et les attributs PHP pour le routage, la sécurité et
   le mapping.
@@ -122,7 +210,7 @@ confirme une commande qu'à réception d'un webhook dont elle a vérifié la sig
 Symfony UX permet une interface interactive (tunnel en étapes, configurateur, fenêtres modales) sans framework
 JavaScript séparé : le rendu reste côté serveur, l'état et les règles métier restent en PHP, là où ils sont testés.
 
-## 4. Architecture de la boutique
+## 5. Architecture de la boutique
 
 L'architecture suit les conventions de Symfony, découpées par responsabilité plutôt que par couches théoriques.
 
@@ -169,7 +257,7 @@ l'ajouter au panier. L'API reste un catalogue générique : elle exécute des fi
 `attrMin`, `attrMax`) qui servent aussi aux pages catégorie. Aucun statut de validité n'est stocké : le catalogue
 évolue, la compatibilité est donc recalculée à chaque ouverture et avant l'ajout au panier.
 
-## 5. Échanges avec l'API du catalogue
+## 6. Échanges avec l'API du catalogue
 
 Tous les appels passent par `ApiService`, qui centralise le client HTTP `api.client`, la désérialisation en DTO typés et
 la traduction des erreurs en exceptions explicites (`ApiNotFoundException`, `ApiServerException`,
@@ -213,7 +301,7 @@ sequenceDiagram
 métier dédiée. Les erreurs passagères sont retentées par Messenger, jusqu'à trois fois, avant de rejoindre la file des
 échecs. Côté API, la sortie est idempotente pour une même commande : un message rejoué ne décrémente pas deux fois.
 
-## 6. Données
+## 7. Données
 
 La base PostgreSQL de la boutique contient les clients, adresses, paniers, commandes, expéditions, transporteurs,
 factures, avis et configurations. Le catalogue reste dans l'API : la boutique ne garde que l'identifiant d'un produit
@@ -235,7 +323,7 @@ et des instantanés.
   avis, articles des configurations), et un test vérifie que le nombre de requêtes d'une liste ne grandit pas avec ses
   lignes.
 
-## 7. Sécurité
+## 8. Sécurité
 
 La boutique applique une défense en profondeur. Les couches réseau sont décrites dans
 [INFRASTRUCTURE.md](INFRASTRUCTURE.md), cette partie couvre l'application.
@@ -278,7 +366,7 @@ La boutique applique une défense en profondeur. Les couches réseau sont décri
 - Les secrets (clés Stripe, jeton de l'API, clés reCAPTCHA) sont des variables d'environnement, jamais versionnées.
 - Les dépendances sont auditées à chaque intégration continue (`composer audit`) et surveillées par Dependabot.
 
-## 8. Qualité et livraison
+## 9. Qualité et livraison
 
 - **Analyse statique** : PHPStan au niveau maximal sur `src`.
 - **Style** : Easy Coding Standard, vérifié par un hook Git avant chaque commit.
