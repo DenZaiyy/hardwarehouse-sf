@@ -9,6 +9,10 @@
 parameters:
     app.supported_locales: 'en|fr'
 
+    # Indexation par les moteurs de recherche, coupée par défaut : projet d'examen, rien n'est vendu.
+    # SITE_INDEXABLE=1 dans .env.local la rétablit, sans redéploiement.
+    env(SITE_INDEXABLE): '0'
+
     # Identité du vendeur portée sur les factures. Valeurs fictives (projet d'examen), remplaçables par
     # les variables d'environnement du même nom ; vider INVOICE_NOTICE avec de vraies valeurs.
     app.invoice_seller:

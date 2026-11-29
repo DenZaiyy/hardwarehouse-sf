@@ -547,3 +547,9 @@ payment_page:
         home: 'Back to the homepage'
 rate_limit:
     too_many: 'Too many attempts. Try again in %seconds% seconds.'
+demo:
+    banner:
+        long: 'Demo website built for an exam (French professional title Application Designer and Developer). No order is shipped and no real payment is taken.'
+        short: 'Demo website (exam project): no real orders.'
+    registration: 'HardWareHouse is an exam project: your account is only used to test the website. You can ask for its deletion from the contact page.'
+    payment: 'Test payment mode: nothing is charged. Use the test card 4242 4242 4242 4242, never a real card.'

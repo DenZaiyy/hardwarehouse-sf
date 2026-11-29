@@ -549,3 +549,9 @@ payment_page:
         home: "Retour à l'accueil"
 rate_limit:
     too_many: 'Trop de tentatives. Réessayez dans %seconds% secondes.'
+demo:
+    banner:
+        long: "Site de démonstration réalisé pour un examen (titre professionnel Concepteur Développeur d'Applications). Aucune commande n'est expédiée et aucun paiement réel n'est encaissé."
+        short: "Site de démonstration (projet d'examen) : aucune commande réelle."
+    registration: "HardWareHouse est un projet d'examen : votre compte sert uniquement à tester le site. Vous pouvez demander sa suppression depuis la page de contact."
+    payment: "Paiement en mode test : aucune somme n'est débitée. Utilisez la carte de test 4242 4242 4242 4242, jamais une vraie carte."

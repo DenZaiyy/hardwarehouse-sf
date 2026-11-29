@@ -191,6 +191,8 @@ final class CheckoutComponentTest extends WebTestCase
         self::assertSame(['true', 'false'], $methods->each(static fn (Crawler $button): string => (string) $button->attr('aria-pressed')));
         // 449,90 € HT, soit 539,88 € TTC, et 4,90 € de port
         self::assertStringContainsString('544,78', $page->filter('button[data-live-action-param="processPayment"]')->text());
+        // Paiement en mode test : aucune vraie carte, et le jury peut aller jusqu'au bout
+        self::assertStringContainsString('4242 4242 4242 4242', $page->filter('#payment-demo-notice')->text());
     }
 
     public function testStepsShowWhereTheCustomerIs(): void
