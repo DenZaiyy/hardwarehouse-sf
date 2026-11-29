@@ -36,6 +36,15 @@ final readonly class CheckoutAddressManager
         );
     }
 
+    public function getDefaultUserAddressByType(User $user, AddressType $type): ?Address
+    {
+        return $this->addressRepository->findOneBy([
+            'user' => $user,
+            'type' => $type,
+            'is_default' => true,
+        ]);
+    }
+
     public function findOwnedAddressById(User $user, int $addressId, AddressType $type): ?Address
     {
         return $this->addressRepository->findOneBy([
