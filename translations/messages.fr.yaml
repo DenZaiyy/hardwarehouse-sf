@@ -237,6 +237,16 @@ addresstype:
 contact:
     page:
         title: Contactez-nous
+        intro: 'Une question sur un produit, une commande ou une configuration ? Écrivez-nous, nous vous répondons par e-mail.'
+    form:
+        name: { label: Nom, placeholder: 'Prénom et nom' }
+        email: { label: 'Adresse e-mail', placeholder: 'L''adresse où vous répondre' }
+        subject: { label: Objet, placeholder: 'Commande, produit, configuration…' }
+        message: { label: Message, placeholder: 'Décrivez votre demande' }
+        submit: { label: 'Envoyer le message' }
+    flash:
+        sent: 'Votre message a bien été envoyé.'
+        error: "Votre message n'a pas pu être envoyé. Réessayez dans quelques minutes."
 shipmentStatus:
     pending:
         label: 'En attente de prise en charge'

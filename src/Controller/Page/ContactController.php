@@ -6,17 +6,21 @@ use App\DTO\Form\Contact\ContactFormDto;
 use App\Form\Contact\ContactFormType;
 use App\Service\MailerService;
 use App\Service\RateLimiterService;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class ContactController extends AbstractController
 {
     public function __construct(
         private readonly RateLimiterService $rateLimiter,
         private readonly MailerService $mailerService,
+        private readonly TranslatorInterface $translator,
+        private readonly LoggerInterface $logger,
         #[Autowire('%env(FROM_EMAIL)%')]
         private readonly string $adminEmail,
     ) {
@@ -57,19 +61,21 @@ final class ContactController extends AbstractController
                     $email
                 );
             } catch (\Exception $exception) {
-                $msg = $exception->getMessage();
-                $this->addFlash('danger', 'Une erreur est survenue lors de l\'envoi de votre message. Veuillez réessayer plus tard. '.$msg);
+                // Le détail (serveur de messagerie, adresse, identifiants) reste dans le journal, jamais à l'écran
+                $this->logger->error('Envoi du message de contact impossible.', ['exception' => $exception]);
+                $this->addFlash('danger', $this->translator->trans('contact.flash.error'));
 
                 return $this->redirectToRoute('app.contact');
             }
 
-            $this->addFlash('success', 'Votre message a été envoyé avec succès !');
+            $this->addFlash('success', $this->translator->trans('contact.flash.sent'));
 
             return $this->redirectToRoute('app.contact');
         }
 
+        // Le formulaire et non sa vue : render() répond 422 s'il est invalide, sans quoi Turbo n'affiche pas les erreurs
         return $this->render('contact/index.html.twig', [
-            'form' => $form->createView(),
+            'form' => $form,
         ]);
     }
 }

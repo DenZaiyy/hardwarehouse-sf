@@ -235,6 +235,16 @@ addresstype:
 contact:
     page:
         title: 'Contact us'
+        intro: 'A question about a product, an order or a configuration? Write to us, we reply by email.'
+    form:
+        name: { label: Name, placeholder: 'First and last name' }
+        email: { label: 'Email address', placeholder: 'The address to reply to' }
+        subject: { label: Subject, placeholder: 'Order, product, configuration…' }
+        message: { label: Message, placeholder: 'Describe your request' }
+        submit: { label: 'Send the message' }
+    flash:
+        sent: 'Your message has been sent.'
+        error: 'Your message could not be sent. Please try again in a few minutes.'
 shipmentStatus:
     pending:
         label: 'Waiting for pickup'
