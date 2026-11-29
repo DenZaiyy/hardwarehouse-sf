@@ -34,6 +34,18 @@ final class ApiServiceTest extends TestCase
         self::assertSame('true', $query['active'] ?? null);
     }
 
+    public function testActiveFilterJoinsAQueryAlreadyInTheEndpoint(): void
+    {
+        $response = new MockResponse('[]');
+
+        // Concaténé à la main, le filtre donnait ?parent=composants?active=true : un seul paramètre, faux
+        $this->apiService($response, new Serializer([new ArrayDenormalizer()], [new JsonEncoder()]))
+            ->fetchAll('categories?parent=composants', CategoryDto::class);
+
+        parse_str((string) parse_url($response->getRequestUrl(), PHP_URL_QUERY), $query);
+        self::assertSame(['parent' => 'composants', 'active' => 'true'], $query);
+    }
+
     public function testMissingResourceRaisesApiNotFoundException(): void
     {
         $this->expectException(ApiNotFoundException::class);
