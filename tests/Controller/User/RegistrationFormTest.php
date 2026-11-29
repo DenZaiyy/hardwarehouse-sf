@@ -14,13 +14,17 @@ final class RegistrationFormTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/fr/inscription');
+        $crawler = $client->request('GET', '/fr/inscription');
 
         self::assertSelectorTextSame('h1', 'Créez votre compte');
         self::assertSelectorTextSame('label[for="registration_form_avatar"]', 'Image de profil (facultatif)');
         self::assertSelectorTextContains('#registration-form', '12 à 32 caractères, dont au moins une majuscule');
         self::assertSelectorExists('input[data-toggle-password-visible-label-value="Afficher"]');
         self::assertSelectorTextSame('#registration-form button[type="submit"]', 'Créer mon compte');
+        // Formats acceptés dans la zone de dépôt, une seule fois, et liés au champ pour les lecteurs d'écran
+        self::assertSelectorTextContains('.dropzone-placeholder', 'Formats acceptés : JPG, PNG ou WEBP');
+        self::assertCount(1, $crawler->filter('#registration_form_avatar_help'));
+        self::assertSelectorExists('#registration_form_avatar[aria-describedby="registration_form_avatar_help"]');
     }
 
     public function testRefusedTermsAreExplained(): void

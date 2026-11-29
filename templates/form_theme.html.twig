@@ -11,3 +11,43 @@
         </ul>
     {% endif %}
 {% endblock %}
+
+{# Zone de dépôt de la maquette (b15) : icône d'envoi, consigne et formats acceptés dans la zone.
+   Repris du thème de symfony/ux-dropzone, avec les mêmes cibles Stimulus : le contrôleur masque la consigne
+   quand une image est choisie et affiche son aperçu à la place. #}
+{%- block dropzone_widget -%}
+    {%- set dataController = (attr['data-controller']|default('') ~ ' symfony--ux-dropzone--dropzone')|trim -%}
+    {%- set attr = attr|merge({'data-controller': '', class: (attr.class|default('') ~ ' dropzone-input')|trim}) -%}
+    {%- if help is not empty -%}
+        {%- set attr = attr|merge({'aria-describedby': id ~ '_help'}) -%}
+    {%- endif -%}
+
+    <div class="dropzone-container" data-controller="{{ dataController }}">
+        <input type="file" {{ block('widget_attributes') }} data-symfony--ux-dropzone--dropzone-target="input" />
+
+        <div class="dropzone-placeholder" data-symfony--ux-dropzone--dropzone-target="placeholder">
+            {{ ux_icon('lucide:upload', {class: 'mx-auto mb-2 block size-7 text-secondary', 'aria-hidden': 'true'}) }}
+            {%- if attr.placeholder is defined and attr.placeholder is not none -%}
+                <span class="block text-sm font-semibold text-primary">
+                    {{- translation_domain is same as(false) ? attr.placeholder : attr.placeholder|trans({}, translation_domain) -}}
+                </span>
+            {%- endif -%}
+            {%- if help is not empty -%}
+                <span id="{{ id }}_help" class="mt-1 block text-xs text-muted">{{- block('form_help_content') -}}</span>
+            {%- endif -%}
+        </div>
+
+        <div class="dropzone-preview" data-symfony--ux-dropzone--dropzone-target="preview" style="display: none">
+            <button class="dropzone-preview-button" type="button"
+                    data-symfony--ux-dropzone--dropzone-target="previewClearButton"></button>
+
+            <div class="dropzone-preview-image" style="display: none"
+                 data-symfony--ux-dropzone--dropzone-target="previewImage"></div>
+
+            <div data-symfony--ux-dropzone--dropzone-target="previewFilename" class="dropzone-preview-filename"></div>
+        </div>
+    </div>
+{%- endblock dropzone_widget -%}
+
+{# Son aide est déjà dans la zone (dropzone_widget) : form_help et form_row n'en affichent pas une seconde #}
+{%- block dropzone_help -%}{%- endblock dropzone_help -%}

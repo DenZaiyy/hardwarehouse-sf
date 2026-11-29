@@ -34,7 +34,11 @@ class UpdateInfosFormType extends AbstractType
             ])
             ->add('avatar', DropzoneType::class, [
                 'label' => $this->translator->trans('user.update.infos.avatar.label'),
-                'attr' => ['accept' => implode(',', ImageUploadService::ALLOWED_MIME_TYPES)],
+                'help' => $this->translator->trans('user.registration.avatar.help'),
+                'attr' => [
+                    'placeholder' => $this->translator->trans('user.registration.avatar.placeholder'),
+                    'accept' => implode(',', ImageUploadService::ALLOWED_MIME_TYPES),
+                ],
                 'mapped' => false,
                 'required' => false,
                 // Un fichier refusé par le service d'envoi donnait une erreur 500 au lieu d'un message sous le champ

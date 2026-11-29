@@ -6,7 +6,8 @@
 
 {% block body %}
     {% for flash_error in app.flashes('verify_email_error') %}
-        <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
+        {# Style des messages du site, et non les classes Bootstrap #}
+        <div class="flash-message flash-danger" role="alert">{{ flash_error }}</div>
     {% endfor %}
 
     <div class="mx-auto my-8 flex w-full max-w-[880px] flex-col gap-4 rounded-xl border border-secondary bg-white p-4 sm:p-8">
@@ -47,7 +48,6 @@
         <div>
             {{ form_label(registrationForm.avatar) }}
             {{ form_widget(registrationForm.avatar) }}
-            {{ form_help(registrationForm.avatar) }}
             {{ form_errors(registrationForm.avatar) }}
         </div>
 

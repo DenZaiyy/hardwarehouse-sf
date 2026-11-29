@@ -221,12 +221,6 @@
         content: ' *';
     }
 
-    form .help-text::before {
-        content: 'ℹ ';
-        font-size: 0.8em;
-        color: var(--color-primary);
-    }
-
     form .help-text {
         @apply text-muted text-xs mt-2 leading-[1.4];
     }
