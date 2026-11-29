@@ -28,9 +28,12 @@ class SecurityController extends AbstractController
         ]);
     }
 
-    #[Route(path: ['en' => '/logout', 'fr' => '/deconnexion'], name: 'app.logout', options: ['sitemap' => true])]
+    // Hors du sitemap : la déconnexion redirige toujours
+    #[Route(path: ['en' => '/logout', 'fr' => '/deconnexion'], name: 'app.logout')]
     public function logout(): void
     {
-        $this->addFlash('success', 'You have been logged out.');
+        // Le pare-feu intercepte cette route avant le contrôleur : ce corps ne s'exécute jamais (un message ajouté ici
+        // n'était donc jamais affiché)
+        throw new \LogicException('Route interceptée par la clé logout du pare-feu.');
     }
 }

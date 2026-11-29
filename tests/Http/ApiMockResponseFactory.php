@@ -58,6 +58,11 @@ final class ApiMockResponseFactory
         if ([] !== $matches) {
             uksort($matches, static fn (string $a, string $b): int => \strlen($b) <=> \strlen($a));
             [$status, $body] = reset($matches);
+            // Une réponse peut dépendre des paramètres de la requête : une page différente par numéro, par exemple
+            if ($body instanceof \Closure) {
+                parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+                $body = $body($query);
+            }
 
             return $this->json($body, $status);
         }

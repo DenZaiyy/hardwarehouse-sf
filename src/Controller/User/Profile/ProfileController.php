@@ -35,7 +35,8 @@ class ProfileController extends AbstractController
     ) {
     }
 
-    #[Route('', name: 'index', options: ['sitemap' => true])]
+    // Hors du sitemap : la page exige une connexion, un robot n'y trouverait qu'une redirection
+    #[Route('', name: 'index')]
     public function index(OrderRepository $orders): Response
     {
         $user = $this->checkCurrentUser($this->getUser());
