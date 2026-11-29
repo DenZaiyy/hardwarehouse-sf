@@ -239,3 +239,5 @@ user:
 'There is already an account with this email: log in to use it.': "There is already an account with this email: log in to use it."
 contact:
     captcha: { invalid: 'The anti-robot check failed. Reload the page and try again.' }
+rating:
+    unique: 'You have already reviewed this product.'

@@ -48,7 +48,11 @@ user:
         avatar: { label: 'Image de profil (facultatif)', placeholder: 'Glissez une image ici ou cliquez pour la choisir', help: 'Formats acceptés : JPG, PNG ou WEBP' }
         submit: 'Créer mon compte'
         already_registered: 'Déjà inscrit ?'
-        flash: { success: 'Vous venez de vous inscrire, bienvenue !' }
+        flash:
+            success: 'Vous venez de vous inscrire, bienvenue !'
+            verified: 'Votre adresse e-mail a été vérifiée.'
+            verified_welcome: 'Votre adresse e-mail a été vérifiée. Un e-mail de bienvenue vous a été envoyé.'
+            welcome_failed: "L'e-mail de bienvenue n'a pas pu être envoyé."
     register:
         email: { confirm: { subject: 'Veuillez confirmer votre adresse e-mail' } }
     login:
@@ -318,6 +322,12 @@ error:
         text: "Cette page n'a pas pu s'afficher. Réessayez dans un instant ou revenez à l'accueil."
     home: "Retour à l'accueil"
 cart:
+    flash:
+        added: 'Produit ajouté au panier.'
+        quantity_updated: 'Quantité mise à jour.'
+        removed: 'Produit retiré du panier.'
+        cleared: 'Panier vidé.'
+        invalid_token: 'Jeton de sécurité invalide, merci de réessayer.'
     title: 'Mon panier'
     empty: 'Votre panier est vide.'
     summary:
@@ -537,3 +547,5 @@ payment_page:
         resume: 'Reprendre ma commande'
         cart: 'Voir mon panier'
         home: "Retour à l'accueil"
+rate_limit:
+    too_many: 'Trop de tentatives. Réessayez dans %seconds% secondes.'

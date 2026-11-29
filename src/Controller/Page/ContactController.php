@@ -31,7 +31,7 @@ final class ContactController extends AbstractController
     {
         if (!$this->rateLimiter->checkContact()) {
             $retryAfter = $this->rateLimiter->getRetryAfter();
-            $this->addFlash('danger', "Trop de tentatives. Réessayez dans $retryAfter secondes.");
+            $this->addFlash('danger', $this->translator->trans('rate_limit.too_many', ['%seconds%' => $retryAfter]));
 
             return $this->redirectToRoute('app.contact');
         }

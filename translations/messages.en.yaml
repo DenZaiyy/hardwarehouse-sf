@@ -48,7 +48,11 @@ user:
         avatar: { label: 'Profile picture (optional)', placeholder: 'Drop an image here or click to choose one', help: 'Accepted formats: JPG, PNG or WEBP' }
         submit: 'Create my account'
         already_registered: 'Already registered?'
-        flash: { success: 'You have just registered, welcome!' }
+        flash:
+            success: 'You have just registered, welcome!'
+            verified: 'Your email address has been verified.'
+            verified_welcome: 'Your email address has been verified. A welcome email has been sent to you.'
+            welcome_failed: 'The welcome email could not be sent.'
     register:
         email: { confirm: { subject: 'Please confirm your e-mail address.' } }
     password:
@@ -316,6 +320,12 @@ error:
         text: 'This page could not be displayed. Try again in a moment or go back to the homepage.'
     home: 'Back to the homepage'
 cart:
+    flash:
+        added: 'Product added to the cart.'
+        quantity_updated: 'Quantity updated.'
+        removed: 'Product removed from the cart.'
+        cleared: 'Cart emptied.'
+        invalid_token: 'Invalid security token, please try again.'
     title: 'My cart'
     empty: 'Your cart is empty.'
     summary:
@@ -535,3 +545,5 @@ payment_page:
         resume: 'Resume my order'
         cart: 'View my cart'
         home: 'Back to the homepage'
+rate_limit:
+    too_many: 'Too many attempts. Try again in %seconds% seconds.'

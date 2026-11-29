@@ -45,7 +45,7 @@ class RegistrationController extends AbstractController
 
         if (!$this->rateLimiter->checkRegister()) {
             $retryAfter = $this->rateLimiter->getRetryAfter();
-            $this->addFlash('danger', "Trop de tentatives. Réessayez dans $retryAfter secondes.");
+            $this->addFlash('danger', $translator->trans('rate_limit.too_many', ['%seconds%' => $retryAfter]));
 
             return $this->redirectToRoute('app.register');
         }
@@ -116,10 +116,10 @@ class RegistrationController extends AbstractController
             $welcomeSent = $this->mailerService->sendWelcomeMail((string) $user->getEmail());
 
             if ($welcomeSent) {
-                $this->addFlash('success', 'Votre adresse email à été vérifiée. Un mail de bienvenue vous a été envoyé.');
+                $this->addFlash('success', $translator->trans('user.registration.flash.verified_welcome'));
             } else {
-                $this->addFlash('success', 'Votre adresse email a été vérifiée.');
-                $this->addFlash('warning', 'L\'email de bienvenue n\'a pas pu être envoyé.');
+                $this->addFlash('success', $translator->trans('user.registration.flash.verified'));
+                $this->addFlash('warning', $translator->trans('user.registration.flash.welcome_failed'));
             }
         } catch (VerifyEmailExceptionInterface $exception) {
             $this->addFlash('verify_email_error', $translator->trans($exception->getReason(), [], 'VerifyEmailBundle'));

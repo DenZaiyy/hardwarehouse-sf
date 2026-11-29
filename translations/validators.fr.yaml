@@ -239,3 +239,5 @@ user:
 'There is already an account with this email: log in to use it.': "Un compte existe déjà avec cette adresse : connectez-vous pour l'utiliser."
 contact:
     captcha: { invalid: 'La vérification anti-robot a échoué. Rechargez la page et réessayez.' }
+rating:
+    unique: 'Vous avez déjà donné votre avis sur ce produit.'
