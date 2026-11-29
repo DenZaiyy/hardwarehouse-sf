@@ -8,6 +8,7 @@ use App\Service\MailerService;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Form;
+use Symfony\Component\Mime\Email;
 
 final class ContactControllerTest extends WebTestCase
 {
@@ -84,8 +85,32 @@ final class ContactControllerTest extends WebTestCase
 
         self::assertResponseRedirects('/fr/contact');
         self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        // Vers la boîte de l'administrateur, et non vers l'adresse d'expédition
+        self::assertEmailAddressContains($email, 'to', (string) $_SERVER['ADMIN_EMAIL']);
+        // Le visiteur en adresse de réponse seulement : un expéditeur hors du domaine de la boutique est refusé
+        // par le serveur d'envoi ou rejeté par les contrôles SPF et DMARC du destinataire
+        self::assertEmailAddressContains($email, 'reply-to', 'jean.dupont@example.com');
+        self::assertSame((string) $_SERVER['FROM_EMAIL'], $email->getFrom()[0]->getAddress());
         $client->followRedirect();
         self::assertSelectorTextContains('#flash-messages', 'Votre message a bien été envoyé.');
+    }
+
+    public function testRefusedSendingShowsAnErrorInsteadOfASuccess(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+        // Le service d'envoi journalisait l'échec du transport sans le signaler : le visiteur lisait un succès
+        $mailer = $this->createStub(MailerService::class);
+        $mailer->method('sendTemplatedEmail')->willReturn(false);
+        static::getContainer()->set(MailerService::class, $mailer);
+        $form = $this->contactForm($client, self::VALID_MESSAGE);
+
+        $client->submit($form);
+        $client->followRedirect();
+
+        self::assertSelectorTextContains('#flash-messages', "Votre message n'a pas pu être envoyé.");
     }
 
     public function testFailedSendingShowsAGenericMessageOnly(): void
