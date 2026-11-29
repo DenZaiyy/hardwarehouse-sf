@@ -52,7 +52,11 @@ user:
     register:
         email: { confirm: { subject: 'Veuillez confirmer votre adresse e-mail' } }
     login:
-        title: 'Se connecter à votre compte client'
+        title: 'Se connecter à votre compte'
+        subtitle: 'Retrouvez vos commandes, vos adresses et vos configurations sauvegardées.'
+        forgot: 'Mot de passe oublié ?'
+        no_account: 'Pas encore de compte ?'
+        create_account: 'Créer un compte'
         logged: { message: 'Vous êtes connecté en tant que %user%', logout: { label: Déconnexion } }
         email: { label: 'Adresse e-mail' }
         password: { label: 'Mot de passe' }

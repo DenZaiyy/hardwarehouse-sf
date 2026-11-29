@@ -58,7 +58,11 @@ user:
         second: 'Confirm the password'
         invalid: 'The two passwords must match.'
     login:
-        title: 'Log in'
+        title: 'Log in to your account'
+        subtitle: 'Find your orders, your addresses and your saved configurations.'
+        forgot: 'Forgot your password?'
+        no_account: 'No account yet?'
+        create_account: 'Create an account'
         logged: { message: 'You are logged in as %user%', logout: { label: Logout } }
         email: { label: Email }
         password: { label: Password }
