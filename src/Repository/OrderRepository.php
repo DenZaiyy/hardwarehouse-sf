@@ -49,9 +49,11 @@ class OrderRepository extends ServiceEntityRepository
     public function findForCustomer(User $customer): array
     {
         /** @var list<Order> */
+        // La facture est le côté inverse d'un un-à-un : sans jointure, Doctrine la chargeait commande par commande
         return $this->createQueryBuilder('o')
-            ->addSelect('l')
+            ->addSelect('l', 'invoice')
             ->leftJoin('o.orderLines', 'l')
+            ->leftJoin('o.invoice', 'invoice')
             ->andWhere('o.user = :customer')
             ->setParameter('customer', $customer)
             ->orderBy('o.created_at', 'DESC')

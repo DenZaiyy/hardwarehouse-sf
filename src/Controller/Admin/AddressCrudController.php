@@ -5,7 +5,12 @@ namespace App\Controller\Admin;
 use App\Entity\Address;
 use App\Entity\User;
 use App\Enum\AddressType;
+use Doctrine\ORM\QueryBuilder;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
@@ -59,5 +64,13 @@ class AddressCrudController extends AbstractSecuredCrudController
             TextField::new('city', 'Ville'),
             TextField::new('postalCode', 'Code postal'),
         ];
+    }
+
+    // Le client affiché sur chaque ligne était chargé adresse par adresse (N+1)
+    public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
+    {
+        return parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters)
+            ->leftJoin('entity.user', 'addressUser')
+            ->addSelect('addressUser');
     }
 }
