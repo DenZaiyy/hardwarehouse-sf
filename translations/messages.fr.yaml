@@ -48,11 +48,19 @@ user:
         avatar: { label: 'Image de profil (facultatif)', placeholder: 'Glissez une image ici ou cliquez pour la choisir', help: 'Formats acceptés : JPG, PNG ou WEBP' }
         submit: 'Créer mon compte'
         already_registered: 'Déjà inscrit ?'
-        flash: { success: 'Vous venez de vous inscrire, bienvenue !' }
+        flash:
+            success: 'Vous venez de vous inscrire, bienvenue !'
+            verified: 'Votre adresse e-mail a été vérifiée.'
+            verified_welcome: 'Votre adresse e-mail a été vérifiée. Un e-mail de bienvenue vous a été envoyé.'
+            welcome_failed: "L'e-mail de bienvenue n'a pas pu être envoyé."
     register:
         email: { confirm: { subject: 'Veuillez confirmer votre adresse e-mail' } }
     login:
-        title: 'Se connecter à votre compte client'
+        title: 'Se connecter à votre compte'
+        subtitle: 'Retrouvez vos commandes, vos adresses et vos configurations sauvegardées.'
+        forgot: 'Mot de passe oublié ?'
+        no_account: 'Pas encore de compte ?'
+        create_account: 'Créer un compte'
         logged: { message: 'Vous êtes connecté en tant que %user%', logout: { label: Déconnexion } }
         email: { label: 'Adresse e-mail' }
         password: { label: 'Mot de passe' }
@@ -233,6 +241,16 @@ addresstype:
 contact:
     page:
         title: Contactez-nous
+        intro: 'Une question sur un produit, une commande ou une configuration ? Écrivez-nous, nous vous répondons par e-mail.'
+    form:
+        name: { label: Nom, placeholder: 'Prénom et nom' }
+        email: { label: 'Adresse e-mail', placeholder: 'L''adresse où vous répondre' }
+        subject: { label: Objet, placeholder: 'Commande, produit, configuration…' }
+        message: { label: Message, placeholder: 'Décrivez votre demande' }
+        submit: { label: 'Envoyer le message' }
+    flash:
+        sent: 'Votre message a bien été envoyé.'
+        error: "Votre message n'a pas pu être envoyé. Réessayez dans quelques minutes."
 shipmentStatus:
     pending:
         label: 'En attente de prise en charge'
@@ -304,6 +322,12 @@ error:
         text: "Cette page n'a pas pu s'afficher. Réessayez dans un instant ou revenez à l'accueil."
     home: "Retour à l'accueil"
 cart:
+    flash:
+        added: 'Produit ajouté au panier.'
+        quantity_updated: 'Quantité mise à jour.'
+        removed: 'Produit retiré du panier.'
+        cleared: 'Panier vidé.'
+        invalid_token: 'Jeton de sécurité invalide, merci de réessayer.'
     title: 'Mon panier'
     empty: 'Votre panier est vide.'
     summary:
@@ -523,3 +547,5 @@ payment_page:
         resume: 'Reprendre ma commande'
         cart: 'Voir mon panier'
         home: "Retour à l'accueil"
+rate_limit:
+    too_many: 'Trop de tentatives. Réessayez dans %seconds% secondes.'

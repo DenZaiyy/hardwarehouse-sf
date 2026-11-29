@@ -17,6 +17,7 @@ use App\Form\Checkout\GuestIdentityType;
 use App\Service\CartService;
 use App\Service\Checkout\CheckoutAddressManager;
 use App\Service\Checkout\CheckoutDeliveryManager;
+use App\Service\Checkout\CheckoutFlowManager;
 use App\Service\Checkout\CheckoutIdentityManager;
 use App\Service\Checkout\CheckoutStateManager;
 use App\Service\Checkout\GuestAccountCreator;
@@ -62,6 +63,7 @@ final class CheckoutComponent
         private readonly CheckoutIdentityManager $identityManager,
         private readonly CheckoutAddressManager $addressManager,
         private readonly CheckoutDeliveryManager $deliveryManager,
+        private readonly CheckoutFlowManager $flowManager,
         private readonly CartService $cartService,
         private readonly OrderService $orderService,
         private readonly StripeService $stripeService,
@@ -541,7 +543,7 @@ final class CheckoutComponent
     {
         $state = $this->getState();
 
-        if ($state->identityCompleted) {
+        if ($this->flowManager->canAccessAddressStep($state)) {
             $state->currentStep = 2;
             $this->stateManager->saveState($state);
             $this->resetForm();
@@ -553,7 +555,7 @@ final class CheckoutComponent
     {
         $state = $this->getState();
 
-        if ($state->identityCompleted && $state->addressCompleted) {
+        if ($this->flowManager->canAccessDeliveryStep($state)) {
             $state->currentStep = 3;
             $this->stateManager->saveState($state);
             // Sans réinitialisation, le formulaire de l'étape rouverte serait soumis avec les valeurs
@@ -687,8 +689,8 @@ final class CheckoutComponent
     {
         $state = $this->getState();
 
-        // Verify checkout is complete
-        if (!$state->identityCompleted || !$state->addressCompleted || !$state->deliveryCompleted) {
+        // Les règles d'accès aux étapes sont portées par CheckoutFlowManager, et non répétées ici
+        if (!$this->flowManager->canAccessPaymentStep($state)) {
             throw new \LogicException('Checkout is not complete');
         }
 

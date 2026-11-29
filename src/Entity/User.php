@@ -44,13 +44,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
      * @var string The hashed password
      */
     #[ORM\Column]
-    #[Assert\NotBlank(message: 'user.assert.password.not_blank', groups: ['password_change'])]
-    #[Assert\Length(min: 12, max: 4096, minMessage: 'user.assert.password.min_length', groups: ['password_change'])]
-    #[Assert\Regex(
-        pattern: '/^(?=.*\d)(?=.*[!-\/:-@[-`{-~À-ÿ§µ²°£])(?=.*[a-z])(?=.*[A-Z])(?=.*[A-Za-z]).{12,32}$/',
-        message: 'Le mot de passe doit contenir au moins 1 majuscule, 1 minuscule, 1 nombre, 1 caractère spéciale et doit faire au moins 12 caractères.',
-        groups: ['password_change']
-    )]
     private ?string $password = null;
 
     #[ORM\Column(length: 100)]
@@ -84,9 +77,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
      */
     #[ORM\OneToMany(targetEntity: Rating::class, mappedBy: 'user')]
     private Collection $ratings;
-
-    #[ORM\OneToOne(mappedBy: 'user', cascade: ['persist', 'remove'])]
-    private ?Cart $cart = null;
 
     public function __construct()
     {
@@ -312,27 +302,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
         return $this;
     }
 
-    public function getCart(): ?Cart
-    {
-        return $this->cart;
-    }
-
-    public function setCart(?Cart $cart): static
-    {
-        // unset the owning side of the relation if necessary
-        if (null === $cart && null !== $this->cart) {
-            $this->cart->setUser(null);
-        }
-
-        // set the owning side of the relation if necessary
-        if (null !== $cart && $cart->getUser() !== $this) {
-            $cart->setUser($this);
-        }
-
-        $this->cart = $cart;
-
-        return $this;
-    }
 
     /**
      * À chaque requête, Symfony compare l'utilisateur gardé en session ($this) à celui relu en base, et ferme la

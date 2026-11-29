@@ -19,7 +19,7 @@
             <a href="{{ path('address.edit', {id: address.id}) }}" data-turbo-frame="modal_content" class="rounded-lg border-2 border-primary bg-white px-4 py-1.5 text-sm font-semibold text-primary no-underline hover:bg-paragraph">
                 {{ 'user.address.card.edit'|trans }}
             </a>
-            {# Même jeton et même confirmation que _form_delete.html.twig, en lien rouge comme la maquette #}
+            {# Jeton CSRF propre à l'adresse et confirmation Turbo, en lien rouge comme la maquette #}
             <form action="{{ path('address.delete', {id: address.id}) }}" method="post" data-turbo-confirm="{{ 'form.delete.confirm.message'|trans }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ address.id) }}">
                 <button type="submit" class="bg-transparent p-0 font-sans text-sm font-semibold text-danger underline hover:bg-transparent hover:text-red-800">

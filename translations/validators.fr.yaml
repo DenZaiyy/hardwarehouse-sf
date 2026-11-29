@@ -217,6 +217,7 @@ Error: Erreur
 'Please select a valid range.': 'Veuillez sélectionner une plage valide.'
 'Please enter a valid week.': 'Veuillez entrer une semaine valide.'
 user:
+    avatar: { format: 'Choisissez une image au format JPG, PNG ou WEBP.' }
     password:
         not_blank: 'Saisissez un mot de passe.'
         requirements: 'Le mot de passe doit faire de 12 à 32 caractères, dont au moins une majuscule, une minuscule, un chiffre et un caractère spécial.'
@@ -226,7 +227,6 @@ user:
         agree_terms: { is_true: "Vous devez accepter les conditions générales d'utilisation." }
         captcha: { invalid: 'La vérification anti-robot a échoué. Rechargez la page et réessayez ; si le problème persiste, contactez-nous.' }
     assert:
-        password: { not_blank: 'Le mot de passe doit être renseigné', min_length: 'Votre mot de passe doit contenir au moins {{ limit }} caractères.' }
         username: { unique: "Ce nom d'utilisateur est déjà utilisé." }
 'There is already an account with this email': 'Il existe déjà un compte avec cette adresse email.'
 "Format d'adresse invalide":
@@ -237,3 +237,7 @@ user:
 'There is already an order with this reference': 'Une commande porte déjà cette référence.'
 'There is already a carrier with this name': 'Un transporteur porte déjà ce nom.'
 'There is already an account with this email: log in to use it.': "Un compte existe déjà avec cette adresse : connectez-vous pour l'utiliser."
+contact:
+    captcha: { invalid: 'La vérification anti-robot a échoué. Rechargez la page et réessayez.' }
+rating:
+    unique: 'Vous avez déjà donné votre avis sur ce produit.'

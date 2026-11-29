@@ -9,7 +9,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class ImageUploadService
 {
-    private const array ALLOWED_MIME_TYPES = [
+    // Reprise par la contrainte Image des champs avatar : un fichier refusé y reçoit un message sous le champ
+    public const array ALLOWED_MIME_TYPES = [
         'image/jpeg',
         'image/jpg',
         'image/png',

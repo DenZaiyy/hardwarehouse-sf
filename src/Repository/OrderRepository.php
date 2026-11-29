@@ -49,9 +49,11 @@ class OrderRepository extends ServiceEntityRepository
     public function findForCustomer(User $customer): array
     {
         /** @var list<Order> */
+        // La facture est le côté inverse d'un un-à-un : sans jointure, Doctrine la chargeait commande par commande
         return $this->createQueryBuilder('o')
-            ->addSelect('l')
+            ->addSelect('l', 'invoice')
             ->leftJoin('o.orderLines', 'l')
+            ->leftJoin('o.invoice', 'invoice')
             ->andWhere('o.user = :customer')
             ->setParameter('customer', $customer)
             ->orderBy('o.created_at', 'DESC')
@@ -83,29 +85,4 @@ class OrderRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['stripePaymentIntentId' => $stripePaymentIntentId]);
     }
-
-    //    /**
-    //     * @return Order[] Returns an array of Order objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('o')
-    //            ->andWhere('o.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('o.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
-
-    //    public function findOneBySomeField($value): ?Order
-    //    {
-    //        return $this->createQueryBuilder('o')
-    //            ->andWhere('o.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
 }

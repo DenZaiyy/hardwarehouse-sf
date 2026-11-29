@@ -48,7 +48,11 @@ user:
         avatar: { label: 'Profile picture (optional)', placeholder: 'Drop an image here or click to choose one', help: 'Accepted formats: JPG, PNG or WEBP' }
         submit: 'Create my account'
         already_registered: 'Already registered?'
-        flash: { success: 'You have just registered, welcome!' }
+        flash:
+            success: 'You have just registered, welcome!'
+            verified: 'Your email address has been verified.'
+            verified_welcome: 'Your email address has been verified. A welcome email has been sent to you.'
+            welcome_failed: 'The welcome email could not be sent.'
     register:
         email: { confirm: { subject: 'Please confirm your e-mail address.' } }
     password:
@@ -58,7 +62,11 @@ user:
         second: 'Confirm the password'
         invalid: 'The two passwords must match.'
     login:
-        title: 'Log in'
+        title: 'Log in to your account'
+        subtitle: 'Find your orders, your addresses and your saved configurations.'
+        forgot: 'Forgot your password?'
+        no_account: 'No account yet?'
+        create_account: 'Create an account'
         logged: { message: 'You are logged in as %user%', logout: { label: Logout } }
         email: { label: Email }
         password: { label: Password }
@@ -231,6 +239,16 @@ addresstype:
 contact:
     page:
         title: 'Contact us'
+        intro: 'A question about a product, an order or a configuration? Write to us, we reply by email.'
+    form:
+        name: { label: Name, placeholder: 'First and last name' }
+        email: { label: 'Email address', placeholder: 'The address to reply to' }
+        subject: { label: Subject, placeholder: 'Order, product, configuration…' }
+        message: { label: Message, placeholder: 'Describe your request' }
+        submit: { label: 'Send the message' }
+    flash:
+        sent: 'Your message has been sent.'
+        error: 'Your message could not be sent. Please try again in a few minutes.'
 shipmentStatus:
     pending:
         label: 'Waiting for pickup'
@@ -302,6 +320,12 @@ error:
         text: 'This page could not be displayed. Try again in a moment or go back to the homepage.'
     home: 'Back to the homepage'
 cart:
+    flash:
+        added: 'Product added to the cart.'
+        quantity_updated: 'Quantity updated.'
+        removed: 'Product removed from the cart.'
+        cleared: 'Cart emptied.'
+        invalid_token: 'Invalid security token, please try again.'
     title: 'My cart'
     empty: 'Your cart is empty.'
     summary:
@@ -521,3 +545,5 @@ payment_page:
         resume: 'Resume my order'
         cart: 'View my cart'
         home: 'Back to the homepage'
+rate_limit:
+    too_many: 'Too many attempts. Try again in %seconds% seconds.'

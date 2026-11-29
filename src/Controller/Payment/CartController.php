@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/cart', name: 'cart.')]
 class CartController extends AbstractController
@@ -16,6 +17,7 @@ class CartController extends AbstractController
     public function __construct(
         private readonly CartService $cartService,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -42,7 +44,7 @@ class CartController extends AbstractController
         try {
             $this->cartService->addProduct($slug, $quantity);
 
-            $this->addFlash('success', 'Produit ajouté au panier.');
+            $this->addFlash('success', $this->translator->trans('cart.flash.added'));
 
             return $this->redirectToRoute('cart.index');
         } catch (\RuntimeException $e) {
@@ -64,7 +66,7 @@ class CartController extends AbstractController
         try {
             $this->cartService->decrease($productId);
 
-            $this->addFlash('success', 'Quantité mise à jour.');
+            $this->addFlash('success', $this->translator->trans('cart.flash.quantity_updated'));
 
             return $this->redirectToRoute('cart.index');
         } catch (\RuntimeException $e) {
@@ -84,7 +86,7 @@ class CartController extends AbstractController
         try {
             $this->cartService->increase($productId);
 
-            $this->addFlash('success', 'Quantité mise à jour.');
+            $this->addFlash('success', $this->translator->trans('cart.flash.quantity_updated'));
 
             return $this->redirectToRoute('cart.index');
         } catch (\RuntimeException $e) {
@@ -103,7 +105,7 @@ class CartController extends AbstractController
 
         try {
             $this->cartService->removeProduct($productId);
-            $this->addFlash('success', 'Produit retiré du panier.');
+            $this->addFlash('success', $this->translator->trans('cart.flash.removed'));
 
             return $this->redirectToRoute('cart.index');
         } catch (\RuntimeException $e) {
@@ -122,7 +124,7 @@ class CartController extends AbstractController
 
         try {
             $this->cartService->clear();
-            $this->addFlash('success', 'Panier vidé.');
+            $this->addFlash('success', $this->translator->trans('cart.flash.cleared'));
 
             return $this->redirectToRoute('cart.index');
         } catch (\RuntimeException $e) {
@@ -144,7 +146,7 @@ class CartController extends AbstractController
             return null;
         }
 
-        $this->addFlash('danger', 'Jeton de sécurité invalide, merci de réessayer.');
+        $this->addFlash('danger', $this->translator->trans('cart.flash.invalid_token'));
 
         return $this->redirectToRoute('cart.index');
     }
