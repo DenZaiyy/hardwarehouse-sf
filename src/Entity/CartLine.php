@@ -45,7 +45,7 @@ class CartLine
     private ?int $stockSnapshot = null;
 
     #[ORM\ManyToOne(inversedBy: 'cartLines')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Cart $cart = null;
 
     public function getId(): ?int

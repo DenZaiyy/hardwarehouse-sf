@@ -44,6 +44,69 @@ final class ProfileControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
+    public function testProfileShowsTheDefaultDeliveryAddressAndTheLatestOrder(): void
+    {
+        $client = static::createClient();
+        $customer = $this->createUser();
+        $this->createAddress($customer)->setIsDefault(true);
+        $this->createOrder($customer);
+        $latest = $this->createOrder($customer);
+        $this->entityManager()->flush();
+        $client->loginUser($customer);
+
+        $crawler = $client->request('GET', '/fr/profile');
+
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('12 rue des Essais', $crawler->filter('.profile-default-address')->text());
+        $lastOrder = str_replace(["\u{a0}", "\u{202f}"], ' ', $crawler->filter('.profile-last-order')->text());
+        self::assertStringContainsString((string) $latest->getReference(), $lastOrder);
+        self::assertStringContainsString('124,90 €', $lastOrder);
+        self::assertStringContainsString('Membre depuis', $crawler->filter('#user-infos-displayed')->text());
+        self::assertSelectorTextContains('[aria-current="page"]', 'Mon profil');
+    }
+
+    public function testProfileWithoutAddressOrOrderSaysSo(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser());
+
+        $crawler = $client->request('GET', '/fr/profile');
+
+        self::assertStringContainsString('Aucune adresse de livraison par défaut', $crawler->filter('.profile-default-address')->text());
+        self::assertStringContainsString('Aucune commande pour le moment', $crawler->filter('.profile-last-order')->text());
+    }
+
+    public function testAvatarThatIsNotAnImageIsRefusedWithAMessage(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser());
+
+        $form = $client->request('GET', '/fr/profile/infos')->filter('form[name="update_infos_form"]')->form();
+        $textFile = (string) tempnam(sys_get_temp_dir(), 'avatar');
+        file_put_contents($textFile, "Ceci n'est pas une image.");
+        $form['update_infos_form[avatar]']->upload($textFile);
+
+        $client->submit($form);
+        unlink($textFile);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('form[name="update_infos_form"]', 'Choisissez une image au format JPG, PNG ou WEBP.');
+    }
+
+    public function testPasswordPageBelongsToTheCustomerArea(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser());
+
+        $crawler = $client->request('GET', '/fr/profile/password');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main h1', 'Mot de passe');
+        self::assertSelectorTextContains('[aria-current="page"]', 'Mot de passe');
+        // L'entrée Mes configurations manquait au menu de l'espace client
+        self::assertCount(1, $crawler->filter('nav a[href$="/configurations"]'));
+    }
+
     public function testPasswordChangedElsewhereEndsTheSession(): void
     {
         $client = static::createClient();

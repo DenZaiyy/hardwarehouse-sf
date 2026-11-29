@@ -44,6 +44,18 @@ class LoginControllerTest extends WebTestCase
         $em->flush();
     }
 
+    public function testLoginPageOffersToResetThePasswordAndToCreateAnAccount(): void
+    {
+        $crawler = $this->client->request('GET', '/fr/connexion');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('main h1', 'Se connecter à votre compte');
+        // Dans la carte : l'en-tête et le pied de page ont aussi leur lien S'inscrire
+        self::assertCount(1, $crawler->filter('main a[href$="/reset-password"]'));
+        self::assertSelectorTextContains('main a[href$="/reset-password"]', 'Mot de passe oublié ?');
+        self::assertSelectorTextContains('main a[href$="/inscription"]', 'Créer un compte');
+    }
+
     public function testLogin(): void
     {
         // Denied - Can't login with invalid email address.

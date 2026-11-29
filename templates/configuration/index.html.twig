@@ -1,36 +1,89 @@
-{% extends 'base.html.twig' %}
+{% extends 'user/_account_layout.html.twig' %}
+
+{% set accountMenuActive = 'configurations' %}
 
 {% block title %}{{ 'user.configurations.title'|trans(domain = 'title') }} - HardWareHouse{% endblock %}
 
-{% block body %}
-    <div class="container mx-auto space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <h1>{{ 'configurator.my_configurations'|trans }}</h1>
-            <a href="{{ path('configuration.new') }}" class="rounded-md bg-primary px-3 py-2 font-title text-paragraph transition-colors hover:bg-primary-dark">
-                {{ 'configurator.saved.open_configurator'|trans }}
-            </a>
-        </div>
-
-        {% if configurations is empty %}
-            <p class="rounded-md bg-paragraph p-4 text-muted">{{ 'configurator.saved.empty'|trans }}</p>
-        {% else %}
-            <ul class="space-y-2">
-                {% for configuration in configurations %}
-                    {# Prix enregistrés à la sauvegarde, hors taxe : affichés TTC comme partout dans la boutique #}
-                    {% set total = configuration.items|reduce((sum, item) => sum + (item.unitPriceSnapshot|ttc) * item.quantity, 0) %}
-                    <li class="relative flex flex-wrap items-center justify-between gap-3 rounded-md bg-paragraph p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary">
-                        <div>
-                            <h2 class="text-lg font-title text-primary">
-                                <a href="{{ path('configuration.show', {id: configuration.id}) }}" class="after:absolute after:inset-0 focus-visible:outline-none">{{ configuration.name }}</a>
-                            </h2>
-                            <p class="text-sm text-muted">
-                                {{ 'configurator.saved.summary'|trans({'%count%': configuration.items|length, '%date%': (configuration.updatedAt ?? configuration.createdAt)|date('d/m/Y')}) }}
-                            </p>
-                        </div>
-                        <p class="font-title text-xl text-primary">{{ total|format_currency('EUR') }}</p>
-                    </li>
-                {% endfor %}
-            </ul>
-        {% endif %}
+{% block account_content %}
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="mb-0">{{ 'configurator.my_configurations'|trans }}</h1>
+        <a href="{{ path('configuration.new') }}" class="rounded-lg bg-primary px-5 py-2.5 font-semibold text-paragraph no-underline hover:bg-primary-dark">
+            {{ 'configurator.saved.new'|trans }}
+        </a>
     </div>
+
+    {% if configurations is empty %}
+        <p class="rounded-xl border border-secondary bg-white p-6 text-muted">{{ 'configurator.saved.empty'|trans }}</p>
+    {% else %}
+        <div class="grid gap-6 md:grid-cols-2">
+            {% for configuration in configurations %}
+                {# Prix enregistrés à la sauvegarde, hors taxe : affichés TTC comme partout dans la boutique #}
+                {% set total = configuration.items|reduce((sum, item) => sum + (item.unitPriceSnapshot|ttc) * item.quantity, 0) %}
+                {# Relue dans le catalogue (ConfigurationService::reviewAll). null : catalogue injoignable, pas de badge #}
+                {% set problems = issues is null ? null : (issues[configuration.id] ?? []) %}
+                {% set unavailableSlots = problems is null ? [] : problems|filter(issue => issue.rule == 'unavailable')|map(issue => issue.slots|first) %}
+                {% set missingCount = problems is null ? 0 : problems|filter(issue => issue.rule == 'missing')|length %}
+                <article class="configuration-card flex flex-col rounded-xl border border-secondary bg-white p-6">
+                    <div class="flex items-start justify-between gap-3">
+                        <h2 class="mb-0 text-xl text-primary">{{ configuration.name }}</h2>
+                        {% if problems is not null %}
+                            {% if problems is empty %}
+                                <span class="shrink-0 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-800">{{ 'configurator.saved.badge.ready'|trans }}</span>
+                            {% else %}
+                                <span class="shrink-0 rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-semibold text-yellow-900">{{ 'configurator.saved.badge.review'|trans }}</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    <p class="mt-1 text-sm text-muted">{{ 'configurator.saved.saved_on'|trans({'%date%': (configuration.updatedAt ?? configuration.createdAt)|format_date('long')}) }}</p>
+
+                    <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                        {% for slot in slots %}
+                            {% for item in configuration.items|filter(item => item.slot == slot) %}
+                                {% set unavailable = slot in unavailableSlots %}
+                                <dt class="text-muted">{{ slot|trans }}</dt>
+                                <dd class="{{ unavailable ? 'font-semibold text-danger' : 'text-ink' }}">
+                                    {{ item.productNameSnapshot }}{% if item.quantity > 1 %} × {{ item.quantity }}{% endif %}
+                                    {% if unavailable %}({{ 'configurator.saved.unavailable'|trans }}){% endif %}
+                                </dd>
+                            {% endfor %}
+                        {% endfor %}
+                    </dl>
+
+                    {% if problems %}
+                        <div class="mt-4 space-y-2">
+                            {% if missingCount > 0 %}
+                                <p class="text-sm text-warning">{{ 'configurator.incomplete'|trans({'%count%': missingCount}) }}</p>
+                            {% endif %}
+                            {{ include('components/Configurator/_problems.html.twig', {problems: problems|filter(issue => issue.rule != 'missing')}, with_context = false) }}
+                            <p class="text-xs text-muted">{{ 'configurator.saved.review_hint'|trans }}</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="mt-auto pt-4">
+                        <div class="flex items-baseline justify-between gap-3">
+                            <span class="text-sm text-muted">{{ 'configurator.saved.price'|trans }}</span>
+                            <span class="font-title text-2xl font-bold text-primary">{{ total|format_currency('EUR') }}</span>
+                        </div>
+                        <div class="mt-4 flex flex-wrap items-center gap-3">
+                            <a href="{{ path('configuration.show', {id: configuration.id}) }}" class="rounded-lg border-2 border-primary bg-white px-4 py-1.5 text-sm font-semibold text-primary no-underline hover:bg-paragraph">
+                                {{ 'configurator.saved.open'|trans }}
+                            </a>
+                            <form action="{{ path('configuration.cart', {id: configuration.id}) }}" method="post">
+                                <input type="hidden" name="_token" value="{{ csrf_token('configuration_cart' ~ configuration.id) }}">
+                                {# Désactivé tant que la configuration est à revoir : l'ajout au panier la refuserait #}
+                                <button type="submit" {% if problems %}disabled{% endif %} class="px-4 py-1.5 text-sm disabled:cursor-not-allowed disabled:bg-paragraph disabled:text-muted">
+                                    {{ 'configurator.add_to_cart'|trans }}
+                                </button>
+                            </form>
+                            <form action="{{ path('configuration.delete', {id: configuration.id}) }}" method="post" data-turbo-confirm="{{ 'form.delete.confirm.message'|trans }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('configuration_delete' ~ configuration.id) }}">
+                                <button type="submit" class="bg-transparent p-0 font-sans text-sm font-semibold text-danger underline hover:bg-transparent hover:text-red-800">{{ 'configurator.saved.delete'|trans }}</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+        <p class="text-xs text-muted">{{ 'configurator.saved.prices_note'|trans }}</p>
+    {% endif %}
 {% endblock %}

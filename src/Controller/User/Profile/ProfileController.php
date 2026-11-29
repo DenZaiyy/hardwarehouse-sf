@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Enum\AddressType;
 use App\Form\User\ChangePasswordFormType;
 use App\Form\User\UpdateInfosFormType;
+use App\Repository\OrderRepository;
 use App\Service\ImageUploadService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -34,18 +35,16 @@ class ProfileController extends AbstractController
     ) {
     }
 
-    #[Route('', name: 'index', options: ['sitemap' => true])]
-    public function index(): Response
+    // Hors du sitemap : la page exige une connexion, un robot n'y trouverait qu'une redirection
+    #[Route('', name: 'index')]
+    public function index(OrderRepository $orders): Response
     {
         $user = $this->checkCurrentUser($this->getUser());
 
-        $deliveryDefaultAddress = $this->em->getRepository(Address::class)->findOneBy(['user' => $user, 'is_default' => true, 'type' => AddressType::DELIVERY]);
-        $billingDefaultAddress = $this->em->getRepository(Address::class)->findOneBy(['user' => $user, 'is_default' => true, 'type' => AddressType::BILLING]);
-
         return $this->render('user/profile/index.html.twig', [
             'user' => $user,
-            'deliveryDefaultAddress' => $deliveryDefaultAddress,
-            'billingDefaultAddress' => $billingDefaultAddress,
+            'deliveryDefaultAddress' => $this->em->getRepository(Address::class)->findOneBy(['user' => $user, 'is_default' => true, 'type' => AddressType::DELIVERY]),
+            'lastOrder' => $orders->findLatestForCustomer($user),
         ]);
     }
 
@@ -100,9 +99,10 @@ class ProfileController extends AbstractController
             return $this->redirectToRoute('profile.index', [], Response::HTTP_SEE_OTHER);
         }
 
+        // Le formulaire et non sa vue : render() répond 422 s'il est invalide, sans quoi Turbo n'affiche pas les erreurs
         return $this->render('user/profile/infos.html.twig', [
             'user' => $user,
-            'form' => $form->createView(),
+            'form' => $form,
         ]);
     }
 
@@ -123,10 +123,11 @@ class ProfileController extends AbstractController
             // Cette session garde le nouveau hachage et reste ouverte, les autres se ferment (User::isEqualTo())
             $entityManager->flush();
 
-            $this->addFlash('success', 'Your password has been changed successfully.');
+            $this->addFlash('success', $this->translator->trans('user.password.changed'));
 
-            // Si requête Turbo, retourne des streams
-            if ($request->headers->has('Turbo-Frame') || 'turbo_stream' === $request->getPreferredFormat()) {
+            // Flux réservé à la fenêtre modale (en-tête Turbo-Frame) : Turbo annonce le format turbo_stream à chaque
+            // envoi de formulaire, la page Mot de passe recevait donc le flux du profil au lieu d'être redirigée
+            if ($request->headers->has('Turbo-Frame')) {
                 $defaultAddress = $this->em->getRepository(Address::class)->findOneBy(['user' => $user, 'is_default' => true]);
 
                 return $this->render('user/profile/_infos_stream.html.twig', [

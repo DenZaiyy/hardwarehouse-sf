@@ -56,7 +56,7 @@ readonly class ApiService
      */
     public function fetchOne(string $endpoint, string $dtoClass): object
     {
-        $response = $this->request('GET', $endpoint.'?active=true');
+        $response = $this->request('GET', $endpoint, ['active' => 'true']);
 
         /* @var T */
         return $this->serializer->deserialize($response->getContent(), $dtoClass, 'json', self::DESERIALIZATION_CONTEXT);
@@ -79,7 +79,7 @@ readonly class ApiService
      */
     public function fetchAll(string $endpoint, string $dtoClass): array
     {
-        $response = $this->request('GET', $endpoint.'?active=true');
+        $response = $this->request('GET', $endpoint, ['active' => 'true']);
         $data = $response->toArray();
 
         $payload = array_key_exists('data', $data) ? $data['data'] : $data;
@@ -253,10 +253,13 @@ readonly class ApiService
      * @throws ApiServerException
      * @throws ApiException
      */
-    private function request(string $method, string $url): ResponseInterface
+    /**
+     * @param array<string, string> $query paramètres ajoutés par HttpClient, qui les fusionne à ceux déjà présents dans l'URL
+     */
+    private function request(string $method, string $url, array $query = []): ResponseInterface
     {
         try {
-            $response = $this->apiClient->request($method, $url);
+            $response = $this->apiClient->request($method, $url, [] === $query ? [] : ['query' => $query]);
             // getStatusCode() ne lève rien sur un 4xx/5xx : getContent() contrôle le statut et attend
             // la réponse complète, pour que toute erreur (HTTP, réseau, délai dépassé) soit traduite ici.
             $response->getContent();

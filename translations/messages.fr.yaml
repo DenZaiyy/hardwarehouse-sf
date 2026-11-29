@@ -4,6 +4,7 @@ user:
             label: 'Espace client'
             profile: 'Mon profil'
             orders: 'Mes commandes'
+            configurations: 'Mes configurations'
             addresses: 'Mes adresses'
             password: 'Mot de passe'
             logout: 'Se déconnecter'
@@ -47,11 +48,19 @@ user:
         avatar: { label: 'Image de profil (facultatif)', placeholder: 'Glissez une image ici ou cliquez pour la choisir', help: 'Formats acceptés : JPG, PNG ou WEBP' }
         submit: 'Créer mon compte'
         already_registered: 'Déjà inscrit ?'
-        flash: { success: 'Vous venez de vous inscrire, bienvenue !' }
+        flash:
+            success: 'Vous venez de vous inscrire, bienvenue !'
+            verified: 'Votre adresse e-mail a été vérifiée.'
+            verified_welcome: 'Votre adresse e-mail a été vérifiée. Un e-mail de bienvenue vous a été envoyé.'
+            welcome_failed: "L'e-mail de bienvenue n'a pas pu être envoyé."
     register:
         email: { confirm: { subject: 'Veuillez confirmer votre adresse e-mail' } }
     login:
-        title: 'Se connecter à votre compte client'
+        title: 'Se connecter à votre compte'
+        subtitle: 'Retrouvez vos commandes, vos adresses et vos configurations sauvegardées.'
+        forgot: 'Mot de passe oublié ?'
+        no_account: 'Pas encore de compte ?'
+        create_account: 'Créer un compte'
         logged: { message: 'Vous êtes connecté en tant que %user%', logout: { label: Déconnexion } }
         email: { label: 'Adresse e-mail' }
         password: { label: 'Mot de passe' }
@@ -60,11 +69,13 @@ user:
     profile:
         title: 'Mon profil'
         avatar: { alt: 'Votre avatar' }
-        informations: { title: 'Mes informations', email: { label: 'Adresse e-mail' }, username: { label: Pseudo }, addresses: { label: 'Adresse par défaut', default: { delivery: { label: 'Adresse de livraison par défaut' }, billing: { label: 'Adresse de facturation par défaut' } } }, password: { edit: { label: 'Modifier le mot de passe' } }, infos: { edit: { label: 'Modifier mes informations' } } }
+        informations: { title: 'Mes informations', member_since: 'Membre depuis', email: { label: 'Adresse e-mail' }, username: { label: Pseudo }, addresses: { label: 'Adresse par défaut', default: { delivery: { label: 'Adresse de livraison par défaut' }, billing: { label: 'Adresse de facturation par défaut' } } }, password: { edit: { label: 'Modifier le mot de passe' } }, infos: { edit: { label: 'Modifier mes informations' } } }
+        default_address: { none: 'Aucune adresse de livraison par défaut.', manage: 'Gérer mes adresses' }
+        last_order: { title: 'Dernière commande', all: 'Voir toutes mes commandes', none: 'Aucune commande pour le moment.' }
         addresses: { label: "Liste d'adresses", add: { label: 'Ajouter une adresse' }, address: { label: Intitulé }, empty: { label: 'Aucune adresse enregistrée' } }
     update:
         infos: { email: { label: 'Adresse email', already_exists: 'Cette adresse e-mail est déjà utilisée par un autre compte.' }, username: { label: Pseudo }, avatar: { label: Avatar }, submit: { label: 'Mettre à jour' }, not_logged: { message: 'Connectez-vous pour accéder à votre profil.' }, success: 'Vos informations ont été mises à jour.' }
-        changePassword: { current: { label: 'Mot de passe', help: 'Saisissez votre mot de passe actuel' }, new: { first: { label: 'Nouveau mot de passe', help: '12 à 32 caractères, dont au moins une majuscule, une minuscule, un chiffre et un caractère spécial.' }, second: { label: 'Répétez le mot de passe', help: 'Répétez votre nouveau mot de passe' }, invalid: { message: "Votre mot de passe n'est pas valide." } }, submit: { label: 'Mettre à jour' } }
+        changePassword: { current: { label: 'Mot de passe actuel', help: 'Saisissez votre mot de passe actuel' }, new: { first: { label: 'Nouveau mot de passe', help: '12 à 32 caractères, dont au moins une majuscule, une minuscule, un chiffre et un caractère spécial.' }, second: { label: 'Confirmez le nouveau mot de passe', help: 'Répétez votre nouveau mot de passe' }, invalid: { message: "Votre mot de passe n'est pas valide." } }, submit: { label: 'Enregistrer le nouveau mot de passe' } }
     changePassword:
         current: { constraint: { not_blank: 'Saisissez votre mot de passe actuel.', invalid: 'Ce mot de passe ne correspond pas à votre mot de passe actuel.' } }
     address:
@@ -75,7 +86,10 @@ user:
         delete: { success: 'Votre adresse a été supprimée.' }
         save: { success: 'Votre adresse a été enregistrée.' }
         default: { replaced: 'Cette adresse devient votre adresse par défaut, à la place de la précédente.' }
+        card: { default: 'Par défaut', edit: Modifier, delete: Supprimer, delivery: Livraison, billing: Facturation }
     password:
+        title: 'Modifier le mot de passe'
+        changed: 'Votre mot de passe a été modifié.'
         first: 'Nouveau mot de passe'
         second: 'Confirmez le mot de passe'
         invalid: 'Les deux mots de passe doivent être identiques.'
@@ -227,6 +241,16 @@ addresstype:
 contact:
     page:
         title: Contactez-nous
+        intro: 'Une question sur un produit, une commande ou une configuration ? Écrivez-nous, nous vous répondons par e-mail.'
+    form:
+        name: { label: Nom, placeholder: 'Prénom et nom' }
+        email: { label: 'Adresse e-mail', placeholder: 'L''adresse où vous répondre' }
+        subject: { label: Objet, placeholder: 'Commande, produit, configuration…' }
+        message: { label: Message, placeholder: 'Décrivez votre demande' }
+        submit: { label: 'Envoyer le message' }
+    flash:
+        sent: 'Votre message a bien été envoyé.'
+        error: "Votre message n'a pas pu être envoyé. Réessayez dans quelques minutes."
 shipmentStatus:
     pending:
         label: 'En attente de prise en charge'
@@ -298,6 +322,12 @@ error:
         text: "Cette page n'a pas pu s'afficher. Réessayez dans un instant ou revenez à l'accueil."
     home: "Retour à l'accueil"
 cart:
+    flash:
+        added: 'Produit ajouté au panier.'
+        quantity_updated: 'Quantité mise à jour.'
+        removed: 'Produit retiré du panier.'
+        cleared: 'Panier vidé.'
+        invalid_token: 'Jeton de sécurité invalide, merci de réessayer.'
     title: 'Mon panier'
     empty: 'Votre panier est vide.'
     summary:
@@ -355,6 +385,12 @@ configurator:
         name_required: 'Donnez un nom à la configuration pour la sauvegarder.'
         done: 'Configuration enregistrée dans Mes configurations.'
     saved:
+        new: 'Nouvelle configuration'
+        open: Ouvrir
+        price: "Prix lors de l'enregistrement"
+        unavailable: indisponible
+        review_hint: 'Corrigez-la dans le configurateur pour pouvoir la commander.'
+        badge: { ready: Compatible, review: 'À revoir' }
         open_configurator: 'Ouvrir le configurateur'
         empty: 'Aucune configuration sauvegardée pour le moment : composez votre PC dans le configurateur, puis sauvegardez-le.'
         summary: '{1}1 composant, enregistrée le %date%|]1,Inf[%count% composants, enregistrée le %date%'
@@ -511,3 +547,11 @@ payment_page:
         resume: 'Reprendre ma commande'
         cart: 'Voir mon panier'
         home: "Retour à l'accueil"
+rate_limit:
+    too_many: 'Trop de tentatives. Réessayez dans %seconds% secondes.'
+demo:
+    banner:
+        long: "Site de démonstration réalisé pour un examen (titre professionnel Concepteur Développeur d'Applications). Aucune commande n'est expédiée et aucun paiement réel n'est encaissé."
+        short: "Site de démonstration (projet d'examen) : aucune commande réelle."
+    registration: "HardWareHouse est un projet d'examen : votre compte sert uniquement à tester le site. Vous pouvez demander sa suppression depuis la page de contact."
+    payment: "Paiement en mode test : aucune somme n'est débitée. Utilisez la carte de test 4242 4242 4242 4242, jamais une vraie carte."

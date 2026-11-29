@@ -409,6 +409,10 @@ SHOP_API_TOKEN=...
 # Facultatif : identité du vendeur sur les factures (valeurs fictives par défaut, voir config/services.yaml)
 # INVOICE_SELLER_NAME, INVOICE_SELLER_ADDRESS, INVOICE_SELLER_SIRET, INVOICE_SELLER_VAT_NUMBER, INVOICE_NOTICE
 
+# Facultatif : indexation par les moteurs de recherche, coupée par défaut (projet d'examen, rien n'est vendu).
+# 1 l'autorise (balise robots index, follow), sans redéploiement.
+# SITE_INDEXABLE=0
+
 # Cache & Performance
 REDIS_URL=redis://localhost:6379
 OPCACHE_ENABLE=1

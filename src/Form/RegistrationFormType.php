@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\User;
 use App\EventSubscriber\HoneypotSubscriber;
 use App\Service\CspNonceService;
+use App\Service\ImageUploadService;
 use App\Validator\PasswordRequirements;
 use Karser\Recaptcha3Bundle\Form\Recaptcha3Type;
 use Karser\Recaptcha3Bundle\Validator\Constraints\Recaptcha3;
@@ -17,6 +18,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\UX\Dropzone\Form\DropzoneType;
@@ -84,8 +86,12 @@ class RegistrationFormType extends AbstractType
                 'attr' => [
                     'placeholder' => 'user.registration.avatar.placeholder',
                     'class' => 'w-full',
+                    'accept' => implode(',', ImageUploadService::ALLOWED_MIME_TYPES),
                 ],
                 'required' => false,
+                // Le compte est enregistré avant l'envoi de l'avatar : sans cette contrainte, un fichier refusé par le
+                // service donnait une erreur 500 alors que le compte existait déjà
+                'constraints' => [new Image(mimeTypes: ImageUploadService::ALLOWED_MIME_TYPES, mimeTypesMessage: 'user.avatar.format')],
             ])
             ->add('website', TextType::class, [
                 'mapped' => false,

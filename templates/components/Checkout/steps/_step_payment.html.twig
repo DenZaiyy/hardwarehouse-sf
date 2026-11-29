@@ -40,6 +40,11 @@
             {{ 'checkout.payment.secured'|trans }}
         </p>
 
+        {# Clés Stripe de test : aucune vraie carte, et le jury peut aller jusqu'au bout du paiement #}
+        <p id="payment-demo-notice" class="rounded-md bg-paragraph px-4 py-3 text-sm text-primary" role="note">
+            {{ 'demo.payment'|trans }}
+        </p>
+
         {# Désactivé pendant la requête : un double clic créait deux commandes et deux sessions Stripe #}
         <button
             type="button"

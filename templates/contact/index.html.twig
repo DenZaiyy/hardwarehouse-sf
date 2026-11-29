@@ -1,21 +1,23 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ 'contact.title'|trans(domain = "title") }}{% endblock %}
-
-{% block javascripts %}
-    {{ parent() }}
-    <script
-        nonce="{{ csp_nonce() }}"
-        src="https://www.google.com/recaptcha/api.js?render=6LfZM3AsAAAAAM7MnrYcb_kzS64NOf00p3UP1tHg"
-    ></script>
-{% endblock %}
+{% block title %}{{ 'contact.title'|trans(domain = "title") }} - HardWareHouse{% endblock %}
 
 {% block body %}
-    <div class="md:mx-auto md:max-w-4xl">
+    {# Même carte que l'inscription. Le script reCAPTCHA vient du champ captcha, avec le nonce CSP de la requête #}
+    <div class="mx-auto my-8 w-full max-w-[880px] rounded-xl border border-secondary bg-white p-4 sm:p-8">
         <h1>{{ 'contact.page.title'|trans }}</h1>
+        <p class="mt-2 text-sm text-muted">{{ 'contact.page.intro'|trans }}</p>
 
-        <section class="mt-2 p-2 rounded border border-gray-300">
-            {{ form(form) }}
-        </section>
+        {{ form_start(form, {attr: {class: 'mt-6 flex flex-col gap-4'}}) }}
+            {# Erreurs du formulaire entier, dont le refus de la vérification anti-robot (champ caché) #}
+            {{ form_errors(form) }}
+            <div class="flex flex-col gap-4 sm:flex-row">
+                <div class="sm:w-1/2">{{ form_row(form.name) }}</div>
+                <div class="sm:w-1/2">{{ form_row(form.email) }}</div>
+            </div>
+            {{ form_row(form.subject) }}
+            {{ form_row(form.message) }}
+            {{ form_widget(form.submit, {attr: {class: 'w-full'}}) }}
+        {{ form_end(form) }}
     </div>
 {% endblock %}

@@ -14,7 +14,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\HasLifecycleCallbacks]
 // Un client donne un seul avis par produit ; chaque client peut noter le même produit
 #[ORM\UniqueConstraint(name: 'UNIQ_RATING_USER_PRODUCT', fields: ['user', 'productId'])]
-#[UniqueEntity(fields: ['user', 'productId'], message: 'Vous avez déjà donné votre avis sur ce produit.')]
+#[UniqueEntity(fields: ['user', 'productId'], message: 'rating.unique')]
 class Rating
 {
     use TimestampTrait;

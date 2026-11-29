@@ -1,0 +1,9 @@
+{# Avatar du profil, remplacé tel quel par le flux après modification des informations (#user-avatar) #}
+{% import 'user/_macros.html.twig' as account %}
+<div id="user-avatar" class="shrink-0">
+    {% if user.avatar %}
+        <img src="{{ '/uploads/images/avatar/' ~ user.avatar }}" loading="lazy" alt="{{ 'user.profile.avatar.alt'|trans }}" class="size-20 rounded-full object-cover">
+    {% else %}
+        <span class="flex size-20 items-center justify-center rounded-full bg-primary font-title text-3xl font-bold text-paragraph" aria-hidden="true">{{ account.initials(user.username ?: user.email) }}</span>
+    {% endif %}
+</div>

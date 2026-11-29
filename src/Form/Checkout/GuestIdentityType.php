@@ -33,6 +33,10 @@ final class GuestIdentityType extends AbstractType
             ->add('password', PasswordType::class, [
                 'label' => 'checkout.form.password',
                 'required' => false,
+                // Le Live Component relance un rendu à chaque champ modifié : vidé à chaque rendu (défaut de PasswordType),
+                // un mot de passe saisi avant les autres champs était perdu, et le compte n'était pas créé, sans message.
+                // Il ne revient qu'à ce visiteur, dans la réponse du composant, qui n'est pas mise en cache.
+                'always_empty' => false,
                 'help' => 'user.registration.password.help',
                 'attr' => ['placeholder' => 'checkout.form.password_placeholder'],
             ])

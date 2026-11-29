@@ -1,6 +1,8 @@
 twig:
     file_name_pattern: '*.twig'
     form_themes: ['form_theme.html.twig']
+    globals:
+        site_indexable: '%env(bool:SITE_INDEXABLE)%'
 
 when@test:
     twig:

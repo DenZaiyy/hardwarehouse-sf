@@ -22,7 +22,10 @@ class Cart
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $session_token = null;
 
-    #[ORM\OneToOne(inversedBy: 'cart')]
+    // Sans côté inverse sur User : un un-à-un inverse est chargé à chaque utilisateur hydraté (une requête de plus par
+    // utilisateur, sur chaque page d'un client connecté et dans chaque liste). La base supprime le panier avec le client.
+    #[ORM\OneToOne]
+    #[ORM\JoinColumn(onDelete: 'CASCADE')]
     private ?User $user = null;
 
     /**
