@@ -24,7 +24,7 @@ final class TogglePasswordTypeExtension extends AbstractTypeExtension
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        // TODO: Restyling button for better integration with Tailwind
+        // Bouton stylé dans assets/styles/toggle_password.css
         $resolver->setDefaults([
             'toggle' => false,
             'hidden_label' => 'form.password.hide',
