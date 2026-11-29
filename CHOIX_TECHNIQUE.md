@@ -1,13 +1,19 @@
-# Choix techniques de la boutique HardWareHouse
+# Choix techniques de HardWareHouse
 
-Ce document justifie les choix techniques de la boutique Symfony (`hardwarehouse-sf`) : architecture, échanges avec
-l'API du catalogue, données, sécurité et qualité. Il explique pourquoi chaque solution a été retenue, le code en montre
-le détail. L'infrastructure réseau (Cloudflare, TLS, pare-feu) est décrite dans [INFRASTRUCTURE.md](INFRASTRUCTURE.md),
-la chaîne de déploiement dans [DEPLOYMENT.md](DEPLOYMENT.md).
+Ce document justifie les choix de conception du projet HardWareHouse. Les deux premières parties portent sur le projet
+entier : son découpage en deux applications, les technologies, les bases de données et le paiement. Les suivantes
+détaillent la boutique Symfony, l'application de ce dépôt : architecture, échanges avec l'API du catalogue, données,
+sécurité et qualité. Le document explique pourquoi chaque solution a été retenue, le code en montre le détail.
+
+Le fonctionnement interne de l'API est documenté dans son dépôt (`hardwarehouse-api`, `README.md` et
+`deploy/README.md`). L'infrastructure réseau (Cloudflare, TLS, pare-feu) est décrite dans
+[INFRASTRUCTURE.md](INFRASTRUCTURE.md), la chaîne de déploiement de la boutique dans [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## 1. Deux applications, deux responsabilités
 
-HardWareHouse repose sur deux applications versionnées séparément.
+HardWareHouse repose sur deux applications versionnées séparément. Ce découpage répond d'abord à une exigence du
+projet : concevoir une API, puis la consommer depuis une autre application. Il sépare aussi deux responsabilités qui
+évoluent à des rythmes différents, la gestion du catalogue et la vente.
 
 - **L'API du catalogue** (`hardwarehouse-api`, Next.js, MongoDB avec Prisma) gère les produits, catégories, marques,
   stocks et remises, ainsi que le back-office du catalogue.
@@ -29,7 +35,74 @@ flowchart LR
     W -->|sortie de stock, jeton| A
 ```
 
-## 2. Stack et versions
+## 2. Pourquoi ces technologies
+
+### Symfony pour la boutique
+
+PHP occupe historiquement une place majeure dans l'e-commerce : PrestaShop, WooCommerce et Magento sont écrits en PHP,
+Sylius et Shopware sont construits sur Symfony. Ce n'est pas une règle, des plateformes reposent sur Ruby, Java,
+Python ou Node.js, mais une boutique en Symfony s'inscrit dans un écosystème éprouvé pour ce métier. Le choix s'appuie
+aussi sur une stack maîtrisée, PHP et Symfony, ce qui réduit le risque technique du projet.
+
+Symfony fournit en composants intégrés ce dont une boutique a besoin, et le projet s'en sert :
+
+- **HttpClient** pour consommer l'API, avec des délais bornés et une API simulée dans les tests.
+- **Messenger** pour la sortie de stock asynchrone.
+- **Security** pour l'authentification et les autorisations, **Form** et **Validator** pour les saisies.
+- **Doctrine** pour les données, avec des migrations versionnées.
+
+Des bundles maintenus couvrent le reste : vérification d'e-mail, réinitialisation du mot de passe, back-office
+EasyAdmin, reCAPTCHA, sitemap.
+
+La maintenabilité tient à des garanties concrètes. Symfony promet la rétrocompatibilité entre versions mineures et
+signale par des dépréciations ce qui changera à la version majeure suivante. Avec le typage de PHP 8.4, PHPStan au
+niveau maximal et les conventions du framework (autowiring, attributs), le code reste lisible et vérifiable par un
+autre développeur. Symfony 8.1 n'est pas une version à support long : le projet doit suivre les versions mineures, la
+8.2 étant sortie en novembre 2026.
+
+### Next.js pour l'API et son back-office
+
+Next.js réunit dans un même projet l'interface d'administration du catalogue, en React, et les routes de l'API
+(`app/api/v1`). Un framework d'API seul, comme Express ou NestJS, aurait demandé une seconde application pour
+l'interface d'administration.
+
+Le projet est en TypeScript de bout en bout. Prisma génère un client typé à partir du schéma, Zod valide les paramètres
+des routes (un filtre mal formé répond 400), et les mêmes types servent à l'interface et à l'API. L'authentification du
+back-office est confiée à Clerk : les routes d'écriture du back-office exigent un administrateur (`requireAdmin`), et la
+sortie de stock un jeton réservé à la boutique (`requireShop`). L'API tourne sur
+le même VPS que la boutique, servie par PM2 : chaque version est construite en intégration continue, puis basculée
+après vérification de son état de santé.
+
+### Deux bases de données, chacune à sa place
+
+Le projet devait mettre en œuvre une base SQL et une base NoSQL. Plutôt que d'en placer une par principe, chacune
+reçoit les données dont elle épouse la forme.
+
+**MongoDB pour le catalogue.** Les caractéristiques d'un produit varient selon sa catégorie : le socket d'un
+processeur, le format d'un boîtier, la puissance d'une alimentation. Une base orientée documents accepte ces structures
+variables et gère nativement les listes (images, valeurs multiples d'un attribut), et son schéma évolue sans migration
+lourde (`prisma db push`). Les attributs sont pourtant décrits à part, en entité-attribut-valeur, avec un code stable
+pour chacun. C'est ce qui permet de filtrer par attribut quelle que soit la catégorie, ce dont les pages catégorie et
+le configurateur ont besoin. Le document apporte la souplesse, les codes la cohérence.
+
+**PostgreSQL pour les données des clients.** Commandes, paiements et factures sont des données relationnelles (un
+client, ses commandes, leurs lignes, une facture) qui ne tolèrent aucune incohérence. PostgreSQL garantit l'intégrité
+référentielle (clés étrangères, contraintes d'unicité) et les transactions, et la boutique s'en sert : numérotation
+atomique des factures par `INSERT … ON CONFLICT`, suppression en cascade dans la base. Le volume de données n'est pas
+l'argument décisif, d'autres bases le géreraient aussi. C'est l'intégrité qui l'est.
+
+### Stripe Checkout pour le paiement
+
+Avec Stripe Checkout, toute la page de paiement est hébergée par Stripe. La carte n'est jamais saisie sur le domaine de
+la boutique et ne transite pas par ses serveurs, ce qui réduit au minimum son périmètre de conformité PCI DSS. Un
+paiement intégré à la page, avec Stripe Elements, ne stockerait pas non plus la carte, mais la page de paiement serait
+alors celle de la boutique : la sécurité de ses scripts deviendrait un enjeu de conformité.
+
+Stripe prend aussi en charge l'authentification forte exigée par la DSP2 (3-D Secure) et propose PayPal sans
+intégration supplémentaire. La boutique ne garde aucune donnée de carte, seulement le moyen de paiement choisi, et ne
+confirme une commande qu'à réception d'un webhook dont elle a vérifié la signature.
+
+## 3. Stack et versions
 
 - **PHP 8.4** et **Symfony 8.1** (8.1.12 installée), avec Twig et les attributs PHP pour le routage, la sécurité et
   le mapping.
@@ -49,7 +122,7 @@ flowchart LR
 Symfony UX permet une interface interactive (tunnel en étapes, configurateur, fenêtres modales) sans framework
 JavaScript séparé : le rendu reste côté serveur, l'état et les règles métier restent en PHP, là où ils sont testés.
 
-## 3. Architecture de la boutique
+## 4. Architecture de la boutique
 
 L'architecture suit les conventions de Symfony, découpées par responsabilité plutôt que par couches théoriques.
 
@@ -96,7 +169,7 @@ l'ajouter au panier. L'API reste un catalogue générique : elle exécute des fi
 `attrMin`, `attrMax`) qui servent aussi aux pages catégorie. Aucun statut de validité n'est stocké : le catalogue
 évolue, la compatibilité est donc recalculée à chaque ouverture et avant l'ajout au panier.
 
-## 4. Échanges avec l'API du catalogue
+## 5. Échanges avec l'API du catalogue
 
 Tous les appels passent par `ApiService`, qui centralise le client HTTP `api.client`, la désérialisation en DTO typés et
 la traduction des erreurs en exceptions explicites (`ApiNotFoundException`, `ApiServerException`,
@@ -140,7 +213,7 @@ sequenceDiagram
 métier dédiée. Les erreurs passagères sont retentées par Messenger, jusqu'à trois fois, avant de rejoindre la file des
 échecs. Côté API, la sortie est idempotente pour une même commande : un message rejoué ne décrémente pas deux fois.
 
-## 5. Données
+## 6. Données
 
 La base PostgreSQL de la boutique contient les clients, adresses, paniers, commandes, expéditions, transporteurs,
 factures, avis et configurations. Le catalogue reste dans l'API : la boutique ne garde que l'identifiant d'un produit
@@ -162,7 +235,7 @@ et des instantanés.
   avis, articles des configurations), et un test vérifie que le nombre de requêtes d'une liste ne grandit pas avec ses
   lignes.
 
-## 6. Sécurité
+## 7. Sécurité
 
 La boutique applique une défense en profondeur. Les couches réseau sont décrites dans
 [INFRASTRUCTURE.md](INFRASTRUCTURE.md), cette partie couvre l'application.
@@ -205,7 +278,7 @@ La boutique applique une défense en profondeur. Les couches réseau sont décri
 - Les secrets (clés Stripe, jeton de l'API, clés reCAPTCHA) sont des variables d'environnement, jamais versionnées.
 - Les dépendances sont auditées à chaque intégration continue (`composer audit`) et surveillées par Dependabot.
 
-## 7. Qualité et livraison
+## 8. Qualité et livraison
 
 - **Analyse statique** : PHPStan au niveau maximal sur `src`.
 - **Style** : Easy Coding Standard, vérifié par un hook Git avant chaque commit.
