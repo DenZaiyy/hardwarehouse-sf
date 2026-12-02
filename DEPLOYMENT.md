@@ -135,6 +135,44 @@ sudo certbot certificates
 sudo certbot renew --dry-run
 ```
 
+### 5. Stripe : webhook de la production
+
+Tant que la boutique reste un projet d'examen (bandeau de démonstration, aucun paiement réel), la production
+utilise elle aussi les clés de l'**environnement de test** de Stripe, comme la préproduction. Les deux serveurs
+partagent cet environnement, et chacun y a besoin de **sa propre destination** (Workbench > Webhooks), abonnée
+aux événements traités par `StripeWebhookController` (liste de l'étape 6 de la [préproduction](#préproduction-testhardwarehousefr)) :
+
+| Destination | URL | Secret reporté dans |
+|---|---|---|
+| `HWH-PROD` | `https://hardwarehouse.fr/webhook/stripe` | `STRIPE_WEBHOOK_SECRET` du `.env.local` de la production |
+| `HWH-TEST` | `https://test.hardwarehouse.fr/webhook/stripe` | `STRIPE_WEBHOOK_SECRET` du `.env.local` de la préproduction |
+
+Chaque destination a son propre secret `whsec_…`, créé avec elle : une destination recréée impose de reporter
+son nouveau secret. Symfony relit `.env.local` à chaque requête, il n'y a rien à redémarrer.
+
+Chaque destination reçoit tous les événements de l'environnement : la préproduction reçoit aussi ceux des
+commandes de production, et inversement. Une commande inconnue du serveur est ignorée (réponse 200,
+`Stripe event matches no order` dans le journal) : ce n'est pas une erreur.
+
+**Sans destination de production, les commandes payées restent « En attente »** (incident du 1er décembre
+2026) : seul le webhook signé confirme une commande, la page de succès ne prouve rien. Pour rattraper une
+commande restée en attente, renvoyer depuis Stripe son événement `checkout.session.completed` (Workbench >
+Événements > Renvoyer) : si elle est toujours « En attente », la commande est confirmée et son PaymentIntent
+lui est rattaché (une commande annulée entre-temps reste annulée). Renvoyer ensuite
+son `charge.refunded` si le paiement a été remboursé, car un remboursement ne retrouve la commande que par ce
+PaymentIntent. Le traitement est idempotent : un événement renvoyé deux fois ne confirme pas deux fois.
+
+Destination en erreur : ouvrir une tentative de livraison dans Workbench et lire sa réponse.
+
+- `400 Invalid signature` : le `STRIPE_WEBHOOK_SECRET` du serveur n'est pas celui de la destination ;
+- `401` : l'authentification HTTP de la préproduction intercepte le webhook (voir la `map` de l'étape 5) ;
+- `403` avec une page Cloudflare : une règle de sécurité de Cloudflare bloque Stripe, à exempter pour
+  `/webhook/stripe` ;
+- `500` : lire le journal du jour, `var/log/prod-AAAA-MM-JJ.log`.
+
+Au passage aux clés réelles (`sk_live_…`), créer la destination dans l'environnement de production de Stripe
+et reporter son secret.
+
 ## Secrets GitHub Requis
 
 Dans `Settings > Secrets and variables > Actions` :
@@ -279,8 +317,9 @@ aucun e-mail réel).
    `checkout.session.expired`, `payment_intent.succeeded`, `payment_intent.payment_failed`,
    `payment_intent.canceled`, `charge.refunded` et `charge.dispute.created`. Reporter ensuite son secret
    `whsec_…` dans `STRIPE_WEBHOOK_SECRET`. Ce secret appartient au point de terminaison : changer les clés
-   API ne le modifie pas, mais chaque environnement Stripe (production, environnement de test) a ses
-   propres points de terminaison. En local, Stripe ne peut pas joindre `127.0.0.1` : la CLI Stripe relaie
+   API ne le modifie pas. La production, qui utilise aussi l'environnement de test, y a sa propre
+   destination et son propre secret (voir [Stripe : webhook de la production](#5-stripe--webhook-de-la-production)).
+   En local, Stripe ne peut pas joindre `127.0.0.1` : la CLI Stripe relaie
    les événements et affiche son secret (`stripe listen --print-secret`), à mettre dans `.env.dev`, le
    fichier local du développement, ignoré par Git et chargé après `.env.local` (`--skip-verify` si le
    certificat local de Symfony est refusé) :
