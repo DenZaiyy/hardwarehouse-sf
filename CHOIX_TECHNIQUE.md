@@ -190,6 +190,22 @@ des fichiers statiques ([INFRASTRUCTURE.md](INFRASTRUCTURE.md)).
   une version périmée.
 - **Le sitemap**, généré en fichiers statiques au déploiement : un robot qui le lit ne déclenche aucun appel à l'API.
 
+### Comment le parcours d'achat est-il mesuré ?
+
+Les neuf événements e-commerce recommandés par Google (vue d'une liste et d'un produit, ajout et retrait du panier, vue
+du panier, début de commande, livraison, paiement, achat) partent vers Google Analytics par Tag Manager, et seulement
+après l'accord du visiteur pour la mesure d'audience. Le serveur les prépare à partir de ses propres données
+(`EcommerceEventBuilder`) : montants hors taxes, TVA et port à part comme Google le demande, et aucune donnée
+personnelle. Un événement qui suit une action (ajout au panier, transporteur choisi, paiement lancé) attend dans la
+session (`EcommerceEventQueue`) et part une seule fois, sur la page suivante, avant ceux de la page. Le contrôleur
+Stimulus `ecommerce` les pousse dans la couche de données, et rien pendant un aperçu de Turbo.
+
+Deux autres voies ont été écartées. Lire la page depuis Tag Manager demande `'unsafe-eval'` dans la CSP et casse au
+moindre changement de gabarit. Les données structurées Schema.org de la fiche servent aux moteurs de recherche : elles
+publient le prix TTC et n'existent que sur la fiche. Pour les ventes par marque et par catégorie, la ligne de commande
+fige ces deux informations, comme le nom et le prix : un produit renommé ou déplacé dans le catalogue ne change pas une
+vente passée.
+
 ## 4. Stack et versions
 
 - **PHP 8.4** et **Symfony 8.1** (8.1.12 installée), avec Twig et les attributs PHP pour le routage, la sécurité et
