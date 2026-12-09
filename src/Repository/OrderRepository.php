@@ -85,4 +85,29 @@ class OrderRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['stripePaymentIntentId' => $stripePaymentIntentId]);
     }
+
+    /** Commandes ni livrées ni annulées du client : elles bloquent la suppression de son compte (B9). */
+    public function countUnderwayForCustomer(User $customer): int
+    {
+        return (int) $this->createQueryBuilder('o')
+            ->select('COUNT(o.id)')
+            ->andWhere('o.user = :customer')
+            ->andWhere('o.status IN (:statuses)')
+            ->setParameter('customer', $customer)
+            ->setParameter('statuses', [OrderStatus::PENDING, OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED])
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /** Efface l'e-mail des commandes d'un compte supprimé : seuls le nom et les adresses figés restent (B9). */
+    public function forgetCustomerEmail(User $customer): void
+    {
+        $this->createQueryBuilder('o')
+            ->update()
+            ->set('o.customerEmail', 'NULL')
+            ->andWhere('o.user = :customer')
+            ->setParameter('customer', $customer)
+            ->getQuery()
+            ->execute();
+    }
 }

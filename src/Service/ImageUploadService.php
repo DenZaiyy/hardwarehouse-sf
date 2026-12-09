@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\User;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -89,5 +90,11 @@ class ImageUploadService
             'k' => $value * 1024,
             default => (int) $iniValue,
         };
+    }
+
+    /** Supprime le fichier d'un avatar, sans erreur s'il manque déjà (suppression d'un compte, B9). */
+    public function removeAvatar(string $filename): void
+    {
+        (new Filesystem())->remove($this->uploadDirectory.'/avatar/'.basename($filename));
     }
 }
