@@ -1,8 +1,9 @@
 <div class="mt-5 grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-6 items-stretch"
      data-filter-grid>
-    {# Mesure du parcours d'achat (GA4) : la liste affichée, rendue à nouveau quand les filtres ou la page changent #}
-    {% if list is defined %}
-        <div data-controller="ecommerce" data-ecommerce-events-value="{{ [ecommerce_view_item_list(products, list.id, list.name)]|json_encode }}" hidden></div>
+    {# Mesure du parcours d'achat (GA4) : la liste affichée, rendue à nouveau quand les filtres ou la page changent.
+       Temporaire : Turbo la retire de la page mise en cache, le bouton Retour ne la renvoie pas #}
+    {% if list is defined and products is not empty %}
+        <div data-controller="ecommerce" data-ecommerce-events-value="{{ [ecommerce_view_item_list(products, list.id, list.name, list.firstIndex ?? 0, list.category ?? null)]|json_encode }}" data-turbo-temporary hidden></div>
     {% endif %}
     {# Notes de toute la page en une requête : chaque carte reçoit la sienne #}
     {% set ratings = rating_summaries(products) %}

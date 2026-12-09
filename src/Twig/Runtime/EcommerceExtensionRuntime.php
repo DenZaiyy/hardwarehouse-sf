@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Twig\Runtime;
 
+use App\DTO\Api\Brands\BrandsProductsDto;
+use App\DTO\Api\Categories\CategoryProductsDto;
 use App\DTO\Api\Products\ProductDto;
 use App\Service\Analytics\EcommerceEventBuilder;
 use App\Service\Analytics\EcommerceEventQueue;
@@ -36,12 +38,12 @@ final readonly class EcommerceExtensionRuntime implements RuntimeExtensionInterf
     }
 
     /**
-     * @param iterable<ProductDto> $products
+     * @param iterable<ProductDto|CategoryProductsDto|BrandsProductsDto> $products
      *
      * @return EcommerceEvent
      */
-    public function viewItemList(iterable $products, string $listId, string $listName): array
+    public function viewItemList(iterable $products, string $listId, string $listName, int $firstIndex = 0, ?string $category = null): array
     {
-        return $this->builder->viewItemList(\is_array($products) ? array_values($products) : iterator_to_array($products, false), $listId, $listName);
+        return $this->builder->viewItemList(\is_array($products) ? array_values($products) : iterator_to_array($products, false), $listId, $listName, $firstIndex, $category);
     }
 }

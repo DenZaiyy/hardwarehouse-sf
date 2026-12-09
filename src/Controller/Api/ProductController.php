@@ -80,6 +80,8 @@ final class ProductController extends AbstractController
             if ($request->isXmlHttpRequest()) {
                 $productsHtml = $this->renderView('_partials/_products_grid.html.twig', [
                     'products' => $result['data'],
+                    // Mesure du parcours d'achat (GA4) : la page de la liste affichée par le filtre ou la pagination
+                    'list' => ['id' => 'catalogue', 'name' => 'Catalogue', 'firstIndex' => ($result['meta']->page - 1) * $result['meta']->limit],
                 ]);
 
                 $paginationHtml = $this->renderView('_partials/_pagination_ajax.html.twig', [

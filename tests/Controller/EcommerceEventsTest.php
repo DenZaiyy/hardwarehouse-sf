@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use App\Tests\Http\ApiMockResponseFactory;
 use App\Tests\Support\CreatesShopEntities;
 use App\Tests\Support\FakesCatalogApi;
 use App\Tests\Support\ReadsEcommerceEvents;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Suivi e-commerce GA4 (docs/2026-12-09-conception-suivi-ecommerce.md) : chaque page rend ses événements, que le
@@ -42,6 +44,53 @@ final class EcommerceEventsTest extends WebTestCase
 
         self::assertSame('catalogue', $list['item_list_id']);
         self::assertSame([0, 1], array_column(self::items($list), 'index'));
+    }
+
+    public function testCategoryPageReportsItsList(): void
+    {
+        $client = static::createClient();
+        ApiMockResponseFactory::respondWith('categories/processeurs', ['id' => 'cat-processeurs', 'name' => 'Processeurs', 'slug' => 'processeurs', 'active' => true, 'productsCount' => 1]);
+        ApiMockResponseFactory::respondWith('categories/processeurs/products', self::page([self::productPayload(self::newProductSlug())], 1, 12));
+
+        $list = self::only('view_item_list', self::eventsOnPage($client->request('GET', '/fr/categories/processeurs')));
+
+        self::assertSame('categorie-processeurs', $list['item_list_id']);
+        self::assertSame(['Processeurs'], array_column(self::items($list), 'item_category'));
+    }
+
+    public function testBrandPageReportsItsList(): void
+    {
+        $client = static::createClient();
+        ApiMockResponseFactory::respondWith('brands/amd', ['id' => 'brand-amd', 'name' => 'AMD', 'slug' => 'amd', 'active' => true, 'productsCount' => 1]);
+        ApiMockResponseFactory::respondWith('brands/amd/products', self::page([self::productPayload(self::newProductSlug())], 1, 2));
+
+        $list = self::only('view_item_list', self::eventsOnPage($client->request('GET', '/fr/marques/amd')));
+
+        self::assertSame('marque-amd', $list['item_list_id']);
+        self::assertSame(['AMD'], array_column(self::items($list), 'item_brand'));
+    }
+
+    /** Filtre ou page suivante : la grille renvoyée en AJAX porte sa liste, et les positions suivent la page. */
+    public function testCatalogueRefreshedByAjaxReportsItsList(): void
+    {
+        $client = static::createClient();
+        ApiMockResponseFactory::respondWith('products', self::page([self::productPayload(self::newProductSlug())], 2, 12));
+
+        $client->request('GET', '/fr/produits?page=2', server: ['HTTP_X-Requested-With' => 'XMLHttpRequest', 'HTTP_ACCEPT' => 'application/json']);
+
+        /** @var array{productsHtml: string} $json */
+        $json = json_decode((string) $client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        $list = self::only('view_item_list', self::eventsOnPage(new Crawler($json['productsHtml'])));
+        self::assertSame('catalogue', $list['item_list_id']);
+        self::assertSame([12], array_column(self::items($list), 'index'));
+    }
+
+    public function testEmptyListReportsNothing(): void
+    {
+        $client = static::createClient();
+        $this->apiListsProducts([]);
+
+        self::assertSame([], self::named('view_item_list', self::eventsOnPage($client->request('GET', '/fr/produits'))));
     }
 
     public function testCartPageReportsTheCart(): void
@@ -125,6 +174,16 @@ final class EcommerceEventsTest extends WebTestCase
         self::assertSame([449.9], array_column(self::items($removed), 'price'));
         self::assertNotSame([''], array_column(self::items($removed), 'item_name'));
         self::assertSame([], self::named('view_cart', self::eventsOnPage($client->request('GET', '/fr/cart'))));
+    }
+
+    /**
+     * @param list<array<string, mixed>> $products
+     *
+     * @return array<string, mixed>
+     */
+    private static function page(array $products, int $page, int $limit): array
+    {
+        return ['data' => $products, 'total' => \count($products), 'meta' => ['page' => $page, 'limit' => $limit, 'totalPages' => $page, 'hasNext' => false, 'hasPrev' => $page > 1]];
     }
 
     private function addToCart(KernelBrowser $client, string $slug): void

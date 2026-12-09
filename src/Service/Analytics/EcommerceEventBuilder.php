@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\Analytics;
 
+use App\DTO\Api\Brands\BrandsProductsDto;
+use App\DTO\Api\Categories\CategoryProductsDto;
 use App\DTO\Api\Products\ProductDto;
 use App\Entity\Order;
 use App\Entity\OrderLine;
@@ -15,7 +17,7 @@ use App\Entity\OrderLine;
  *
  * @phpstan-type EcommerceEvent array{event: string, ecommerce: array<string, mixed>}
  * @phpstan-type Item array{item_id: string, item_name: string, item_brand?: string, item_category?: string, price: float, discount?: float, quantity: int, index?: int}
- * @phpstan-type CartLine array{productId: string, quantity: int, category: string, brand: ?string, name: string, effective_ht: float, discount_amount: ?float, promote: bool}
+ * @phpstan-type CartLine array{productId: string, quantity: int, category: string, brand: ?string, name: string, price_ht: float, effective_ht: float, discount_amount: ?float, promote: bool}
  */
 final readonly class EcommerceEventBuilder
 {
@@ -28,15 +30,17 @@ final readonly class EcommerceEventBuilder
     }
 
     /**
-     * @param list<ProductDto> $products
+     * @param list<ProductDto|CategoryProductsDto|BrandsProductsDto> $products produits du catalogue, d'une catégorie ou d'une marque
+     * @param int                                                    $firstIndex position du premier produit (page suivante)
+     * @param string|null                                            $category   catégorie de la liste, que ses produits ne portent pas
      *
      * @return EcommerceEvent
      */
-    public function viewItemList(array $products, string $listId, string $listName): array
+    public function viewItemList(array $products, string $listId, string $listName, int $firstIndex = 0, ?string $category = null): array
     {
         $items = [];
         foreach ($products as $index => $product) {
-            $items[] = $this->productItem($product) + ['index' => $index];
+            $items[] = $this->productItem($product, $category) + ['index' => $firstIndex + $index];
         }
 
         return $this->event('view_item_list', $items, ['item_list_id' => $listId, 'item_list_name' => $listName]);
@@ -135,21 +139,22 @@ final readonly class EcommerceEventBuilder
     }
 
     /**
-     * Même règle de prix que ProductSchemaBuilder : le prix remisé quand le produit est en promotion.
+     * Même règle de prix que ProductSchemaBuilder : le prix remisé quand le produit est en promotion. La remise envoyée est
+     * le montant déduit, car discountAmount de l'API peut être un pourcentage.
      *
      * @return Item
      */
-    private function productItem(ProductDto $product): array
+    private function productItem(ProductDto|CategoryProductsDto|BrandsProductsDto $product, ?string $listCategory = null): array
     {
-        $promoted = $product->promote && null !== $product->discountPrice;
+        $discountPrice = !$product instanceof BrandsProductsDto && $product->promote ? $product->discountPrice : null;
 
         return $this->item(
             $product->id,
             $product->name,
             $product->brand?->name,
-            $product->category?->name,
-            $promoted ? (float) $product->discountPrice : $product->price,
-            $promoted ? $product->discountAmount : null,
+            $product instanceof ProductDto ? ($product->category->name ?? $listCategory) : $listCategory,
+            $discountPrice ?? $product->price,
+            null !== $discountPrice ? $product->price - $discountPrice : null,
             1,
         );
     }
@@ -169,7 +174,7 @@ final readonly class EcommerceEventBuilder
                 $line['brand'],
                 $line['category'],
                 $line['effective_ht'],
-                $line['promote'] ? $line['discount_amount'] : null,
+                $line['promote'] ? $line['price_ht'] - $line['effective_ht'] : null,
                 $line['quantity'],
             );
         }

@@ -48,6 +48,18 @@ final class EcommerceEventBuilderTest extends TestCase
         ]], $event['ecommerce']['items']);
     }
 
+    /** La remise de l'API peut être un pourcentage : l'événement envoie le montant déduit, en euros hors taxes. */
+    public function testPercentageDiscountIsSentAsAnAmount(): void
+    {
+        $product = new ProductDto(id: 'prod-1', name: 'Processeur', slug: 'processeur', price: 449.9, discountPrice: 404.91, discountAmount: 10.0, promote: true);
+        $line = ['price_ht' => 449.9, 'effective_ht' => 404.91, 'discount_amount' => 10.0, 'promote' => true] + self::cartLine('prod-1', 'Processeur', 404.91, 1);
+
+        $builder = new EcommerceEventBuilder();
+
+        self::assertSame([44.99], array_column($builder->viewItem($product)['ecommerce']['items'], 'discount'));
+        self::assertSame([44.99], array_column($builder->viewCart(['prod-1' => $line])['ecommerce']['items'], 'discount'));
+    }
+
     public function testCartEventsSumTheirItems(): void
     {
         $cart = [
@@ -111,7 +123,7 @@ final class EcommerceEventBuilderTest extends TestCase
         return $order;
     }
 
-    /** @return array{productId: string, quantity: int, category: string, brand: ?string, name: string, effective_ht: float, discount_amount: ?float, promote: bool} */
+    /** @return array{productId: string, quantity: int, category: string, brand: ?string, name: string, price_ht: float, effective_ht: float, discount_amount: ?float, promote: bool} */
     private static function cartLine(string $productId, string $name, float $priceHt, int $quantity): array
     {
         return [
@@ -120,6 +132,7 @@ final class EcommerceEventBuilderTest extends TestCase
             'category' => 'Composants',
             'brand' => 'ASUS',
             'name' => $name,
+            'price_ht' => $priceHt,
             'effective_ht' => $priceHt,
             'discount_amount' => null,
             'promote' => false,
