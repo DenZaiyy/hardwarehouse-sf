@@ -94,6 +94,26 @@ final class DeleteAccountTest extends WebTestCase
         self::assertSelectorNotExists('form[name="delete_account_form"]');
     }
 
+    /** Une commande passée dans un autre onglet pendant que la page était ouverte : le motif s'affiche. */
+    public function testOrderPlacedWhileThePageWasOpenStopsTheDeletionWithItsReason(): void
+    {
+        $client = static::createClient();
+        $customer = $this->createCustomerWithPassword();
+        $client->loginUser($customer);
+        $crawler = $client->request('GET', '/fr/profile/delete');
+        $form = $crawler->filter('form[name="delete_account_form"]')->form(['delete_account_form[password]' => self::PASSWORD]);
+
+        $this->createOrder($customer);
+        $this->entityManager()->flush();
+        $client->submit($form);
+
+        // Turbo n'affiche la réponse d'un formulaire que si elle redirige ou signale une erreur
+        self::assertResponseRedirects('/fr/profile/delete', 303);
+        $client->followRedirect();
+        self::assertSelectorTextContains('.account-delete-refusal', 'Une commande est en cours.');
+        self::assertTrue($this->stillExists($customer));
+    }
+
     public function testProfileLinksToTheDeletionPage(): void
     {
         $client = static::createClient();

@@ -161,6 +161,12 @@ class ProfileController extends AbstractController
         // Une commande en cours ou un compte administrateur : le motif s'affiche à la place du formulaire
         $refusal = $deletion->refusal($user);
         if (null !== $refusal) {
+            // Envoi refusé (commande passée dans un autre onglet) : Turbo n'affiche la réponse d'un formulaire que si
+            // elle redirige, la page relue montre alors le motif
+            if ($request->isMethod('POST')) {
+                return $this->redirectToRoute('profile.delete', [], Response::HTTP_SEE_OTHER);
+            }
+
             return $this->render('user/profile/delete.html.twig', ['refusal' => $refusal]);
         }
 
