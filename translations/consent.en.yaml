@@ -1,0 +1,20 @@
+banner:
+    title: 'We respect your privacy'
+    description: 'With your consent, we use Google Analytics to measure traffic on the site. You can change your mind at any time from the Manage cookies link in the footer.'
+    accept_all: 'Accept all'
+    reject_all: 'Reject all'
+    show_preferences: 'Customise'
+preferences:
+    title: 'Cookie preferences'
+    accept_all: 'Accept all'
+    reject_all: 'Reject all'
+    save: 'Save my choices'
+    close: 'Close'
+    necessary:
+        title: 'Necessary cookies'
+        description: 'Required for the site to work: session, cart, form security and remembering your choices. Always active.'
+    analytics:
+        title: 'Audience measurement'
+        description: 'Google Analytics counts visits and page views to help us improve the site (_ga and _ga_* cookies).'
+footer:
+    manage: 'Manage cookies'

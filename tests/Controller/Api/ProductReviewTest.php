@@ -58,6 +58,21 @@ final class ProductReviewTest extends WebTestCase
         self::assertSelectorTextContains('.review', 'Modifié le 20 novembre 2026');
     }
 
+    /** L'avis d'un compte supprimé reste publié, sans son nom (B9). */
+    public function testReviewOfADeletedAccountStaysWithoutItsName(): void
+    {
+        $client = static::createClient();
+        $slug = self::newProductSlug();
+        $productId = $this->apiHasProduct($slug);
+        $review = (new Rating())->setProductId($productId)->setNote(4)->setComment('Toujours en service.');
+        $this->entityManager()->persist($review);
+        $this->entityManager()->flush();
+
+        $client->request('GET', '/fr/produits/'.$slug);
+
+        self::assertSelectorTextContains('.review', 'Client vérifié');
+    }
+
     public function testGuestIsInvitedToSignInToReview(): void
     {
         $client = static::createClient();

@@ -30,7 +30,8 @@ marques, stocks et remises, ainsi que leur back-office.
   se sauvegarde dans l'espace client et s'ajoute au panier.
 - **Commande** : panier, tunnel en quatre étapes (identité, adresse, livraison, paiement), commande possible sans
   compte, paiement par Stripe Checkout (carte ou PayPal), facture PDF et e-mail de confirmation.
-- **Espace client** : profil, adresses, commandes et factures, configurations, mot de passe.
+- **Espace client** : profil, adresses, commandes et factures, configurations, mot de passe, suppression du
+  compte (commandes et factures conservées sans lien avec lui, refusée pendant une commande en cours).
 - **Administration** (EasyAdmin) : commandes, clients, transporteurs, factures et avis.
 - **Langues** : français et anglais.
 

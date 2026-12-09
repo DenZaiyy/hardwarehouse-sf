@@ -1,14 +1,8 @@
 <!DOCTYPE html>
 <html lang="{{ app.locale }}" class="scroll-smooth">
 <head>
-    <!-- Google Tag Manager -->
-    <script nonce="{{ csp_nonce() }}">(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-        })(window,document,'script','dataLayer','GTM-TVB43RJ9');</script>
-    <!-- End Google Tag Manager -->
     <meta charset="UTF-8">
+    {% include '_partials/_consent.html.twig' %}
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {# Turbo signe avec ce nonce les scripts qu'insèrent ses flux : c'est ce qu'il prévoit pour une CSP à nonce #}
     <meta name="csp-nonce" content="{{ csp_nonce() }}">
@@ -61,10 +55,6 @@
     {# Empêche les duplicata d'URL #}
     <link rel="canonical" href="{% block canonical %}{{ app.request.uri }}{% endblock %}">
 
-    {# Fonts Google Exo2 #}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap">
 
     {# Favicon #}
     <link rel="icon" type="image/png" href="{{ asset('favicon/favicon-96x96.png') }}" sizes="96x96" />

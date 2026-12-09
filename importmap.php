@@ -10,28 +10,30 @@
  *     be used as an "entrypoint" (and passed to the importmap() Twig function).
  *
  * The "importmap:require" command can be used to add new entries to this file.
+ *
+ * @return array<string, array{    // Import name as key, description of the imported file as value
+ *     path: string,               // Logical, relative or absolute path to the file
+ *     type?: 'js'|'css'|'json',   // Type of the file, defaults to 'js'
+ *     entrypoint?: bool,          // Whether the file is an entrypoint, for 'js' only
+ * }|array{
+ *     version: string,            // Version of the remote package
+ *     package_specifier?: string, // Remote "package-name/path" specifier, defaults to the import name
+ *     type?: 'js'|'css'|'json',
+ *     entrypoint?: bool,
+ * }>
  */
 return [
-    'app' => [
-        'path' => './assets/app.js',
-        'entrypoint' => true,
-    ],
-    '@hotwired/stimulus' => [
-        'version' => '3.2.2',
-    ],
-    '@symfony/stimulus-bundle' => [
-        'path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js',
-    ],
-    '@hotwired/turbo' => [
-        'version' => '7.3.0',
-    ],
-    '@symfony/ux-live-component' => [
-        'version' => '2.32.0',
-    ],
-    'gsap' => [
-        'version' => '3.14.2',
-    ],
-    'gsap/ScrollTrigger' => [
-        'version' => '3.14.2',
-    ],
+    'app' => ['path' => './assets/app.js', 'entrypoint' => true],
+    '@hotwired/stimulus' => ['version' => '3.2.2'],
+    '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
+    '@hotwired/turbo' => ['version' => '7.3.0'],
+    '@symfony/ux-live-component' => ['version' => '2.32.0'],
+    'gsap' => ['version' => '3.14.2'],
+    'gsap/ScrollTrigger' => ['version' => '3.14.2'],
+    '@fontsource-variable/montserrat/index.css' => ['version' => '5.3.1', 'type' => 'css'],
+    '@fontsource-variable/montserrat/wght-italic.css' => ['version' => '5.3.1', 'type' => 'css'],
+    '@fontsource-variable/exo-2/index.css' => ['version' => '5.3.1', 'type' => 'css'],
+    '@fontsource-variable/exo-2/wght-italic.css' => ['version' => '5.3.1', 'type' => 'css'],
+    'vanilla-cookieconsent' => ['version' => '3.3.1'],
+    'vanilla-cookieconsent/dist/cookieconsent.css' => ['version' => '3.3.1', 'type' => 'css'],
 ];

@@ -8,6 +8,8 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     app.supported_locales: 'en|fr'
+    # Tag Manager, chargé seulement après l'accord pour la mesure d'audience (assets/consent.js, B35)
+    app.gtm_id: 'GTM-TVB43RJ9'
 
     # Indexation par les moteurs de recherche, coupée par défaut : projet d'examen, rien n'est vendu.
     # SITE_INDEXABLE=1 dans .env.local la rétablit, sans redéploiement.
@@ -46,6 +48,8 @@ services:
     # please note that last definitions always *replace* previous ones
 
 when@test:
+    parameters:
+        app.gtm_id: 'GTM-TEST'
     services:
         # Seul le client de l'API du catalogue est simulé : les autres (Iconify…) restent réels
         App\Tests\Http\ApiMockResponseFactory: ~
@@ -54,3 +58,8 @@ when@test:
             class: Symfony\Component\HttpClient\MockHttpClient
             decorates: api.client
             arguments: ['@App\Tests\Http\ApiMockResponseFactory', '%env(API_BASE_URL)%']
+
+when@dev:
+    parameters:
+        # Le poste de développement ne charge jamais le Tag Manager de production
+        app.gtm_id: ''

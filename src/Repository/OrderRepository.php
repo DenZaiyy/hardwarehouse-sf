@@ -16,6 +16,9 @@ class OrderRepository extends ServiceEntityRepository
     /** Statuts d'une commande payée : son client a reçu ou recevra le produit, il peut le noter */
     public const array PAID_STATUSES = [OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED, OrderStatus::DELIVERED];
 
+    /** Statuts d'une commande en cours, ni livrée ni annulée : elle bloque la suppression du compte de son client (B9) */
+    private const array UNDERWAY_STATUSES = [OrderStatus::PENDING, OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED];
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Order::class);
@@ -84,5 +87,50 @@ class OrderRepository extends ServiceEntityRepository
     public function findOneByStripePaymentIntentId(string $stripePaymentIntentId): ?Order
     {
         return $this->findOneBy(['stripePaymentIntentId' => $stripePaymentIntentId]);
+    }
+
+    /** Commandes ni livrées ni annulées du client : elles bloquent la suppression de son compte (B9). */
+    public function countUnderwayForCustomer(User $customer): int
+    {
+        return (int) $this->createQueryBuilder('o')
+            ->select('COUNT(o.id)')
+            ->andWhere('o.user = :customer')
+            ->andWhere('o.status IN (:statuses)')
+            ->setParameter('customer', $customer)
+            ->setParameter('statuses', self::UNDERWAY_STATUSES)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Comptes qui ont une commande en cours, en une seule requête : la liste des comptes du back-office masque leur
+     * action Supprimer sans interroger la base ligne par ligne (B9).
+     *
+     * @return list<int>
+     */
+    public function findCustomerIdsWithAnOrderUnderway(): array
+    {
+        /** @var list<int|string> $customerIds */
+        $customerIds = $this->createQueryBuilder('o')
+            ->select('DISTINCT IDENTITY(o.user)')
+            ->andWhere('o.user IS NOT NULL')
+            ->andWhere('o.status IN (:statuses)')
+            ->setParameter('statuses', self::UNDERWAY_STATUSES)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_map(intval(...), $customerIds);
+    }
+
+    /** Efface l'e-mail des commandes d'un compte supprimé : seuls le nom et les adresses figés restent (B9). */
+    public function forgetCustomerEmail(User $customer): void
+    {
+        $this->createQueryBuilder('o')
+            ->update()
+            ->set('o.customerEmail', 'NULL')
+            ->andWhere('o.user = :customer')
+            ->setParameter('customer', $customer)
+            ->getQuery()
+            ->execute();
     }
 }

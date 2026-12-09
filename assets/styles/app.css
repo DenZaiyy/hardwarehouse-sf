@@ -22,8 +22,8 @@
     --text-title: 2rem;
     --text-title--line-height: 1.2;
 
-    --font-display: "Montserrat", sans-serif;
-    --font-title: "Exo 2", sans-serif;
+    --font-display: "Montserrat Variable", "Montserrat", sans-serif;
+    --font-title: "Exo 2 Variable", "Exo 2", sans-serif;
     --grid-template-columns-auto-fit-210: repeat(auto-fit, minmax(250px, 1fr));
 
     --radius-section: 10px;
@@ -265,4 +265,17 @@ form .dropzone-container {
 
 form .dropzone-container .dropzone-placeholder {
     color: var(--color-muted);
+}
+
+/* Bandeau de consentement (CookieConsent v3) aux couleurs de la charte. « Tout refuser » et « Tout accepter » sont tous
+   deux des boutons principaux, de même forme et de même couleur : refuser doit être aussi simple qu'accepter (CNIL) */
+#cc-main {
+    --cc-font-family: var(--font-display);
+    --cc-btn-primary-bg: var(--color-primary);
+    --cc-btn-primary-color: #fff;
+    --cc-btn-primary-border-color: var(--color-primary);
+    --cc-btn-primary-hover-bg: var(--color-primary-dark);
+    --cc-btn-primary-hover-color: #fff;
+    --cc-btn-primary-hover-border-color: var(--color-primary-dark);
+    --cc-toggle-on-bg: var(--color-primary);
 }
