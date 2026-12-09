@@ -48,8 +48,10 @@ if (element) {
     CookieConsent.run({
         categories: {
             necessary: {enabled: true, readOnly: true},
-            // Refus ou retrait : les cookies d'Analytics déjà déposés disparaissent
-            analytics: {autoClear: {cookies: [{name: /^_ga/}]}},
+            // Refus ou retrait : les cookies d'Analytics déjà déposés disparaissent. Après un retrait, la page se
+            // recharge : Tag Manager, déjà chargé, enverrait sinon des mesures sans cookie jusqu'au prochain
+            // rechargement complet, que la navigation Turbo ne fait jamais
+            analytics: {autoClear: {cookies: [{name: /^_ga/}], reloadPage: true}},
         },
         language: {default: locale, translations: {[locale]: translation}},
         onConsent: apply,
