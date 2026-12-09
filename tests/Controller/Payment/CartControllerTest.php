@@ -196,6 +196,19 @@ final class CartControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
+    /** La marque est figée à l'ajout, comme la catégorie : la commande la recopie (ventes par marque). */
+    public function testAddedProductKeepsItsBrand(): void
+    {
+        $slug = self::newProductSlug();
+        $this->apiHasProduct($slug);
+
+        $this->client->submit($this->addToCartForm($slug));
+
+        $line = $this->entityManager()->getRepository(CartLine::class)->findOneBy(['productSlugSnapshot' => $slug]);
+        self::assertInstanceOf(CartLine::class, $line);
+        self::assertSame('AMD', $line->getProductBrandSnapshot());
+    }
+
     private function addToCartForm(string $slug): Form
     {
         return $this->client->request('GET', '/fr/produits/'.$slug)

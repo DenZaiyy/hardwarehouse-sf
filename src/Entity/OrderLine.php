@@ -27,6 +27,13 @@ class OrderLine
     #[ORM\Column(length: 255)]
     private ?string $productName = null;
 
+    // Figées à la commande, comme le nom et le prix : ventes par marque et par catégorie, même si le catalogue change
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $productBrand = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $productCategory = null;
+
     #[ORM\Column(length: 255)]
     private ?string $productId = null;
 
@@ -88,6 +95,30 @@ class OrderLine
     public function setProductName(string $productName): static
     {
         $this->productName = $productName;
+
+        return $this;
+    }
+
+    public function getProductBrand(): ?string
+    {
+        return $this->productBrand;
+    }
+
+    public function setProductBrand(?string $productBrand): static
+    {
+        $this->productBrand = $productBrand;
+
+        return $this;
+    }
+
+    public function getProductCategory(): ?string
+    {
+        return $this->productCategory;
+    }
+
+    public function setProductCategory(?string $productCategory): static
+    {
+        $this->productCategory = $productCategory;
 
         return $this;
     }

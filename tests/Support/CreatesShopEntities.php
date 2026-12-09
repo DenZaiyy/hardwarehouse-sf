@@ -76,6 +76,7 @@ trait CreatesShopEntities
             ->setProductSlugSnapshot($slug)
             ->setProductImageSnapshot('https://example.com/ryzen-7-7800x3d.webp')
             ->setProductCategorySnapshot('Processeurs')
+            ->setProductBrandSnapshot('AMD')
             ->setStockSnapshot(10)
             ->setCart($cart);
         $cart->addCartLine($line);

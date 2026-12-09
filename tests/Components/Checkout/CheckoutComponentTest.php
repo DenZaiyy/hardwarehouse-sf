@@ -415,6 +415,21 @@ final class CheckoutComponentTest extends WebTestCase
         self::assertSame('jean.dupont@example.com', $orders[0]->getCustomerEmail());
     }
 
+    /** Ventes par marque et par catégorie : la commande fige celles du panier, comme le nom et le prix. */
+    public function testOrderLinesKeepTheBrandAndCategory(): void
+    {
+        $client = static::createClient();
+        $slug = self::newProductSlug();
+        $checkout = $this->readyToPay($client, $this->carrier('Colissimo'), $this->cartWith($this->apiHasProduct($slug), $slug));
+
+        $checkout->call('processPayment');
+
+        $orders = $this->entityManager()->getRepository(Order::class)->findBy(['userFullNameSnapshot' => 'Jean Dupont'], ['id' => 'DESC'], 1);
+        $line = $orders[0]->getOrderLines()->first();
+        self::assertNotFalse($line);
+        self::assertSame(['AMD', 'Processeurs'], [$line->getProductBrand(), $line->getProductCategory()]);
+    }
+
     /** Tunnel rempli jusqu'au paiement par un visiteur, dont le panier est rangé sous ce jeton. */
     /** À l'étape 3 avec un transporteur à 0, le client n'a pas encore choisi sa livraison */
     private function readyToPay(KernelBrowser $client, Carrier|int $carrier, ?string $cartToken, int $step = 4): TestLiveComponent
