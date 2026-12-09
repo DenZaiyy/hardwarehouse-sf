@@ -14,6 +14,8 @@ use App\Enum\PaymentMethod;
 use App\Form\Checkout\CheckoutAddressType;
 use App\Form\Checkout\DeliveryChoiceType;
 use App\Form\Checkout\GuestIdentityType;
+use App\Service\Analytics\EcommerceEventBuilder;
+use App\Service\Analytics\EcommerceEventQueue;
 use App\Service\CartService;
 use App\Service\Checkout\CheckoutAddressManager;
 use App\Service\Checkout\CheckoutDeliveryManager;
@@ -58,6 +60,13 @@ final class CheckoutComponent
      */
     public array $paymentNotices = [];
 
+    /**
+     * Événements GA4 du rendu qui suit une action (add_shipping_info) : jamais persistés, donc rendus une seule fois.
+     *
+     * @var list<array{event: string, ecommerce: array<string, mixed>}>
+     */
+    public array $ecommerceEvents = [];
+
     public function __construct(
         private readonly CheckoutStateManager $stateManager,
         private readonly CheckoutIdentityManager $identityManager,
@@ -67,6 +76,8 @@ final class CheckoutComponent
         private readonly CartService $cartService,
         private readonly OrderService $orderService,
         private readonly StripeService $stripeService,
+        private readonly EcommerceEventBuilder $ecommerce,
+        private readonly EcommerceEventQueue $ecommerceQueue,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly FormFactoryInterface $formFactory,
         private readonly AuthenticationUtils $authenticationUtils,
@@ -478,6 +489,7 @@ final class CheckoutComponent
 
         if ($state->deliveryCompleted) {
             $this->resetForm();
+            $this->ecommerceEvents = [$this->ecommerce->addShippingInfo($this->cartService->getCart(), (string) $this->deliveryManager->getCarrierName($state))];
         }
     }
 
@@ -753,6 +765,9 @@ final class CheckoutComponent
         if (null === $sessionUrl) {
             throw new \RuntimeException('Stripe checkout session URL is missing');
         }
+
+        // Mesure du parcours d'achat (GA4) : rendu au retour sur la boutique, après un paiement réussi ou annulé
+        $this->ecommerceQueue->queue($this->ecommerce->addPaymentInfo($order));
 
         return new RedirectResponse($sessionUrl);
     }

@@ -32,6 +32,8 @@ marques, stocks et remises, ainsi que leur back-office.
   compte, paiement par Stripe Checkout (carte ou PayPal), facture PDF et e-mail de confirmation.
 - **Espace client** : profil, adresses, commandes et factures, configurations, mot de passe, suppression du
   compte (commandes et factures conservées sans lien avec lui, refusée pendant une commande en cours).
+- **Mesure du parcours d'achat** : événements e-commerce de Google Analytics 4 (vues, panier, tunnel, achat), envoyés
+  seulement après l'accord du visiteur, sans donnée personnelle.
 - **Administration** (EasyAdmin) : commandes, clients, transporteurs, factures et avis.
 - **Langues** : français et anglais.
 

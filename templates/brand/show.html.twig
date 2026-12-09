@@ -5,6 +5,10 @@
 {% block body %}
     <h1>{{ brand.name }}</h1>
 
+    {# Mesure du parcours d'achat (GA4) : la liste de la marque, retirée du cache de Turbo (bouton Retour) #}
+    {% if products is not empty %}
+        <div data-controller="ecommerce" data-ecommerce-events-value="{{ [ecommerce_view_item_list(products, 'marque-' ~ brand.slug, brand.name, (pagination.page - 1) * pagination.limit)]|json_encode }}" data-turbo-temporary hidden></div>
+    {% endif %}
     <table>
         <thead>
             <tr>

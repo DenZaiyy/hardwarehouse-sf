@@ -84,6 +84,8 @@ class OrderService
             $orderLine->setProductId($cartItem['productId']);
             $orderLine->setProductName($cartItem['name']);
             $orderLine->setProductSlug($cartItem['slug']);
+            $orderLine->setProductBrand($cartItem['brand']);
+            $orderLine->setProductCategory($cartItem['category']);
             $orderLine->setQuantity($cartItem['quantity']);
 
             // Prix unitaire remisé s'il y a lieu ; le total TTC de la ligne est celui que Stripe facture

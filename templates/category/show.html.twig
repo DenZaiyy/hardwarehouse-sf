@@ -19,7 +19,7 @@
             <h1>Liste des produits - {{ category.name }}</h1>
 
             {% if products is not null %}
-                {% include '_partials/_products_grid.html.twig' with { products: products } only %}
+                {% include '_partials/_products_grid.html.twig' with { products: products, list: {id: 'categorie-' ~ category.slug, name: category.name, category: category.name, firstIndex: (pagination.page - 1) * pagination.limit} } only %}
             {% endif %}
 
             <div data-filter-pagination>

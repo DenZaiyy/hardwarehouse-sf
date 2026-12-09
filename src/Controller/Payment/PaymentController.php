@@ -4,6 +4,8 @@ namespace App\Controller\Payment;
 
 use App\Entity\Order;
 use App\Security\Voter\OrderVoter;
+use App\Service\Analytics\EcommerceEventBuilder;
+use App\Service\Analytics\EcommerceEventQueue;
 use App\Service\CartService;
 use App\Service\Checkout\CheckoutStateManager;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -22,13 +24,18 @@ class PaymentController extends AbstractController
         Order $order,
         CartService $cartService,
         CheckoutStateManager $checkoutStateManager,
+        EcommerceEventBuilder $ecommerce,
+        EcommerceEventQueue $ecommerceQueue,
     ): Response {
         // Clear cart and checkout state after payment success
         $cartService->clear();
         $checkoutStateManager->reset();
+        $ecommerceQueue->forgetCheckout();
 
         return $this->render('order/payment/success.html.twig', [
             'order' => $order,
+            // Mesure du parcours d'achat (GA4) : l'achat, une seule fois même si la page est rechargée
+            'ecommerce_page_events' => $ecommerceQueue->purchaseOnce((string) $order->getReference()) ? [$ecommerce->purchase($order)] : [],
         ]);
     }
 
