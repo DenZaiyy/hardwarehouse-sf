@@ -12,13 +12,6 @@ final class ContentSecurityPolicyTest extends WebTestCase
     use FakesCatalogApi;
 
     /**
-     * Les flux Turbo ajoutent des scripts, comme celui qui referme la fenêtre modale après l'ajout d'une
-     * adresse. Leur réponse n'a pas le nonce de la page : Turbo les signe avec celui de la balise
-     * <meta name="csp-nonce">. Chromium accepte déjà un script inséré par le DOM grâce à 'strict-dynamic',
-     * mais la spécification CSP3 ne prévoit pas cette exception pour le code inline (vérifié le 7 octobre
-     * 2026 sur une page servant la politique de production).
-     */
-    /**
      * Google Fonts recevait l'adresse IP de chaque visiteur avant tout choix (B35) : Montserrat et Exo 2 sont
      * servies par la boutique, et la politique n'autorise plus ni Google Fonts ni picsum.photos (B13).
      */
@@ -48,6 +41,34 @@ final class ContentSecurityPolicyTest extends WebTestCase
         self::assertStringNotContainsString('axept', (string) $client->getResponse()->headers->get('Content-Security-Policy'));
     }
 
+    /**
+     * GA4 envoie ses mesures à region1.google-analytics.com depuis l'Union européenne, à www.google-analytics.com
+     * ailleurs : la politique suit la liste de Google pour Analytics sans fonction publicitaire (B35). Les signaux
+     * Google et la publicité (doubleclick, googlesyndication) restent bloqués, le bandeau ne les demande pas.
+     */
+    public function testAnalyticsMeasuresFromAnyRegionWithoutAdvertisingHosts(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/fr/connexion');
+
+        $policy = (string) $client->getResponse()->headers->get('Content-Security-Policy');
+        foreach (['https://*.google-analytics.com', 'https://analytics.google.com', 'https://*.analytics.google.com'] as $host) {
+            self::assertContains($host, self::sourcesOf($policy, 'connect-src'));
+        }
+        self::assertContains('https://*.google-analytics.com', self::sourcesOf($policy, 'img-src'));
+        foreach (['doubleclick', 'googlesyndication'] as $advertising) {
+            self::assertStringNotContainsString($advertising, $policy);
+        }
+    }
+
+    /**
+     * Les flux Turbo ajoutent des scripts, comme celui qui referme la fenêtre modale après l'ajout d'une
+     * adresse. Leur réponse n'a pas le nonce de la page : Turbo les signe avec celui de la balise
+     * <meta name="csp-nonce">. Chromium accepte déjà un script inséré par le DOM grâce à 'strict-dynamic',
+     * mais la spécification CSP3 ne prévoit pas cette exception pour le code inline (vérifié le 7 octobre
+     * 2026 sur une page servant la politique de production).
+     */
     public function testPagesGiveTurboTheNonceOfTheirPolicy(): void
     {
         $client = static::createClient();
@@ -107,5 +128,18 @@ final class ContentSecurityPolicyTest extends WebTestCase
 
         self::assertNotSame([], $images[1]);
         self::assertSame([], array_values($blocked));
+    }
+
+    /** @return list<string> les sources d'une directive de la politique */
+    private static function sourcesOf(string $policy, string $directive): array
+    {
+        foreach (explode(';', $policy) as $part) {
+            $sources = preg_split('/\s+/', trim($part)) ?: [];
+            if ($directive === array_shift($sources)) {
+                return $sources;
+            }
+        }
+
+        return [];
     }
 }

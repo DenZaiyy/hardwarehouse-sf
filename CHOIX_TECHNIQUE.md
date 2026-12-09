@@ -351,7 +351,9 @@ La boutique applique une défense en profondeur. Les couches réseau sont décri
 - Jetons CSRF sur les formulaires et sur chaque suppression.
 - Politique de sécurité du contenu avec un nonce par requête (`CspNonceListener`) : `default-src 'none'`, scripts
   autorisés par nonce avec `strict-dynamic`, `form-action 'self'`, `frame-ancestors 'none'` et `base-uri 'self'`. Les
-  domaines tiers nécessaires (consentement aux cookies, mesure d'audience, reCAPTCHA) sont listés explicitement.
+  domaines tiers nécessaires (mesure d'audience, reCAPTCHA) sont listés explicitement. Le bandeau de consentement
+  (CookieConsent) et les polices sont servis par la boutique, sans domaine tiers. Les domaines publicitaires de Google
+  (signaux, doubleclick) restent bloqués : le bandeau ne demande que la mesure d'audience.
 - Anti-robots : reCAPTCHA v3 (seuil de 0,5) sur l'inscription et le contact, champ piège sur l'inscription, limiteurs
   de débit (inscription : 5 par heure, contact : 2 par minute et 5 par heure).
 - Fichiers envoyés : l'avatar est validé deux fois, par la contrainte `Image` du formulaire puis par le type MIME dans
