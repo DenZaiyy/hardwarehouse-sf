@@ -23,7 +23,8 @@ final readonly class EcommerceExtensionRuntime implements RuntimeExtensionInterf
     }
 
     /**
-     * Les événements de la page, puis ceux qui attendaient dans la session (la file est vidée).
+     * Ceux qui attendaient dans la session, puis ceux de la page : les premiers se sont produits avant elle (au retour
+     * de Stripe, add_payment_info précède purchase). La file est vidée.
      *
      * @param list<EcommerceEvent> $pageEvents
      *
@@ -31,7 +32,7 @@ final readonly class EcommerceExtensionRuntime implements RuntimeExtensionInterf
      */
     public function events(array $pageEvents = []): array
     {
-        return [...$pageEvents, ...$this->queue->pull()];
+        return [...$this->queue->pull(), ...$pageEvents];
     }
 
     /**
