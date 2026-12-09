@@ -57,4 +57,11 @@ if (element) {
         onConsent: apply,
         onChange: apply,
     });
+
+    // Accord déjà donné (chargement complet d'une page, retour de Stripe) : la mise à jour du consentement et Tag Manager
+    // passent tout de suite, avant les événements e-commerce des contrôleurs Stimulus. onConsent n'arrive qu'après une
+    // attente interne de la bibliothèque, et Tag Manager aurait traité ces événements avec le consentement refusé.
+    if (CookieConsent.validConsent()) {
+        apply();
+    }
 }

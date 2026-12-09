@@ -91,7 +91,8 @@
     {# Mesure du parcours d'achat (GA4) : événements de la page et de la session, poussés seulement après l'accord #}
     {% set ecommerce = ecommerce_events(ecommerce_page_events ?? []) %}
     {% if ecommerce is not empty %}
-        <div data-controller="ecommerce" data-ecommerce-events-value="{{ ecommerce|json_encode }}" hidden></div>
+        {# Temporaire : Turbo le retire de la page mise en cache, le bouton Retour ne rejoue pas ces événements #}
+        <div data-controller="ecommerce" data-ecommerce-events-value="{{ ecommerce|json_encode }}" data-turbo-temporary hidden></div>
     {% endif %}
 </body>
 </html>

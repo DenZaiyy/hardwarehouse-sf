@@ -1,7 +1,7 @@
 <div {{ attributes }} class="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
     {# Mesure du parcours d'achat (GA4) : l'événement de l'action qui vient d'avoir lieu, rendu une seule fois #}
     {% if this.ecommerceEvents is not empty %}
-        <div data-controller="ecommerce" data-ecommerce-events-value="{{ this.ecommerceEvents|json_encode }}" hidden></div>
+        <div data-controller="ecommerce" data-ecommerce-events-value="{{ this.ecommerceEvents|json_encode }}" data-turbo-temporary hidden></div>
     {% endif %}
     {% set state = this.state %}
     {% set totals = this.orderTotals %}

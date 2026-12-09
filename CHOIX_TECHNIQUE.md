@@ -198,7 +198,8 @@ après l'accord du visiteur pour la mesure d'audience. Le serveur les prépare �
 (`EcommerceEventBuilder`) : montants hors taxes, TVA et port à part comme Google le demande, et aucune donnée
 personnelle. Un événement qui suit une action (ajout au panier, transporteur choisi, paiement lancé) attend dans la
 session (`EcommerceEventQueue`) et part une seule fois, sur la page suivante, avant ceux de la page. Le contrôleur
-Stimulus `ecommerce` les pousse dans la couche de données, et rien pendant un aperçu de Turbo.
+Stimulus `ecommerce` les pousse dans la couche de données. Les éléments qui les portent sont temporaires pour Turbo :
+le bouton Retour, qui réaffiche la page depuis son cache, ne les rejoue pas.
 
 Deux autres voies ont été écartées. Lire la page depuis Tag Manager demande `'unsafe-eval'` dans la CSP et casse au
 moindre changement de gabarit. Les données structurées Schema.org de la fiche servent aux moteurs de recherche : elles
