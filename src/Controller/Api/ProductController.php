@@ -12,6 +12,7 @@ use App\Repository\CarrierRepository;
 use App\Repository\RatingRepository;
 use App\Security\Voter\ProductReviewVoter;
 use App\SEO\Schema\ProductSchemaBuilder;
+use App\Service\Analytics\EcommerceEventBuilder;
 use App\Service\ApiService;
 use App\Service\Catalog\CategoryCatalog;
 use App\Service\Catalog\ProductSpecFormatter;
@@ -113,7 +114,7 @@ final class ProductController extends AbstractController
     }
 
     #[Route('/{slug}', name: 'show', methods: ['GET'])]
-    public function show(string $slug, Request $request, ProductSchemaBuilder $productSchemaBuilder, ProductSpecFormatter $specFormatter, CarrierRepository $carrierRepository, RatingRepository $ratingRepository): Response
+    public function show(string $slug, Request $request, ProductSchemaBuilder $productSchemaBuilder, EcommerceEventBuilder $ecommerce, ProductSpecFormatter $specFormatter, CarrierRepository $carrierRepository, RatingRepository $ratingRepository): Response
     {
         $product = $this->apiService->fetchOne('products/'.$slug, ProductDto::class);
 
@@ -136,6 +137,8 @@ final class ProductController extends AbstractController
 
         return $this->render('product/show.html.twig', [
             'product' => $product,
+            // Mesure du parcours d'achat (GA4) : la fiche consultée
+            'ecommerce_page_events' => [$ecommerce->viewItem($product)],
             'specs' => $specs,
             'highlights' => $specFormatter->highlights($specs),
             'cheapestDelivery' => $carrierRepository->findCheapestPrice(),

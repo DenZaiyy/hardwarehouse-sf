@@ -5,6 +5,8 @@
 {% block body %}
     <h1>{{ brand.name }}</h1>
 
+    {# Mesure du parcours d'achat (GA4) : la liste de la marque #}
+    <div data-controller="ecommerce" data-ecommerce-events-value="{{ [ecommerce_view_item_list(products, 'marque-' ~ brand.slug, brand.name)]|json_encode }}" hidden></div>
     <table>
         <thead>
             <tr>

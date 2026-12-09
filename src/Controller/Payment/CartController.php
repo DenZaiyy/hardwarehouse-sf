@@ -2,6 +2,7 @@
 
 namespace App\Controller\Payment;
 
+use App\Service\Analytics\EcommerceEventBuilder;
 use App\Service\CartService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,12 +23,16 @@ class CartController extends AbstractController
     }
 
     #[Route('', name: 'index', methods: ['GET'])]
-    public function index(): Response
+    public function index(EcommerceEventBuilder $ecommerce): Response
     {
+        $cart = $this->cartService->getCart();
+
         return $this->render('order/cart/index.html.twig', [
-            'cart' => $this->cartService->getCart(),
+            'cart' => $cart,
             'totals' => $this->cartService->computeTotals(),
             'count' => $this->cartService->getCount(),
+            // Mesure du parcours d'achat (GA4) : la vue du panier, s'il n'est pas vide
+            'ecommerce_page_events' => [] === $cart ? [] : [$ecommerce->viewCart($cart)],
         ]);
     }
 
