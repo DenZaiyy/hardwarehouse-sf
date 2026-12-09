@@ -38,6 +38,16 @@ final class ContentSecurityPolicyTest extends WebTestCase
         }
     }
 
+    /** Le bandeau de consentement est servi par la boutique : plus aucun domaine d'Axeptio dans la politique. */
+    public function testConsentPlatformNeedsNoThirdPartyDomain(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/fr/connexion');
+
+        self::assertStringNotContainsString('axept', (string) $client->getResponse()->headers->get('Content-Security-Policy'));
+    }
+
     public function testPagesGiveTurboTheNonceOfTheirPolicy(): void
     {
         $client = static::createClient();

@@ -3,6 +3,7 @@ twig:
     form_themes: ['form_theme.html.twig']
     globals:
         site_indexable: '%env(bool:SITE_INDEXABLE)%'
+        gtm_id: '%app.gtm_id%'
 
 when@test:
     twig:

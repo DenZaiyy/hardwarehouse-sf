@@ -4,7 +4,10 @@ import '@fontsource-variable/montserrat/index.css';
 import '@fontsource-variable/montserrat/wght-italic.css';
 import '@fontsource-variable/exo-2/index.css';
 import '@fontsource-variable/exo-2/wght-italic.css';
+// Bandeau de consentement servi par la boutique (CookieConsent v3, licence MIT)
+import 'vanilla-cookieconsent/dist/cookieconsent.css';
 import './styles/app.css';
+import './consent.js';
 
 const button = document.getElementById('goTop');
 

@@ -34,4 +34,6 @@ return [
     '@fontsource-variable/montserrat/wght-italic.css' => ['version' => '5.3.1', 'type' => 'css'],
     '@fontsource-variable/exo-2/index.css' => ['version' => '5.3.1', 'type' => 'css'],
     '@fontsource-variable/exo-2/wght-italic.css' => ['version' => '5.3.1', 'type' => 'css'],
+    'vanilla-cookieconsent' => ['version' => '3.3.1'],
+    'vanilla-cookieconsent/dist/cookieconsent.css' => ['version' => '3.3.1', 'type' => 'css'],
 ];

@@ -266,3 +266,22 @@ form .dropzone-container {
 form .dropzone-container .dropzone-placeholder {
     color: var(--color-muted);
 }
+
+/* Bandeau de consentement (CookieConsent v3) aux couleurs de la charte. « Tout refuser » a la même forme et la
+   même couleur que « Tout accepter » : refuser doit être aussi simple qu'accepter (CNIL) */
+#cc-main {
+    --cc-font-family: var(--font-display);
+    --cc-btn-primary-bg: var(--color-primary);
+    --cc-btn-primary-color: #fff;
+    --cc-btn-primary-border-color: var(--color-primary);
+    --cc-btn-primary-hover-bg: var(--color-primary-dark);
+    --cc-btn-primary-hover-color: #fff;
+    --cc-btn-primary-hover-border-color: var(--color-primary-dark);
+    --cc-btn-secondary-bg: var(--color-primary);
+    --cc-btn-secondary-color: #fff;
+    --cc-btn-secondary-border-color: var(--color-primary);
+    --cc-btn-secondary-hover-bg: var(--color-primary-dark);
+    --cc-btn-secondary-hover-color: #fff;
+    --cc-btn-secondary-hover-border-color: var(--color-primary-dark);
+    --cc-toggle-on-bg: var(--color-primary);
+}
