@@ -6,9 +6,9 @@ namespace App\Tests\Controller;
 
 use App\Tests\Support\CreatesShopEntities;
 use App\Tests\Support\FakesCatalogApi;
+use App\Tests\Support\ReadsEcommerceEvents;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Suivi e-commerce GA4 (docs/2026-12-09-conception-suivi-ecommerce.md) : chaque page rend ses événements, que le
@@ -18,6 +18,7 @@ final class EcommerceEventsTest extends WebTestCase
 {
     use CreatesShopEntities;
     use FakesCatalogApi;
+    use ReadsEcommerceEvents;
 
     public function testProductPageReportsTheViewedItem(): void
     {
@@ -84,64 +85,50 @@ final class EcommerceEventsTest extends WebTestCase
         self::assertSame([], self::named('purchase', self::eventsOnPage($client->request('GET', $url))));
     }
 
+    public function testAddedProductIsReportedOnceOnTheNextPage(): void
+    {
+        $client = static::createClient();
+        $slug = self::newProductSlug();
+        $productId = $this->apiHasProduct($slug);
+        $this->addToCart($client, $slug);
+
+        $added = self::only('add_to_cart', self::eventsOnPage($client->request('GET', '/fr/cart')));
+
+        self::assertSame([$productId], array_column(self::items($added), 'item_id'));
+        self::assertSame([1], array_column(self::items($added), 'quantity'));
+        self::assertSame([], self::named('add_to_cart', self::eventsOnPage($client->request('GET', '/fr/cart'))));
+    }
+
+    public function testRefusedAdditionReportsNothing(): void
+    {
+        $client = static::createClient();
+        $slug = self::newProductSlug();
+        $this->apiHasProduct($slug, stock: 1);
+
+        $client->submit($client->request('GET', '/fr/produits/'.$slug)->filter('form[action$="/cart/add"]')->form(), ['quantity' => '5']);
+
+        self::assertSame([], self::named('add_to_cart', self::eventsOnPage($client->request('GET', '/fr/cart'))));
+    }
+
+    /** Ligne retirée par la diminution : ses données sont lues avant, l'événement garde le nom et le prix. */
+    public function testRemovedProductIsReportedWithItsData(): void
+    {
+        $client = static::createClient();
+        $slug = self::newProductSlug();
+        $this->apiHasProduct($slug);
+        $this->addToCart($client, $slug);
+        $cart = $client->request('GET', '/fr/cart');
+
+        $client->submit($cart->filter('form[action*="/cart/decrease/"]')->form());
+
+        $removed = self::only('remove_from_cart', self::eventsOnPage($client->request('GET', '/fr/cart')));
+        self::assertSame([449.9], array_column(self::items($removed), 'price'));
+        self::assertNotSame([''], array_column(self::items($removed), 'item_name'));
+        self::assertSame([], self::named('view_cart', self::eventsOnPage($client->request('GET', '/fr/cart'))));
+    }
+
     private function addToCart(KernelBrowser $client, string $slug): void
     {
         $client->submit($client->request('GET', '/fr/produits/'.$slug)->filter('form[action$="/cart/add"]')->form());
-    }
-
-    /** @return list<array{event: string, ecommerce: array<string, mixed>}> les événements rendus par la page */
-    private static function eventsOnPage(Crawler $page): array
-    {
-        $events = [];
-        foreach ($page->filter('[data-controller="ecommerce"]')->each(static fn (Crawler $node): string => (string) $node->attr('data-ecommerce-events-value')) as $json) {
-            /** @var list<array{event: string, ecommerce: array<string, mixed>}> $decoded */
-            $decoded = json_decode($json, true, flags: \JSON_THROW_ON_ERROR);
-            array_push($events, ...$decoded);
-        }
-
-        return $events;
-    }
-
-    /**
-     * @param list<array{event: string, ecommerce: array<string, mixed>}> $events
-     *
-     * @return list<array<string, mixed>> les données ecommerce des événements de ce nom
-     */
-    private static function named(string $name, array $events): array
-    {
-        $found = [];
-        foreach ($events as $event) {
-            if ($name === $event['event']) {
-                $found[] = $event['ecommerce'];
-            }
-        }
-
-        return $found;
-    }
-
-    /**
-     * @param list<array{event: string, ecommerce: array<string, mixed>}> $events
-     *
-     * @return array<string, mixed>
-     */
-    private static function only(string $name, array $events): array
-    {
-        $found = self::named($name, $events);
-        self::assertCount(1, $found, $name);
-
-        return $found[0];
-    }
-
-    /**
-     * @param array<string, mixed> $ecommerce
-     *
-     * @return list<array<string, mixed>>
-     */
-    private static function items(array $ecommerce): array
-    {
-        /** @var list<array<string, mixed>> $items */
-        $items = $ecommerce['items'];
-
-        return $items;
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Controller\Payment;
 
 use App\Service\Analytics\EcommerceEventBuilder;
+use App\Service\Analytics\EcommerceEventQueue;
 use App\Service\CartService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -12,6 +13,9 @@ use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/**
+ * @phpstan-import-type CartLine from EcommerceEventBuilder
+ */
 #[Route('/cart', name: 'cart.')]
 class CartController extends AbstractController
 {
@@ -19,11 +23,13 @@ class CartController extends AbstractController
         private readonly CartService $cartService,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         private readonly TranslatorInterface $translator,
+        private readonly EcommerceEventBuilder $ecommerce,
+        private readonly EcommerceEventQueue $ecommerceQueue,
     ) {
     }
 
     #[Route('', name: 'index', methods: ['GET'])]
-    public function index(EcommerceEventBuilder $ecommerce): Response
+    public function index(): Response
     {
         $cart = $this->cartService->getCart();
 
@@ -32,7 +38,7 @@ class CartController extends AbstractController
             'totals' => $this->cartService->computeTotals(),
             'count' => $this->cartService->getCount(),
             // Mesure du parcours d'achat (GA4) : la vue du panier, s'il n'est pas vide
-            'ecommerce_page_events' => [] === $cart ? [] : [$ecommerce->viewCart($cart)],
+            'ecommerce_page_events' => [] === $cart ? [] : [$this->ecommerce->viewCart($cart)],
         ]);
     }
 
@@ -48,6 +54,7 @@ class CartController extends AbstractController
 
         try {
             $this->cartService->addProduct($slug, $quantity);
+            $this->reportCartChange(true, $this->lineWithSlug($slug), $quantity);
 
             $this->addFlash('success', $this->translator->trans('cart.flash.added'));
 
@@ -69,7 +76,10 @@ class CartController extends AbstractController
         }
 
         try {
+            // Lue avant : la ligne disparaît quand la quantité tombe à zéro
+            $line = $this->cartService->getCart()[$productId] ?? null;
             $this->cartService->decrease($productId);
+            $this->reportCartChange(false, $line, 1);
 
             $this->addFlash('success', $this->translator->trans('cart.flash.quantity_updated'));
 
@@ -90,6 +100,7 @@ class CartController extends AbstractController
 
         try {
             $this->cartService->increase($productId);
+            $this->reportCartChange(true, $this->cartService->getCart()[$productId] ?? null, 1);
 
             $this->addFlash('success', $this->translator->trans('cart.flash.quantity_updated'));
 
@@ -109,7 +120,9 @@ class CartController extends AbstractController
         }
 
         try {
+            $line = $this->cartService->getCart()[$productId] ?? null;
             $this->cartService->removeProduct($productId);
+            $this->reportCartChange(false, $line, $line['quantity'] ?? 0);
             $this->addFlash('success', $this->translator->trans('cart.flash.removed'));
 
             return $this->redirectToRoute('cart.index');
@@ -128,7 +141,11 @@ class CartController extends AbstractController
         }
 
         try {
+            $lines = $this->cartService->getCart();
             $this->cartService->clear();
+            if ([] !== $lines) {
+                $this->ecommerceQueue->queue($this->ecommerce->removeFromCart($lines));
+            }
             $this->addFlash('success', $this->translator->trans('cart.flash.cleared'));
 
             return $this->redirectToRoute('cart.index');
@@ -154,5 +171,32 @@ class CartController extends AbstractController
         $this->addFlash('danger', $this->translator->trans('cart.flash.invalid_token'));
 
         return $this->redirectToRoute('cart.index');
+    }
+
+    /**
+     * Mesure du parcours d'achat (GA4) : l'ajout ou le retrait, rendu une seule fois sur la page suivante.
+     *
+     * @param CartLine|null $line ligne du panier, lue avant un retrait
+     */
+    private function reportCartChange(bool $added, ?array $line, int $quantity): void
+    {
+        if (null === $line || $quantity < 1) {
+            return;
+        }
+
+        $line['quantity'] = $quantity;
+        $this->ecommerceQueue->queue($added ? $this->ecommerce->addToCart([$line]) : $this->ecommerce->removeFromCart([$line]));
+    }
+
+    /** @return CartLine|null */
+    private function lineWithSlug(string $slug): ?array
+    {
+        foreach ($this->cartService->getCart() as $line) {
+            if ($slug === $line['slug']) {
+                return $line;
+            }
+        }
+
+        return null;
     }
 }
