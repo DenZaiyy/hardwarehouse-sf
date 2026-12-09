@@ -8,11 +8,14 @@ use App\Entity\Address;
 use App\Entity\User;
 use App\Enum\AddressType;
 use App\Form\User\ChangePasswordFormType;
+use App\Form\User\DeleteAccountFormType;
 use App\Form\User\UpdateInfosFormType;
 use App\Repository\OrderRepository;
 use App\Service\ImageUploadService;
+use App\Service\User\AccountDeletionService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -145,6 +148,40 @@ class ProfileController extends AbstractController
         // pour afficher les erreurs (un mot de passe actuel faux, par exemple)
         return $this->render('user/profile/password.html.twig', [
             'user' => $user,
+            'form' => $form,
+        ]);
+    }
+
+    /** Suppression du compte par son titulaire (B9) : commandes et factures conservées, sans lien avec lui. */
+    #[Route('/delete', name: 'delete', methods: ['GET', 'POST'])]
+    public function delete(Request $request, AccountDeletionService $deletion, Security $security): Response
+    {
+        $user = $this->checkCurrentUser($this->getUser());
+
+        // Une commande en cours ou un compte administrateur : le motif s'affiche à la place du formulaire
+        $refusal = $deletion->refusal($user);
+        if (null !== $refusal) {
+            return $this->render('user/profile/delete.html.twig', ['refusal' => $refusal]);
+        }
+
+        $form = $this->createForm(DeleteAccountFormType::class);
+        $form->handleRequest($request);
+
+        // Le mot de passe actuel confirme la demande (contrainte UserPassword)
+        if ($form->isSubmitted() && $form->isValid()) {
+            $deletion->delete($user);
+
+            // Cette session se ferme ici, les autres à leur requête suivante (le compte n'existe plus). Le jeton
+            // CSRF du formulaire protège déjà la demande : celui de la déconnexion n'a pas lieu d'être vérifié
+            $security->logout(false);
+            $this->addFlash('success', $this->translator->trans('user.delete.success'));
+
+            return $this->redirectToRoute('homepage', [], Response::HTTP_SEE_OTHER);
+        }
+
+        // Le formulaire et non sa vue : render() répond 422 s'il est invalide, ce que Turbo exige
+        return $this->render('user/profile/delete.html.twig', [
+            'refusal' => null,
             'form' => $form,
         ]);
     }
