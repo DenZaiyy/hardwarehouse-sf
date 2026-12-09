@@ -444,7 +444,8 @@ final class CheckoutComponentTest extends WebTestCase
         $checkout->call('saveDeliveryChoice', ['carrierId' => $carrier->getId()]);
 
         $shipping = self::only('add_shipping_info', self::eventsOnPage($checkout->render()->crawler()));
-        self::assertStringContainsString('Colissimo', (string) $shipping['shipping_tier']);
+        // Le nom du transporteur, sans son prix : un changement de tarif ne crée pas une nouvelle valeur dans GA4
+        self::assertSame('Colissimo', $shipping['shipping_tier']);
         // Le rendu suivant ne le renvoie pas
         self::assertSame([], self::named('add_shipping_info', self::eventsOnPage($checkout->refresh()->render()->crawler())));
     }

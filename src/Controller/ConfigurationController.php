@@ -12,8 +12,6 @@ use App\Enum\ComponentSlot;
 use App\Exception\Api\ApiException;
 use App\Repository\ConfigurationRepository;
 use App\Security\Voter\ConfigurationVoter;
-use App\Service\Analytics\EcommerceEventBuilder;
-use App\Service\Analytics\EcommerceEventQueue;
 use App\Service\ApiService;
 use App\Service\CartService;
 use App\Service\ConfigurationService;
@@ -41,9 +39,6 @@ final class ConfigurationController extends AbstractController
         private readonly ConfiguratorStateManager $stateManager,
         private readonly EntityManagerInterface $em,
         private readonly TranslatorInterface $translator,
-        private readonly CartService $cartService,
-        private readonly EcommerceEventBuilder $ecommerce,
-        private readonly EcommerceEventQueue $ecommerceQueue,
     ) {
     }
 
@@ -161,19 +156,6 @@ final class ConfigurationController extends AbstractController
 
         if ([] !== $issues) {
             return $this->renderShow($configuration, $issues);
-        }
-
-        // Mesure du parcours d'achat (GA4) : les produits de la configuration, avec leurs quantités
-        $cart = $this->cartService->getCart();
-        $lines = [];
-        foreach ($configuration->getItems() as $item) {
-            $line = $cart[(string) $item->getProductId()] ?? null;
-            if (null !== $line) {
-                $lines[] = ['quantity' => (int) $item->getQuantity()] + $line;
-            }
-        }
-        if ([] !== $lines) {
-            $this->ecommerceQueue->queue($this->ecommerce->addToCart($lines));
         }
 
         return $this->redirectToRoute('cart.index');

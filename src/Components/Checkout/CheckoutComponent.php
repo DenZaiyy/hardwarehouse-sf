@@ -489,7 +489,7 @@ final class CheckoutComponent
 
         if ($state->deliveryCompleted) {
             $this->resetForm();
-            $this->ecommerceEvents = [$this->ecommerce->addShippingInfo($this->cartService->getCart(), (string) $this->getSelectedCarrierLabel())];
+            $this->ecommerceEvents = [$this->ecommerce->addShippingInfo($this->cartService->getCart(), (string) $this->deliveryManager->getCarrierName($state))];
         }
     }
 
