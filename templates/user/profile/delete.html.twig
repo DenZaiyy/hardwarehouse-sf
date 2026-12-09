@@ -1,0 +1,26 @@
+{% extends 'user/_account_layout.html.twig' %}
+
+{% set accountMenuActive = 'profile' %}
+
+{% block title %}{{ 'user.delete.title'|trans(domain = 'title') }} - HardWareHouse{% endblock %}
+
+{% block account_content %}
+    <h1 class="mb-0">{{ 'user.delete.title'|trans }}</h1>
+
+    <section class="max-w-xl rounded-xl border border-secondary bg-white p-6">
+        <ul class="mb-5 flex list-disc flex-col gap-2 pl-5 text-sm text-ink">
+            <li>{{ 'user.delete.removed'|trans }}</li>
+            <li>{{ 'user.delete.kept'|trans }}</li>
+        </ul>
+
+        {# Une commande en cours ou un compte administrateur : le motif remplace le formulaire #}
+        {% if refusal %}
+            <p class="account-delete-refusal rounded-md bg-red-50 p-3 text-sm text-danger" role="alert">{{ refusal|trans }}</p>
+        {% else %}
+            {{ form_start(form, {attr: {class: 'flex flex-col gap-1'}}) }}
+                {{ form_row(form.password) }}
+                {{ form_widget(form.submit, {attr: {class: 'mt-3 w-full bg-danger hover:bg-red-800'}}) }}
+            {{ form_end(form) }}
+        {% endif %}
+    </section>
+{% endblock %}

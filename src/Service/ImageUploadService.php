@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\User;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -89,5 +90,15 @@ class ImageUploadService
             'k' => $value * 1024,
             default => (int) $iniValue,
         };
+    }
+
+    /**
+     * Supprime tous les fichiers d'avatar d'un compte (suppression d'un compte, B9), sans erreur s'il n'y en a aucun.
+     * Un avatar renvoyé dans un autre format laissait l'ancien fichier, nommé lui aussi d'après l'identifiant.
+     */
+    public function removeAvatarsOf(int $userId): void
+    {
+        $files = glob(sprintf('%s/avatar/%d.*', $this->uploadDirectory, $userId));
+        (new Filesystem())->remove(false === $files ? [] : $files);
     }
 }

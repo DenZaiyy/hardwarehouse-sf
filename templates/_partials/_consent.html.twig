@@ -1,0 +1,46 @@
+{# Consentement aux traceurs (B35). Le mode consentement de Google est refusé par défaut, avant tout script Google.
+   Le bandeau, servi par la boutique (assets/consent.js), le met à jour et ne charge Tag Manager qu'après l'accord
+   pour la mesure d'audience. #}
+<script nonce="{{ csp_nonce() }}">
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        wait_for_update: 500
+    });
+</script>
+{# Textes du bandeau au format de traduction de CookieConsent v3, tirés du domaine consent #}
+{% set consent_translation = {
+    consentModal: {
+        title: 'banner.title'|trans({}, 'consent'),
+        description: 'banner.description'|trans({}, 'consent'),
+        acceptAllBtn: 'banner.accept_all'|trans({}, 'consent'),
+        acceptNecessaryBtn: 'banner.reject_all'|trans({}, 'consent'),
+        showPreferencesBtn: 'banner.show_preferences'|trans({}, 'consent'),
+    },
+    preferencesModal: {
+        title: 'preferences.title'|trans({}, 'consent'),
+        acceptAllBtn: 'preferences.accept_all'|trans({}, 'consent'),
+        acceptNecessaryBtn: 'preferences.reject_all'|trans({}, 'consent'),
+        savePreferencesBtn: 'preferences.save'|trans({}, 'consent'),
+        closeIconLabel: 'preferences.close'|trans({}, 'consent'),
+        sections: [
+            {
+                title: 'preferences.necessary.title'|trans({}, 'consent'),
+                description: 'preferences.necessary.description'|trans({}, 'consent'),
+                linkedCategory: 'necessary',
+            },
+            {
+                title: 'preferences.analytics.title'|trans({}, 'consent'),
+                description: 'preferences.analytics.description'|trans({}, 'consent'),
+                linkedCategory: 'analytics',
+            },
+        ],
+    },
+} %}
+<script type="application/json" id="consent-config" nonce="{{ csp_nonce() }}">
+    {{- {locale: app.locale, gtmId: gtm_id, translation: consent_translation}|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw -}}
+</script>

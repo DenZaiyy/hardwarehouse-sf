@@ -61,6 +61,13 @@ user:
         first: 'New password'
         second: 'Confirm the password'
         invalid: 'The two passwords must match.'
+    delete:
+        title: 'Delete my account'
+        removed: 'Deleted: your account, addresses, cart, configurations and profile picture.'
+        kept: 'Kept: your orders and invoices, which the law requires us to keep for ten years, no longer linked to your account. Your reviews stay online without your name.'
+        password: 'Current password'
+        submit: 'Permanently delete my account'
+        success: 'Your account has been deleted.'
     login:
         title: 'Log in to your account'
         subtitle: 'Find your orders, your addresses and your saved configurations.'
@@ -454,7 +461,7 @@ product:
             stars_label: 'Rated %rating% out of 5'
             out_of: '%note%/5'
             edited: 'Edited on %date%'
-            anonymous: 'Customer'
+            anonymous: 'Verified customer'
             saved: 'Thank you, your review has been saved.'
             invalid: 'Your review could not be saved: choose a rating from 1 to 5.'
             access:
@@ -551,5 +558,10 @@ demo:
     banner:
         long: 'Demo website built for an exam (French professional title Application Designer and Developer). No order is shipped and no real payment is taken.'
         short: 'Demo website (exam project): no real orders.'
-    registration: 'HardWareHouse is an exam project: your account is only used to test the website. You can ask for its deletion from the contact page.'
+    registration: 'HardWareHouse is an exam project: your account is only used to test the website. You can delete it at any time from your profile.'
     payment: 'Test payment mode: nothing is charged. Use the test card 4242 4242 4242 4242, never a real card.'
+account:
+    delete:
+        refused:
+            active_order: 'An order is under way. This account can be deleted once it has been delivered or cancelled.'
+            admin: 'An administrator account cannot be deleted. Its rights must be removed first.'

@@ -93,6 +93,13 @@ user:
         first: 'Nouveau mot de passe'
         second: 'Confirmez le mot de passe'
         invalid: 'Les deux mots de passe doivent être identiques.'
+    delete:
+        title: 'Supprimer mon compte'
+        removed: 'Seront supprimés : votre compte, vos adresses, votre panier, vos configurations et votre photo de profil.'
+        kept: 'Seront conservées : vos commandes et factures, que la loi impose de garder dix ans, sans lien avec votre compte. Vos avis restent publiés sans votre nom.'
+        password: 'Mot de passe actuel'
+        submit: 'Supprimer définitivement mon compte'
+        success: 'Votre compte a été supprimé.'
     roles:
         superadmin: { label: Fondateur }
         admin: { label: Administrateur }
@@ -456,7 +463,7 @@ product:
             stars_label: 'Note : %rating% sur 5'
             out_of: '%note%/5'
             edited: 'Modifié le %date%'
-            anonymous: 'Client'
+            anonymous: 'Client vérifié'
             saved: 'Merci, votre avis est enregistré.'
             invalid: "Votre avis n'a pas pu être enregistré : choisissez une note de 1 à 5."
             access:
@@ -553,5 +560,10 @@ demo:
     banner:
         long: "Site de démonstration réalisé pour un examen (titre professionnel Concepteur Développeur d'Applications). Aucune commande n'est expédiée et aucun paiement réel n'est encaissé."
         short: "Site de démonstration (projet d'examen) : aucune commande réelle."
-    registration: "HardWareHouse est un projet d'examen : votre compte sert uniquement à tester le site. Vous pouvez demander sa suppression depuis la page de contact."
+    registration: "HardWareHouse est un projet d'examen : votre compte sert uniquement à tester le site. Vous pouvez le supprimer à tout moment depuis votre profil."
     payment: "Paiement en mode test : aucune somme n'est débitée. Utilisez la carte de test 4242 4242 4242 4242, jamais une vraie carte."
+account:
+    delete:
+        refused:
+            active_order: "Une commande est en cours. Ce compte pourra être supprimé une fois qu'elle aura été livrée ou annulée."
+            admin: "Un compte administrateur ne se supprime pas. Ses droits doivent d'abord lui être retirés."

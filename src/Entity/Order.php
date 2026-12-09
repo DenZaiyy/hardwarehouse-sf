@@ -30,7 +30,9 @@ class Order
     #[ORM\Column(length: 100)]
     private ?string $userFullNameSnapshot = null;
 
+    // La suppression d'un compte détache ses commandes : pièces comptables conservées dix ans (B9)
     #[ORM\ManyToOne(inversedBy: 'orders')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $user = null;
 
     /**

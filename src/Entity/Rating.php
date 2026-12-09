@@ -37,7 +37,9 @@ class Rating
     #[Assert\Length(max: 1000)]
     private ?string $comment = null;
 
+    // L'avis d'un compte supprimé reste publié sans nom (B9)
     #[ORM\ManyToOne(inversedBy: 'ratings')]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $user = null;
 
     #[ORM\Column(length: 255)]

@@ -60,5 +60,9 @@
         </section>
     </div>
 
+    <p class="mt-8 text-sm">
+        <a href="{{ path('profile.delete') }}" class="profile-delete-link font-semibold text-danger underline">{{ 'user.delete.title'|trans }}</a>
+    </p>
+
     {% include '_partials/_modal.html.twig' %}
 {% endblock %}

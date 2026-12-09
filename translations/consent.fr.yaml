@@ -1,0 +1,20 @@
+banner:
+    title: 'Nous respectons votre vie privée'
+    description: "Avec votre accord, nous utilisons Google Analytics pour mesurer la fréquentation du site. Vous pouvez changer d'avis à tout moment depuis le lien Gérer les cookies du pied de page."
+    accept_all: 'Tout accepter'
+    reject_all: 'Tout refuser'
+    show_preferences: 'Personnaliser'
+preferences:
+    title: 'Préférences de cookies'
+    accept_all: 'Tout accepter'
+    reject_all: 'Tout refuser'
+    save: 'Enregistrer mes choix'
+    close: 'Fermer'
+    necessary:
+        title: 'Cookies nécessaires'
+        description: 'Indispensables au fonctionnement du site : session, panier, sécurité des formulaires et mémorisation de vos choix. Toujours actifs.'
+    analytics:
+        title: "Mesure d'audience"
+        description: 'Google Analytics compte les visites et les pages vues pour nous aider à améliorer le site (cookies _ga et _ga_*).'
+footer:
+    manage: 'Gérer les cookies'

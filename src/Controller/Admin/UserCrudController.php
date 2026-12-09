@@ -4,8 +4,11 @@ namespace App\Controller\Admin;
 
 use App\Entity\User;
 use App\Enum\UserRoleType;
+use App\Service\User\AccountDeletionService;
+use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AvatarField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
@@ -26,8 +29,10 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[IsGranted('ROLE_SUPER_ADMIN')]
 class UserCrudController extends AbstractSecuredCrudController
 {
-    public function __construct(private readonly TranslatorInterface $translator)
-    {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+        private readonly AccountDeletionService $accountDeletion,
+    ) {
     }
 
     public static function getEntityFqcn(): string
@@ -37,11 +42,34 @@ class UserCrudController extends AbstractSecuredCrudController
 
     /**
      * Un compte se crée par l'inscription ou le tunnel de commande, avec la vérification de l'e-mail et la
-     * politique de mot de passe : le back-office n'en gère que les rôles et le bannissement.
+     * politique de mot de passe : le back-office n'en gère que les rôles et le bannissement. Il supprime un compte
+     * selon les règles de l'espace client (B9) : jamais un administrateur, ni pendant une commande en cours.
      */
     public function configureActions(Actions $actions): Actions
     {
-        return $actions->disable(Action::NEW);
+        $deletable = $this->accountDeletion->deletableInList();
+
+        return $actions
+            ->disable(Action::NEW, Action::BATCH_DELETE)
+            ->update(Crud::PAGE_INDEX, Action::DELETE, static fn (Action $action): Action => $action->displayIf($deletable))
+            ->update(Crud::PAGE_DETAIL, Action::DELETE, static fn (Action $action): Action => $action->displayIf($deletable));
+    }
+
+    /**
+     * Masquée, l'action reste exécutable (EasyAdmin ne contrôle que les droits) : une commande passée entre
+     * l'affichage de la liste et la confirmation est refusée ici, avec son motif.
+     */
+    #[\Override]
+    public function deleteEntity(EntityManagerInterface $entityManager, object $entityInstance): void
+    {
+        $refusal = $this->accountDeletion->refusal($entityInstance);
+        if (null !== $refusal) {
+            $this->addFlash('danger', $this->translator->trans($refusal));
+
+            return;
+        }
+
+        $this->accountDeletion->delete($entityInstance);
     }
 
     #[\Override]

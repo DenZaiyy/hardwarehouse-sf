@@ -10,6 +10,8 @@ user:
     orders:
         title: 'Mes commandes'
         detail: { title: 'Commande %reference%' }
+    delete:
+        title: 'Supprimer mon compte'
     password:
         title: 'Mot de passe'
     profile:
