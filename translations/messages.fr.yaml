@@ -463,7 +463,7 @@ product:
             stars_label: 'Note : %rating% sur 5'
             out_of: '%note%/5'
             edited: 'Modifié le %date%'
-            anonymous: 'Client'
+            anonymous: 'Client vérifié'
             saved: 'Merci, votre avis est enregistré.'
             invalid: "Votre avis n'a pas pu être enregistré : choisissez une note de 1 à 5."
             access:
@@ -565,5 +565,5 @@ demo:
 account:
     delete:
         refused:
-            active_order: "Une commande est en cours. Vous pourrez supprimer votre compte une fois qu'elle sera livrée ou annulée."
-            admin: "Un compte administrateur ne se supprime pas ici. Faites d'abord retirer ses droits."
+            active_order: "Une commande est en cours. Ce compte pourra être supprimé une fois qu'elle aura été livrée ou annulée."
+            admin: "Un compte administrateur ne se supprime pas. Ses droits doivent d'abord lui être retirés."

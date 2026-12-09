@@ -461,7 +461,7 @@ product:
             stars_label: 'Rated %rating% out of 5'
             out_of: '%note%/5'
             edited: 'Edited on %date%'
-            anonymous: 'Customer'
+            anonymous: 'Verified customer'
             saved: 'Thank you, your review has been saved.'
             invalid: 'Your review could not be saved: choose a rating from 1 to 5.'
             access:
@@ -563,5 +563,5 @@ demo:
 account:
     delete:
         refused:
-            active_order: 'An order is under way. You can delete your account once it has been delivered or cancelled.'
-            admin: 'An administrator account cannot be deleted here. Have its rights removed first.'
+            active_order: 'An order is under way. This account can be deleted once it has been delivered or cancelled.'
+            admin: 'An administrator account cannot be deleted. Its rights must be removed first.'

@@ -27,7 +27,7 @@ final readonly class AccountDeletionService
     /** Clé de traduction du motif de refus, ou null si la suppression est permise. */
     public function refusal(User $user): ?string
     {
-        if (array_intersect(['ROLE_ADMIN', 'ROLE_SUPER_ADMIN'], $user->getRoles())) {
+        if ($this->isAdministrator($user)) {
             // Un administrateur est d'abord rétrogradé : le dernier accès au back-office ne disparaît jamais ici
             return 'account.delete.refused.admin';
         }
@@ -39,6 +39,28 @@ final readonly class AccountDeletionService
         }
 
         return null;
+    }
+
+    /**
+     * La règle de refusal() pour une liste de comptes, en une seule requête quel que soit le nombre de lignes (liste
+     * des comptes du back-office). Le prédicat garde la liste lue le temps d'une page : la suppression elle-même
+     * repasse par refusal(), qui relit la base.
+     *
+     * @return \Closure(User): bool
+     */
+    public function deletableInList(): \Closure
+    {
+        $customersWithAnOrderUnderway = null;
+
+        return function (User $user) use (&$customersWithAnOrderUnderway): bool {
+            if ($this->isAdministrator($user)) {
+                return false;
+            }
+
+            $customersWithAnOrderUnderway ??= array_flip($this->orders->findCustomerIdsWithAnOrderUnderway());
+
+            return !isset($customersWithAnOrderUnderway[$user->getId()]);
+        };
     }
 
     public function delete(User $user): void
@@ -59,5 +81,10 @@ final readonly class AccountDeletionService
         if (null !== $avatar) {
             $this->images->removeAvatar($avatar);
         }
+    }
+
+    private function isAdministrator(User $user): bool
+    {
+        return [] !== array_intersect(['ROLE_ADMIN', 'ROLE_SUPER_ADMIN'], $user->getRoles());
     }
 }
