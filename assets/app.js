@@ -1,4 +1,9 @@
 import './stimulus_bootstrap.js';
+// Polices servies par la boutique (Fontsource, licence OFL) : plus aucune requête vers Google Fonts
+import '@fontsource-variable/montserrat/index.css';
+import '@fontsource-variable/montserrat/wght-italic.css';
+import '@fontsource-variable/exo-2/index.css';
+import '@fontsource-variable/exo-2/wght-italic.css';
 import './styles/app.css';
 
 const button = document.getElementById('goTop');

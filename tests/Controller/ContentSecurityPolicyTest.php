@@ -18,6 +18,26 @@ final class ContentSecurityPolicyTest extends WebTestCase
      * mais la spécification CSP3 ne prévoit pas cette exception pour le code inline (vérifié le 7 octobre
      * 2026 sur une page servant la politique de production).
      */
+    /**
+     * Google Fonts recevait l'adresse IP de chaque visiteur avant tout choix (B35) : Montserrat et Exo 2 sont
+     * servies par la boutique, et la politique n'autorise plus ni Google Fonts ni picsum.photos (B13).
+     */
+    public function testPagesLoadNoResourceFromGoogleFonts(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/fr/connexion');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('link[href*="fonts.googleapis.com"]');
+        self::assertSelectorNotExists('link[href*="fonts.gstatic.com"]');
+        self::assertSelectorExists('link[rel="stylesheet"][href*="/assets/vendor/@fontsource-variable/montserrat/"]');
+        $policy = (string) $client->getResponse()->headers->get('Content-Security-Policy');
+        foreach (['fonts.googleapis.com', 'fonts.gstatic.com', 'picsum.photos'] as $host) {
+            self::assertStringNotContainsString($host, $policy);
+        }
+    }
+
     public function testPagesGiveTurboTheNonceOfTheirPolicy(): void
     {
         $client = static::createClient();

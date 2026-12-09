@@ -46,9 +46,9 @@ class CspNonceListener
             "default-src 'none'; ".
             "manifest-src 'self'; ".
             "script-src 'self' 'nonce-$nonce' 'strict-dynamic'; ".
-            "style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://fonts.axept.io https://fonts.googleapis.com; ".
-            "font-src 'self' https://fonts.gstatic.com https://fonts.axept.io data:; ".
-            "img-src 'self' data: $catalogImages https://axeptio.imgix.net https://www.googletagmanager.com https://fonts.gstatic.com https://picsum.photos https://fastly.picsum.photos; ".
+            "style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://fonts.axept.io; ".
+            "font-src 'self' https://fonts.axept.io data:; ".
+            "img-src 'self' data: $catalogImages https://axeptio.imgix.net https://www.googletagmanager.com; ".
             "connect-src 'self' https://www.googletagmanager.com https://api.axept.io https://region1.analytics.google.com/g/collect https://region1.google-analytics.com/g/collect https://static.axept.io/ https://client.axept.io/ https://api.hardwarehouse.fr https://www.google.com/recaptcha/; ".
             'frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; '.
             "form-action 'self'; ".
