@@ -92,9 +92,13 @@ class ImageUploadService
         };
     }
 
-    /** Supprime le fichier d'un avatar, sans erreur s'il manque déjà (suppression d'un compte, B9). */
-    public function removeAvatar(string $filename): void
+    /**
+     * Supprime tous les fichiers d'avatar d'un compte (suppression d'un compte, B9), sans erreur s'il n'y en a aucun.
+     * Un avatar renvoyé dans un autre format laissait l'ancien fichier, nommé lui aussi d'après l'identifiant.
+     */
+    public function removeAvatarsOf(int $userId): void
     {
-        (new Filesystem())->remove($this->uploadDirectory.'/avatar/'.basename($filename));
+        $files = glob(sprintf('%s/avatar/%d.*', $this->uploadDirectory, $userId));
+        (new Filesystem())->remove(false === $files ? [] : $files);
     }
 }

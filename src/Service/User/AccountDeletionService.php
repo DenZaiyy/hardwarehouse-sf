@@ -70,7 +70,8 @@ final readonly class AccountDeletionService
             throw new \LogicException($refusal);
         }
 
-        $avatar = $user->getAvatar();
+        // Lu avant la suppression : Doctrine remet l'identifiant à null une fois le compte supprimé
+        $userId = $user->getId();
         $this->entityManager->wrapInTransaction(function () use ($user): void {
             $this->orders->forgetCustomerEmail($user);
             $this->entityManager->remove($user);
@@ -78,8 +79,8 @@ final readonly class AccountDeletionService
         });
 
         // Après la transaction : un fichier supprimé ne se restaure pas si la base annule
-        if (null !== $avatar) {
-            $this->images->removeAvatar($avatar);
+        if (null !== $userId) {
+            $this->images->removeAvatarsOf($userId);
         }
     }
 

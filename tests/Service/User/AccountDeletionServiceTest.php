@@ -10,8 +10,6 @@ use App\Entity\Rating;
 use App\Entity\ResetPasswordRequest;
 use App\Entity\User;
 use App\Enum\OrderStatus;
-use App\Repository\OrderRepository;
-use App\Service\ImageUploadService;
 use App\Service\User\AccountDeletionService;
 use App\Tests\Support\CreatesShopEntities;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -125,15 +123,40 @@ final class AccountDeletionServiceTest extends KernelTestCase
         self::assertNull($this->entityManager()->find(User::class, $customerId));
     }
 
-    /** Construit à la main : tant qu'aucun contrôleur ne l'utilise, le conteneur de test retire le service. */
+    /**
+     * Un avatar renvoyé dans un autre format laissait l'ancien fichier, public à une adresse devinable : la
+     * suppression efface tous les fichiers du compte, et seulement les siens.
+     */
+    public function testEveryAvatarFileOfTheAccountIsRemoved(): void
+    {
+        self::bootKernel();
+        $customer = $this->createUser();
+        $directory = self::getContainer()->getParameter('kernel.project_dir').self::AVATAR_DIRECTORY;
+        @mkdir($directory, 0o777, true);
+        $files = [$customer->getId().'.png', $customer->getId().'.jpg'];
+        $neighbour = $directory.$customer->getId().'0.png';
+        self::assertFileDoesNotExist($neighbour);
+        foreach ([...$files, basename($neighbour)] as $file) {
+            file_put_contents($directory.$file, 'image');
+        }
+        $customer->setAvatar($files[1]);
+        $this->entityManager()->flush();
+
+        $this->service()->delete($customer);
+
+        foreach ($files as $file) {
+            self::assertFileDoesNotExist($directory.$file);
+        }
+        // Le compte dont l'identifiant commence par les mêmes chiffres garde son avatar
+        self::assertFileExists($neighbour);
+        unlink($neighbour);
+    }
+
     private function service(): AccountDeletionService
     {
-        $container = self::getContainer();
+        $service = self::getContainer()->get(AccountDeletionService::class);
+        self::assertInstanceOf(AccountDeletionService::class, $service);
 
-        return new AccountDeletionService(
-            $this->entityManager(),
-            $container->get(OrderRepository::class),
-            $container->get(ImageUploadService::class),
-        );
+        return $service;
     }
 }
