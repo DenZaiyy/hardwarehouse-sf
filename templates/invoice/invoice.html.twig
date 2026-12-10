@@ -84,21 +84,27 @@
                 <td class="number">{{ (line.unitPrice * line.quantity)|format_currency('EUR', locale = 'fr') }}</td>
             </tr>
         {% endfor %}
+        {% if order.shippingAmount > 0 %}
+            {# Le port facturé au client est une ligne de la vente, imposée comme elle (article 267 du CGI) #}
+            <tr>
+                <td>Frais de livraison{% if order.carrierNameSnapshot %} ({{ order.carrierNameSnapshot }}){% endif %}</td>
+                <td class="number">1</td>
+                <td class="number">{{ shipping_excluding_tax|format_currency('EUR', locale = 'fr') }}</td>
+                <td class="number">20 %</td>
+                <td class="number">{{ shipping_excluding_tax|format_currency('EUR', locale = 'fr') }}</td>
+            </tr>
+        {% endif %}
     </tbody>
 </table>
 
 <table class="totals">
     <tr>
         <td>Total HT</td>
-        <td class="number">{{ order.subtotal|format_currency('EUR', locale = 'fr') }}</td>
+        <td class="number">{{ total_excluding_tax|format_currency('EUR', locale = 'fr') }}</td>
     </tr>
     <tr>
         <td>TVA 20 %</td>
-        <td class="number">{{ order.taxAmount|format_currency('EUR', locale = 'fr') }}</td>
-    </tr>
-    <tr>
-        <td>Frais de livraison{% if order.carrierNameSnapshot %} ({{ order.carrierNameSnapshot }}){% endif %}</td>
-        <td class="number">{{ order.shippingAmount|format_currency('EUR', locale = 'fr') }}</td>
+        <td class="number">{{ vat|format_currency('EUR', locale = 'fr') }}</td>
     </tr>
     <tr class="grand-total">
         <td>Total TTC</td>

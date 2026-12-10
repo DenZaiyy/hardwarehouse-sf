@@ -34,6 +34,19 @@ final class PriceCalculator
         return ['subtotal' => $subtotal, 'vat' => $total - $subtotal, 'total' => $total];
     }
 
+    /**
+     * Sépare la TVA d'un montant TTC, comme le prix d'un transporteur : affiché TTC comme tout prix grand public, le
+     * port facturé au client entre dans la base de la TVA au taux des marchandises (2° du I de l'article 267 du CGI).
+     *
+     * @return array{excluding_tax: int, vat: int} en centimes
+     */
+    public function splitIncludingTax(int $amountIncludingTax): array
+    {
+        $excludingTax = (int) round($amountIncludingTax / (1 + self::VAT_RATE));
+
+        return ['excluding_tax' => $excludingTax, 'vat' => $amountIncludingTax - $excludingTax];
+    }
+
     /** Montant décimal pour les colonnes NUMERIC : 79197 devient « 791.97 ». */
     public static function toDecimal(int $cents): string
     {

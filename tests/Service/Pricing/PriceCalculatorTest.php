@@ -25,4 +25,16 @@ final class PriceCalculatorTest extends TestCase
         // Lignes TTC : 3 × 263,99 € et 1 × 220,00 €, soit 1 011,97 € ; la TVA est l'écart avec le hors taxe
         self::assertSame(['subtotal' => 84330, 'vat' => 16867, 'total' => 101197], $totals);
     }
+
+    public function testShippingPriceIncludesTheVatOfTheGoods(): void
+    {
+        $calculator = new PriceCalculator();
+
+        // Le port facturé au client entre dans la base de la TVA (2° du I de l'article 267 du CGI) : le prix du
+        // transporteur, affiché TTC comme tout prix grand public, contient la TVA au taux des marchandises
+        self::assertSame(['excluding_tax' => 408, 'vat' => 82], $calculator->splitIncludingTax(490));
+        self::assertSame(['excluding_tax' => 825, 'vat' => 165], $calculator->splitIncludingTax(990));
+        self::assertSame(['excluding_tax' => 1242, 'vat' => 248], $calculator->splitIncludingTax(1490));
+        self::assertSame(['excluding_tax' => 0, 'vat' => 0], $calculator->splitIncludingTax(0));
+    }
 }
