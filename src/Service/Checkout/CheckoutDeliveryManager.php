@@ -88,4 +88,10 @@ final readonly class CheckoutDeliveryManager
 
         return $carrier->getName().' - '.number_format((float) $carrier->getPrice(), 2, ',', ' ').' €';
     }
+
+    /** Nom du transporteur choisi, sans son prix (mesure du parcours d'achat : une valeur stable dans GA4). */
+    public function getCarrierName(CheckoutState $state): ?string
+    {
+        return $state->carrierId ? $this->carrierRepository->find($state->carrierId)?->getName() : null;
+    }
 }

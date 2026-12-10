@@ -14,6 +14,7 @@ use App\Service\Configurator\ConfiguratorStateManager;
 use App\Tests\Http\ApiMockResponseFactory;
 use App\Tests\Support\CreatesShopEntities;
 use App\Tests\Support\FakesConfiguratorCatalog;
+use App\Tests\Support\ReadsEcommerceEvents;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
@@ -34,6 +35,7 @@ final class ConfiguratorComponentTest extends WebTestCase
 {
     use CreatesShopEntities;
     use FakesConfiguratorCatalog;
+    use ReadsEcommerceEvents;
     use InteractsWithLiveComponents;
 
     public function testChosenProcessorStaysInTheSelectionAndTheMotherboardsOpen(): void
@@ -238,6 +240,20 @@ final class ConfiguratorComponentTest extends WebTestCase
 
         self::assertTrue($configurator->response()->isRedirect());
         self::assertStringEndsWith('/cart', (string) $configurator->response()->headers->get('Location'));
+    }
+
+    /** Le configurateur ouvert à tous (et pas seulement une configuration sauvegardée) signale ses produits ajoutés. */
+    public function testConfigurationAddedToTheCartIsReported(): void
+    {
+        $client = static::createClient();
+        $configurator = $this->configurator($client);
+        $this->storeState($client, $this->completeBuild());
+
+        $configurator->call('addToCart');
+
+        $added = self::only('add_to_cart', self::eventsOnPage($client->request('GET', '/fr/cart')));
+        self::assertNotSame([], self::items($added));
+        self::assertNotContains(0, array_column(self::items($added), 'quantity'));
     }
 
     public function testIncompleteConfigurationStaysOutOfTheCart(): void

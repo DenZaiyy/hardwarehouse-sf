@@ -88,5 +88,11 @@
     <button id="goTop" class="fixed bottom-8 right-8 translate-y-4 bg-secondary rounded-full p-2 text-white shadow-lg inset-shadow-sm cursor-pointer opacity-0 invisible transition-all duration-200">
         {{ ux_icon('heroicons:arrow-up', {class: 'size-6'}) }}
     </button>
+    {# Mesure du parcours d'achat (GA4) : événements de la page et de la session, poussés seulement après l'accord #}
+    {% set ecommerce = ecommerce_events(ecommerce_page_events ?? []) %}
+    {% if ecommerce is not empty %}
+        {# Temporaire : Turbo le retire de la page mise en cache, le bouton Retour ne rejoue pas ces événements #}
+        <div data-controller="ecommerce" data-ecommerce-events-value="{{ ecommerce|json_encode }}" data-turbo-temporary hidden></div>
+    {% endif %}
 </body>
 </html>

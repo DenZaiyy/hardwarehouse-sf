@@ -175,7 +175,7 @@ class CartService
     }
 
     /**
-     * @return array<string, array{productId: string, quantity: int, remaining_stock: int, category: string, name: string, price_ht: float, price_ttc: float, effective_ht: float, effective_ttc: float, imageUrl: string, slug: string, discount_price: float|null, discount_amount: float|null, promote: bool}>
+     * @return array<string, array{productId: string, quantity: int, remaining_stock: int, category: string, brand: ?string, name: string, price_ht: float, price_ttc: float, effective_ht: float, effective_ttc: float, imageUrl: string, slug: string, discount_price: float|null, discount_amount: float|null, promote: bool}>
      */
     public function getCart(): array
     {
@@ -214,6 +214,7 @@ class CartService
                 'quantity' => $quantity,
                 'remaining_stock' => $stock,
                 'category' => $category,
+                'brand' => $cartLine->getProductBrandSnapshot(),
                 'name' => $name,
                 'price_ht' => $priceHt,
                 'price_ttc' => $this->priceCalculator->unitPriceIncludingTax($priceHt) / 100,
@@ -460,6 +461,7 @@ class CartService
         $cartLine->setProductSlugSnapshot($product->getSlug());
         $cartLine->setProductImageSnapshot($product->thumbnail ?? '');
         $cartLine->setProductCategorySnapshot($category->getName());
+        $cartLine->setProductBrandSnapshot($product->brand?->name);
         $cartLine->setCart($cart);
         $this->applyCatalogueSnapshots($cartLine, $product);
 

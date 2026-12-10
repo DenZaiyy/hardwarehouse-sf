@@ -10,6 +10,8 @@ use App\DTO\Configurator\ConfiguratorState;
 use App\Entity\Configuration;
 use App\Entity\ConfigurationItem;
 use App\Enum\ComponentSlot;
+use App\Service\Analytics\EcommerceEventBuilder;
+use App\Service\Analytics\EcommerceEventQueue;
 use App\Service\Configurator\ConfiguratorCatalogManager;
 use App\Service\Configurator\ConfiguratorCompatibilityManager;
 use App\Service\Configurator\ConfiguratorCompletenessManager;
@@ -28,6 +30,8 @@ final readonly class ConfigurationService
         private ConfiguratorCompletenessManager $completeness,
         private CartService $cartService,
         private EntityManagerInterface $entityManager,
+        private readonly EcommerceEventBuilder $ecommerce,
+        private readonly EcommerceEventQueue $ecommerceQueue,
     ) {
     }
 
@@ -169,6 +173,21 @@ final readonly class ConfigurationService
             foreach ($slotLines as ['product' => $product, 'quantity' => $quantity]) {
                 $this->cartService->addProduct($product->slug, $quantity);
             }
+        }
+
+        // Mesure du parcours d'achat (GA4) : les produits de la configuration, avec leurs quantités, pour le
+        // configurateur ouvert à tous comme pour une configuration sauvegardée
+        $cart = $this->cartService->getCart();
+        $added = [];
+        foreach ($lines as $slotLines) {
+            foreach ($slotLines as ['product' => $product, 'quantity' => $quantity]) {
+                if (isset($cart[$product->id])) {
+                    $added[] = ['quantity' => $quantity] + $cart[$product->id];
+                }
+            }
+        }
+        if ([] !== $added) {
+            $this->ecommerceQueue->queue($this->ecommerce->addToCart($added));
         }
 
         return [];

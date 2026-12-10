@@ -10,9 +10,12 @@ use App\Entity\Order;
 use App\Entity\User;
 use App\Enum\OrderStatus;
 use App\Enum\PaymentMethod;
+use App\Service\StripeService;
 use App\Tests\Support\CreatesShopEntities;
 use App\Tests\Support\FakesCatalogApi;
+use App\Tests\Support\ReadsEcommerceEvents;
 use Doctrine\ORM\EntityManagerInterface;
+use Stripe\Checkout\Session as StripeCheckoutSession;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
@@ -34,6 +37,7 @@ final class CheckoutComponentTest extends WebTestCase
 {
     use CreatesShopEntities;
     use FakesCatalogApi;
+    use ReadsEcommerceEvents;
     use InteractsWithLiveComponents;
 
     private const array IDENTITY = ['firstName' => 'Jean', 'lastName' => 'Dupont', 'email' => 'jean.dupont@example.com'];
@@ -413,6 +417,55 @@ final class CheckoutComponentTest extends WebTestCase
         // Commande sans compte : seule l'adresse saisie dans le tunnel permet d'envoyer la confirmation
         $orders = $this->entityManager()->getRepository(Order::class)->findBy(['userFullNameSnapshot' => 'Jean Dupont'], ['id' => 'DESC'], 1);
         self::assertSame('jean.dupont@example.com', $orders[0]->getCustomerEmail());
+    }
+
+    /** Ventes par marque et par catégorie : la commande fige celles du panier, comme le nom et le prix. */
+    public function testOrderLinesKeepTheBrandAndCategory(): void
+    {
+        $client = static::createClient();
+        $slug = self::newProductSlug();
+        $checkout = $this->readyToPay($client, $this->carrier('Colissimo'), $this->cartWith($this->apiHasProduct($slug), $slug));
+
+        $checkout->call('processPayment');
+
+        $orders = $this->entityManager()->getRepository(Order::class)->findBy(['userFullNameSnapshot' => 'Jean Dupont'], ['id' => 'DESC'], 1);
+        $line = $orders[0]->getOrderLines()->first();
+        self::assertNotFalse($line);
+        self::assertSame(['AMD', 'Processeurs'], [$line->getProductBrand(), $line->getProductCategory()]);
+    }
+
+    public function testDeliveryChoiceIsReportedOnce(): void
+    {
+        $client = static::createClient();
+        $slug = self::newProductSlug();
+        $carrier = $this->carrier('Colissimo');
+        $checkout = $this->readyToPay($client, $carrier, $this->cartWith($this->apiHasProduct($slug), $slug), step: 3);
+
+        $checkout->call('saveDeliveryChoice', ['carrierId' => $carrier->getId()]);
+
+        $shipping = self::only('add_shipping_info', self::eventsOnPage($checkout->render()->crawler()));
+        // Le nom du transporteur, sans son prix : un changement de tarif ne crée pas une nouvelle valeur dans GA4
+        self::assertSame('Colissimo', $shipping['shipping_tier']);
+        // Le rendu suivant ne le renvoie pas
+        self::assertSame([], self::named('add_shipping_info', self::eventsOnPage($checkout->refresh()->render()->crawler())));
+    }
+
+    /** Le paiement se lance chez Stripe : l'événement attend dans la session et part au retour sur la boutique. */
+    public function testPaymentLaunchIsReportedOnReturn(): void
+    {
+        $client = static::createClient();
+        $client->disableReboot();
+        $stripe = $this->createStub(StripeService::class);
+        $stripe->method('createCheckoutSession')->willReturn(StripeCheckoutSession::constructFrom(['id' => 'cs_test_1', 'url' => 'https://checkout.stripe.com/c/pay/cs_test_1']));
+        static::getContainer()->set(StripeService::class, $stripe);
+        $slug = self::newProductSlug();
+        $checkout = $this->readyToPay($client, $this->carrier('Colissimo'), $this->cartWith($this->apiHasProduct($slug), $slug));
+
+        $checkout->call('processPayment');
+
+        self::assertSame('https://checkout.stripe.com/c/pay/cs_test_1', $checkout->response()->headers->get('Location'));
+        $payment = self::only('add_payment_info', self::eventsOnPage($client->request('GET', '/fr/cart')));
+        self::assertSame('card', $payment['payment_type']);
     }
 
     /** Tunnel rempli jusqu'au paiement par un visiteur, dont le panier est rangé sous ce jeton. */

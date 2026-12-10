@@ -13,6 +13,7 @@ use App\Exception\Api\ApiException;
 use App\Repository\ConfigurationRepository;
 use App\Security\Voter\ConfigurationVoter;
 use App\Service\ApiService;
+use App\Service\CartService;
 use App\Service\ConfigurationService;
 use App\Service\Configurator\ConfiguratorStateManager;
 use Doctrine\ORM\EntityManagerInterface;

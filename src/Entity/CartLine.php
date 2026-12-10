@@ -41,6 +41,10 @@ class CartLine
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $productCategorySnapshot = null;
 
+    // Figée comme la catégorie : la commande la recopie pour les ventes par marque
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $productBrandSnapshot = null;
+
     #[ORM\Column]
     private ?int $stockSnapshot = null;
 
@@ -169,6 +173,18 @@ class CartLine
     public function setProductCategorySnapshot(?string $productCategorySnapshot): static
     {
         $this->productCategorySnapshot = $productCategorySnapshot;
+
+        return $this;
+    }
+
+    public function getProductBrandSnapshot(): ?string
+    {
+        return $this->productBrandSnapshot;
+    }
+
+    public function setProductBrandSnapshot(?string $productBrandSnapshot): static
+    {
+        $this->productBrandSnapshot = $productBrandSnapshot;
 
         return $this;
     }
