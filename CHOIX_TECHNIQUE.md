@@ -207,6 +207,16 @@ publient le prix TTC et n'existent que sur la fiche. Pour les ventes par marque 
 fige ces deux informations, comme le nom et le prix : un produit renommé ou déplacé dans le catalogue ne change pas une
 vente passée.
 
+### Pourquoi le site n'est-il pas indexé ?
+
+La production envoie `noindex, nofollow` (variable d'environnement `SITE_INDEXABLE` à `false`), par choix. HardWareHouse
+est un site d'examen : catalogue de démonstration, paiements en mode test, aucune livraison réelle. L'indexer exposerait
+dans les moteurs de recherche une boutique qui n'en est pas une, sans les pages légales qu'impose un site marchand
+(mentions légales, conditions générales de vente). Le référencement est pourtant prêt : titres et descriptions des pages,
+URL canoniques, plan du site, données structurées Schema.org des fiches produits. Lighthouse le confirme, puisque son
+seul audit de référencement en échec est cette balise `noindex`. Pour indexer le site, il faudra d'abord publier les
+pages légales, puis passer `SITE_INDEXABLE` à `true`, et enfin déclarer le plan du site dans la Search Console.
+
 ## 4. Stack et versions
 
 - **PHP 8.4** et **Symfony 8.1** (8.1.12 installée), avec Twig et les attributs PHP pour le routage, la sécurité et

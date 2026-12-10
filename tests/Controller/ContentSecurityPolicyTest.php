@@ -31,6 +31,22 @@ final class ContentSecurityPolicyTest extends WebTestCase
         }
     }
 
+    /**
+     * Montserrat, plus large que la police de secours, fait passer la barre des catégories sur deux lignes : arrivée
+     * après le premier affichage, elle décalait toute la page (CLS de 0,403 mesuré par Lighthouse). Préchargées, les
+     * deux polices principales sont là dès le premier affichage.
+     */
+    public function testMainFontsArePreloaded(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/fr/connexion');
+
+        foreach (['montserrat-latin-wght-normal', 'exo-2-latin-wght-normal'] as $font) {
+            self::assertSelectorExists(sprintf('head link[rel="preload"][as="font"][type="font/woff2"][crossorigin][href*="%s"]', $font));
+        }
+    }
+
     /** Le bandeau de consentement est servi par la boutique : plus aucun domaine d'Axeptio dans la politique. */
     public function testConsentPlatformNeedsNoThirdPartyDomain(): void
     {
