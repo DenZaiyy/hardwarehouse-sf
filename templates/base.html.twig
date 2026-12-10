@@ -63,6 +63,10 @@
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('favicon/apple-touch-icon.png') }}" />
     <meta name="apple-mobile-web-app-title" content="HardWareHouse" />
     <link rel="manifest" href="{{ asset('favicon/site.webmanifest') }}" />
+    {# Polices principales préchargées : arrivées avant le premier affichage, elles ne font plus passer la barre des
+       catégories sur deux lignes en cours de chargement (décalage de toute la page, CLS) #}
+    <link rel="preload" href="{{ asset('vendor/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('vendor/@fontsource-variable/exo-2/files/exo-2-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
     {% block stylesheets %}
     {% endblock %}
 
