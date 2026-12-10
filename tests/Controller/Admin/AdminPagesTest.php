@@ -107,6 +107,21 @@ final class AdminPagesTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
+    public function testCarrierPriceIsEnteredIncludingTax(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser('admin')->setRoles(['ROLE_SUPER_ADMIN']));
+        $this->entityManager()->flush();
+
+        $crawler = $client->request('GET', '/fr/admin/carrier/new');
+
+        // Prix vu par le client, dont la facture extrait la TVA (B108) : les prix des produits, eux, se saisissent hors
+        // taxe dans le back-office de l'API, d'où un libellé sans ambiguïté
+        self::assertSelectorTextContains('label[for="Carrier_price"]', 'Prix TTC');
+        $help = $crawler->filterXPath('//input[@id="Carrier_price"]/following::small[contains(@class, "form-help")][1]');
+        self::assertStringContainsString('TVA de 20 % incluse', $help->text(''));
+    }
+
     /**
      * Un compte se crée par l'inscription ou le tunnel de commande, avec la vérification de l'e-mail et la
      * politique de mot de passe : le back-office n'en gère que les rôles et le bannissement.
