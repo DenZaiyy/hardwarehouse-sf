@@ -48,6 +48,21 @@ Point d'attention identifié : un enregistrement `CNAME` pour un sous-domaine `f
 
 Trois modes existent côté Cloudflare : *Flexible* (HTTP en clair jusqu'à l'origine — à proscrire), *Full* (HTTPS jusqu'à l'origine mais certificat non vérifié), et **Full (strict)** (HTTPS + certificat d'origine validé). Le VPS disposant déjà d'un certificat Let's Encrypt valide (Certbot, voir DEPLOYMENT.md), *Full (strict)* a été retenu : chiffrement de bout en bout, aucune dégradation de sécurité en cours de route.
 
+**Version minimale de TLS : 1.2**, réglée dans `SSL/TLS → Edge Certificates → Minimum TLS Version` (10 décembre 2026).
+Tant que TLS 1.0 et 1.1 restaient acceptés, SSL Labs plafonnait la note à B. Seuls TLS 1.2 et 1.3 sont désormais
+proposés.
+
+**HSTS, posé par Nginx sur le VPS** (10 décembre 2026, auparavant `max-age=172800`, soit deux jours). En-tête servi :
+
+```
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+```
+
+Un an est le minimum exigé par la liste de préchargement HSTS des navigateurs (hstspreload.org), à laquelle le domaine
+est soumis. `includeSubDomains` et `preload` engagent tous les sous-domaines (`api`, `test` et les futurs) à rester en
+HTTPS pendant toute cette durée, et une sortie de la liste prend des mois. Contrôle du 10 décembre 2026 : SSL Labs A+ sur
+les quatre adresses de Cloudflare, Mozilla HTTP Observatory A+ (120/100, 12 tests sur 12).
+
 ## 5. Restitution de l'IP réelle du visiteur (`real_ip`)
 
 Sans configuration spécifique, Nginx voit l'IP de Cloudflare comme IP source de toutes les requêtes (puisque Cloudflare fait office de proxy). Le module `real_ip` réécrit `$remote_addr` avec la véritable IP du visiteur, transmise par Cloudflare dans l'en-tête `CF-Connecting-IP`.
@@ -158,6 +173,7 @@ Conséquence directe du schéma en §1 : les appels serveur-à-serveur de Symfon
 | Authenticated Origin Pulls | Contournement de Cloudflare par accès direct à l'IP | mTLS entre Cloudflare et Nginx |
 | Pare-feu réseau OVH | Accès aux ports/services non exposés publiquement | Allowlist par port, refus par défaut |
 | `real_ip` Nginx | Logs/rate limiting basés sur la mauvaise IP | Restitution de l'IP réelle depuis `CF-Connecting-IP` |
+| TLS 1.2 minimum (Cloudflare) et HSTS (Nginx) | Retour vers HTTP ou vers un TLS obsolète | Versions anciennes refusées, `Strict-Transport-Security` d'un an, sous-domaines compris, préchargement demandé |
 
 ## 10. Limites connues et pistes d'amélioration
 
