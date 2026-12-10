@@ -64,7 +64,8 @@ class OrderService
 
         // Set financial data
         $order->setSubtotal(PriceCalculator::toDecimal($totals['subtotal']));
-        $order->setTaxAmount(PriceCalculator::toDecimal($totals['vat']));
+        // TVA des produits et du port : le port facturé au client entre dans la base de la TVA (B108)
+        $order->setTaxAmount(PriceCalculator::toDecimal($totals['vat'] + $this->priceCalculator->splitIncludingTax($shipping)['vat']));
         $order->setShippingAmount(PriceCalculator::toDecimal($shipping));
         // Figé comme le prix : l'admin expédie avec le transporteur payé, même renommé ou supprimé depuis (B86)
         $order->setCarrierNameSnapshot($carrier?->getName());

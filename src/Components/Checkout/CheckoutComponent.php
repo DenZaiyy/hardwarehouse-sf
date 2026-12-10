@@ -24,6 +24,7 @@ use App\Service\Checkout\CheckoutIdentityManager;
 use App\Service\Checkout\CheckoutStateManager;
 use App\Service\Checkout\GuestAccountCreator;
 use App\Service\OrderService;
+use App\Service\Pricing\PriceCalculator;
 use App\Service\StripeService;
 use Psr\Log\LoggerInterface;
 use Stripe\Exception\ExceptionInterface as StripeException;
@@ -84,6 +85,7 @@ final class CheckoutComponent
         private readonly Security $security,
         private readonly LoggerInterface $logger,
         private readonly GuestAccountCreator $guestAccountCreator,
+        private readonly PriceCalculator $priceCalculator,
     ) {
     }
 
@@ -663,12 +665,14 @@ final class CheckoutComponent
         $carrierCost = $this->getCarrierCost();
 
         $totalWithCarrier = $cartTotals['total'] + $carrierCost;
+        // Le port entre dans la base de la TVA, comme sur la commande et la facture (B108)
+        $carrierVat = $this->priceCalculator->splitIncludingTax((int) round($carrierCost * 100))['vat'];
 
         return [
             'subtotal' => $cartTotals['subtotal'],
             'products_total' => $cartTotals['total'],
             'vat_rate' => $cartTotals['vat_rate'],
-            'vat_amount' => $cartTotals['vat_amount'],
+            'vat_amount' => round($cartTotals['vat_amount'] + $carrierVat / 100, 2),
             'carrier_cost' => $carrierCost,
             'total' => $totalWithCarrier,
         ];

@@ -11,6 +11,7 @@ use App\Enum\OrderStatus;
 use App\Service\Invoice\InvoiceGenerator;
 use App\Tests\Support\CreatesShopEntities;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Une facture française porte un numéro unique, chronologique et sans rupture : la numérotation
@@ -43,6 +44,26 @@ final class InvoiceGeneratorTest extends KernelTestCase
         self::assertFileExists($path);
         self::assertSame('%PDF', file_get_contents($path, length: 4));
         self::assertStringNotContainsString('/public/', $path);
+    }
+
+    public function testDeliveryIsInvoicedExcludingTaxWithItsVat(): void
+    {
+        $order = $this->confirmedOrder()->setCarrierNameSnapshot('Colissimo');
+        $crawler = new Crawler($this->generator()->html($this->generator()->forOrder($order), $order));
+
+        $lines = $crawler->filter('table.lines tbody tr')->each(static fn (Crawler $row): string => self::plain($row->text()));
+        $totals = $crawler->filter('table.totals tr')->each(static fn (Crawler $row): string => self::plain($row->text()));
+
+        // Le port (4,90 € TTC) est imposé comme la vente (article 267 du CGI) : 4,08 € HT et 0,82 € de TVA. La TVA de la
+        // facture est l'écart entre le TTC et le HT : juste aussi pour une commande enregistrée avant la correction,
+        // dont la TVA (20,00 € ici) ne comptait que les produits
+        self::assertSame('Frais de livraison (Colissimo) 1 4,08 € 20 % 4,08 €', end($lines));
+        self::assertSame(['Total HT 104,08 €', 'TVA 20 % 20,82 €', 'Total TTC 124,90 €'], $totals);
+    }
+
+    private static function plain(string $text): string
+    {
+        return trim((string) preg_replace('/\s+/', ' ', str_replace(["\u{202F}", "\u{A0}"], ' ', $text)));
     }
 
     private function confirmedOrder(): Order

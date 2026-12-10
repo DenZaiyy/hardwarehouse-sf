@@ -281,12 +281,13 @@ final class CheckoutComponentTest extends WebTestCase
 
         $summary = $this->readyToPay($client, $this->carrier('Colissimo'), $this->cartWith($this->apiHasProduct($slug), $slug))->render()->crawler()->text();
 
-        // 449,90 € HT : 539,88 € de produits TTC, 4,90 € de port, 544,78 € au total, dont 89,98 € de TVA
+        // 449,90 € HT : 539,88 € de produits TTC, 4,90 € de port, 544,78 € au total, dont 90,80 € de TVA :
+        // 89,98 € sur le produit et 0,82 € sur le port, qui entre dans la base de la TVA (article 267 du CGI)
         self::assertStringContainsString('Sous-total TTC', $summary);
         self::assertStringContainsString('539,88', $summary);
         self::assertStringContainsString('544,78', $summary);
         self::assertStringContainsString('Dont TVA', $summary);
-        self::assertStringContainsString('89,98', $summary);
+        self::assertStringContainsString('90,80', $summary);
         self::assertDoesNotMatchRegularExpression('/\bHT\b/', $summary);
     }
 
@@ -404,6 +405,20 @@ final class CheckoutComponentTest extends WebTestCase
         // Figé à la commande : l'admin sait quel transporteur le client a payé, même renommé ou supprimé depuis
         $orders = $this->entityManager()->getRepository(Order::class)->findBy(['userFullNameSnapshot' => 'Jean Dupont'], ['id' => 'DESC'], 1);
         self::assertSame(['Chronopost', '9.90'], [$orders[0]->getCarrierNameSnapshot(), $orders[0]->getShippingAmount()]);
+    }
+
+    public function testOrderTaxIncludesTheVatOfTheDelivery(): void
+    {
+        $client = static::createClient();
+        $slug = self::newProductSlug();
+        $checkout = $this->readyToPay($client, $this->carrier('Colissimo'), $this->cartWith($this->apiHasProduct($slug), $slug));
+
+        $checkout->call('processPayment');
+
+        // 449,90 € HT : 89,98 € de TVA sur le produit et 0,82 € sur les 4,90 € de port. La facture, l'e-mail, le
+        // compte client, Stripe et GA4 lisent ce montant
+        $orders = $this->entityManager()->getRepository(Order::class)->findBy(['userFullNameSnapshot' => 'Jean Dupont'], ['id' => 'DESC'], 1);
+        self::assertSame(['449.90', '90.80', '4.90', '544.78'], [$orders[0]->getSubtotal(), $orders[0]->getTaxAmount(), $orders[0]->getShippingAmount(), $orders[0]->getTotalAmount()]);
     }
 
     public function testOrderKeepsTheCustomerEmailForTheConfirmation(): void

@@ -6,6 +6,7 @@ namespace App\Service\Invoice;
 
 use App\Entity\Invoice;
 use App\Entity\Order;
+use App\Service\Pricing\PriceCalculator;
 use Doctrine\ORM\EntityManagerInterface;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -25,6 +26,7 @@ final readonly class InvoiceGenerator
         private EntityManagerInterface $entityManager,
         private Environment $twig,
         private Filesystem $filesystem,
+        private PriceCalculator $priceCalculator,
         #[Autowire('%kernel.project_dir%/var/invoices/%kernel.environment%')]
         private string $directory,
         #[Autowire(param: 'app.invoice_seller')]
@@ -88,14 +90,35 @@ final readonly class InvoiceGenerator
         $options->setDefaultFont('DejaVu Sans');
 
         $dompdf = new Dompdf($options);
-        $dompdf->loadHtml($this->twig->render('invoice/invoice.html.twig', [
-            'invoice' => $invoice,
-            'order' => $order,
-            'seller' => $this->seller,
-        ]));
+        $dompdf->loadHtml($this->html($invoice, $order));
         $dompdf->setPaper('A4');
         $dompdf->render();
 
         return (string) $dompdf->output();
+    }
+
+    /**
+     * Le port est une ligne de la vente, imposée comme elle (2° du I de l'article 267 du CGI, B108). La TVA de la
+     * facture est l'écart entre le TTC encaissé et le HT des lignes : juste aussi pour une commande enregistrée avant
+     * la correction, dont la TVA ne comptait que les produits.
+     */
+    public function html(Invoice $invoice, Order $order): string
+    {
+        $shipping = $this->priceCalculator->splitIncludingTax(self::cents($order->getShippingAmount()));
+        $totalExcludingTax = self::cents($order->getSubtotal()) + $shipping['excluding_tax'];
+
+        return $this->twig->render('invoice/invoice.html.twig', [
+            'invoice' => $invoice,
+            'order' => $order,
+            'seller' => $this->seller,
+            'shipping_excluding_tax' => PriceCalculator::toDecimal($shipping['excluding_tax']),
+            'total_excluding_tax' => PriceCalculator::toDecimal($totalExcludingTax),
+            'vat' => PriceCalculator::toDecimal(self::cents($order->getTotalAmount()) - $totalExcludingTax),
+        ]);
+    }
+
+    private static function cents(?string $amount): int
+    {
+        return (int) round((float) $amount * 100);
     }
 }

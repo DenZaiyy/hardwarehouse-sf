@@ -25,7 +25,12 @@ class CarrierCrudController extends AbstractSecuredCrudController
         return [
             IdField::new('id')->hideOnForm(),
             TextField::new('name'),
-            NumberField::new('price')->setDecimalSeparator(',')->setNumDecimals(2),
+            // Prix vu par le client : la commande et la facture en extraient la TVA (B108), alors que les prix des
+            // produits se saisissent hors taxe dans le back-office de l'API
+            NumberField::new('price', 'Prix TTC')
+                ->setHelp('Prix affiché au client, TVA de 20 % incluse')
+                ->setDecimalSeparator(',')
+                ->setNumDecimals(2),
             TextEditorField::new('description'),
             ImageField::new('logo', 'Logo')
                 ->setBasePath('uploads/images/carriers/')
