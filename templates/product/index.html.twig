@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}La liste des produits disponibles - HardWareHouse{% endblock %}
+{% block title %}{{ 'products.title'|trans(domain = 'title') }} - HardWareHouse{% endblock %}
 
 {% block body %}
     <div class="relative flex flex-col-reverse md:flex-row-reverse gap-10"

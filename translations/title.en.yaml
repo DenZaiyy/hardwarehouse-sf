@@ -1,5 +1,11 @@
 home:
     title: Homepage
+products:
+    title: 'Available products'
+categories:
+    title: Categories
+brands:
+    title: Brands
 register:
     title: Register
 login:

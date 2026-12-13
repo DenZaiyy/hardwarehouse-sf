@@ -1,35 +1,32 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Liste des marques - HardWareHouse{% endblock %}
+{% block title %}{{ 'brands.title'|trans(domain = 'title') }} - HardWareHouse{% endblock %}
 
 {% block body %}
-    <h1>Brands list</h1>
-    <table>
-        <thead>
-        <tr>
-            <th>ID</th>
-            <th>Nom</th>
-            <th>Slug</th>
-            <th>Logo</th>
-        </tr>
-        </thead>
-        <tbody>
-        {% if brands is not null %}
-            {% for brand in brands %}
-                <tr>
-                    <td><a href="{{ path('brand.show', {slug: brand.slug}) }}">{{ brand.id }}</a></td>
-                    <td>{{ brand.name }}</td>
-                    <td>{{ brand.slug }}</td>
-                    <td><img src="{{ brand.logo|catalog_image }}" alt="{{ brand.name }} logo" class="size-16"/></td>
-                </tr>
-            {% endfor %}
-        {% else %}
-            <tr>
-                <td colspan="4">No results founds</td>
-            </tr>
-        {% endif %}
-        </tbody>
-    </table>
+    <h1>{{ 'listing.brands.title'|trans }}</h1>
 
-    {% include '_partials/_pagination.html.twig' with {pagination: pagination} %}
+    {% if brands is empty %}
+        <p class="mt-4 text-muted">{{ 'listing.brands.empty'|trans }}</p>
+    {% else %}
+        <div class="mt-6 grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-5">
+            {% for brand in brands %}
+                <a
+                    href="{{ path('brand.show', {slug: brand.slug}) }}"
+                    class="group flex flex-col items-center gap-3 rounded-[24px] border border-slate-200 bg-white p-6 text-center no-underline shadow-[0_12px_32px_rgba(15,23,42,.06)] transition duration-300 hover:-translate-y-1 hover:border-secondary/40 hover:shadow-[0_18px_48px_rgba(15,23,42,.12)]"
+                >
+                    {# Seul un logo téléversé dans l'API (chemin relatif) s'affiche : les adresses externes des données de
+                       démonstration sont des photos sans rapport, que la politique de sécurité bloque. Décoratif, le nom suit #}
+                    {% if brand.logo and brand.logo starts with '/' %}
+                        <img src="{{ brand.logo|catalog_image }}" alt="" width="160" height="64" loading="lazy" class="h-16 w-full object-contain">
+                    {% else %}
+                        <span aria-hidden="true" class="flex size-16 items-center justify-center rounded-full bg-primary/10 font-title text-2xl font-bold text-primary">{{ brand.name|first|upper }}</span>
+                    {% endif %}
+                    <span class="font-title text-lg font-bold text-slate-800 transition group-hover:text-secondary">{{ brand.name }}</span>
+                    <span class="text-sm text-muted">{{ 'home.categories.products_count'|trans({'%count%': brand.productsCount ?? 0}) }}</span>
+                </a>
+            {% endfor %}
+        </div>
+
+        {% include '_partials/_pagination.html.twig' with {pagination: pagination} %}
+    {% endif %}
 {% endblock %}

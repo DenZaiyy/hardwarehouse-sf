@@ -1,5 +1,11 @@
 home:
     title: "Page d'accueil"
+products:
+    title: 'La liste des produits disponibles'
+categories:
+    title: Catégories
+brands:
+    title: 'Liste des marques'
 register:
     title: "S'inscrire"
 login:

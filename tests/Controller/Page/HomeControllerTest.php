@@ -37,6 +37,16 @@ final class HomeControllerTest extends WebTestCase
         }
     }
 
+    public function testBackToTopButtonHasAnAccessibleName(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/fr');
+
+        self::assertSelectorExists('#goTop[aria-label="Revenir en haut de la page"]');
+        self::assertStringNotContainsString('Produits phares', (string) $client->getResponse()->getContent());
+    }
+
     public function testFiguresComeFromTheCatalogue(): void
     {
         $client = static::createClient();

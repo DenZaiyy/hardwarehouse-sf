@@ -149,48 +149,7 @@
 
             <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
                 {% for cat in featured_categories %}
-                    <a
-                        href="{{ path('category.show', { slug: cat.slug }) }}"
-                        data-shared--reveal-target="item"
-                        class="group relative min-h-[320px] overflow-hidden rounded-[24px] border border-slate-200/80 {{ cat.logo ? 'bg-primary-dark' : 'bg-slate-950' }} no-underline shadow-[0_14px_40px_rgba(15,23,42,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_60px_rgba(15,23,42,.16)]"
-                    >
-                        {% if cat.logo %}
-                            {# Visuel de la catégorie téléversé dans l'API (charte et icône, voir B82). Décoratif :
-                               le texte de la carte nomme déjà la catégorie. Remonté de 12 % pour que l'icône reste
-                               au-dessus du titre : sous lui, la carte prend le bleu foncé du bas du visuel #}
-                            <img
-                                src="{{ cat.logo|catalog_image }}"
-                                srcset="{{ cat.logo|catalog_image }} 400w, {{ cat.logo|catalog_image('@2x') }} 800w"
-                                sizes="(min-width: 1280px) 300px, (min-width: 768px) 50vw, 100vw"
-                                width="400"
-                                height="400"
-                                alt=""
-                                loading="lazy"
-                                class="absolute inset-x-0 -top-[12%] h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            >
-                        {% else %}
-                            {# Sans visuel, le dégradé de la charte, comme la maquette #}
-                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,.14),transparent_30%)] bg-primary"></div>
-                        {% endif %}
-
-                        {# Voile plus léger sur un visuel : il garde le titre lisible sans griser l'icône #}
-                        <div class="absolute inset-0 bg-gradient-to-t {{ cat.logo ? 'from-slate-950/90 via-slate-950/20' : 'from-slate-950 via-slate-950/45' }} to-transparent"></div>
-                        <div class="absolute inset-0 opacity-0 transition duration-300 group-hover:opacity-100 bg-[linear-gradient(135deg,transparent,rgba(255,255,255,.08),transparent)]"></div>
-
-                        <div class="relative z-10 flex h-full flex-col justify-between p-5">
-                            <div class="flex items-start justify-between">
-                                <span class="rounded-full border border-white/12 bg-white/8 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/72 backdrop-blur-sm">
-                                    {{ loop.index < 10 ? '0' ~ loop.index : loop.index }}
-                                </span>
-                                <span class="text-2xl text-white/35 transition duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-white">↗</span>
-                            </div>
-
-                            <div>
-                                <h3 class="text-xl font-bold text-white">{{ cat.name }}</h3>
-                                <p class="mt-2 text-sm text-white/80">{{ 'home.categories.products_count'|trans({'%count%': cat.productsCount ?? 0}) }}</p>
-                            </div>
-                        </div>
-                    </a>
+                    {{ include('_partials/_category_card.html.twig', {category: cat, position: loop.index}) }}
                 {% endfor %}
             </div>
 
@@ -248,95 +207,6 @@
                 </div>
             </div>
         </section>
-        {% endif %}
-
-        {# PRODUITS PHARES #}
-        {% if featured_products is defined and featured_products is not empty %}
-            <section
-                data-controller="shared--reveal"
-                class="bg-slate-50/70 py-18"
-            >
-                <div class="mx-auto max-w-7xl px-4 md:px-6 lg:px-8">
-                    <div class="mb-8 flex items-end justify-between gap-4">
-                        <div class="max-w-xl">
-                            <span class="text-xs font-semibold uppercase tracking-[0.22em] text-secondary">Sélection</span>
-                            <h2 class="mt-2">Produits phares</h2>
-                            <p class="mt-3 text-muted">
-                                Une sélection mise en avant pour renforcer la dimension premium et commerciale de la homepage.
-                            </p>
-                        </div>
-
-                        <a
-                            href="{{ path('product.index') }}"
-                            class="hidden text-sm font-semibold text-secondary no-underline transition hover:text-primary md:inline-flex"
-                        >
-                            Tout voir →
-                        </a>
-                    </div>
-
-                    <div class="grid grid-cols-auto-fit-210 gap-5">
-                        {% for product in featured_products %}
-                            <article
-                                data-shared--reveal-target="item"
-                                class="group flex flex-col overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-[0_12px_32px_rgba(15,23,42,.06)] transition duration-300 hover:-translate-y-1 hover:border-secondary/40 hover:shadow-[0_18px_48px_rgba(15,23,42,.12)]"
-                            >
-                                <a href="{{ path('product.show', { slug: product.slug }) }}" class="relative block overflow-hidden no-underline">
-                                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(82,111,184,.10),transparent_50%)]"></div>
-
-                                    {% if product.mainImage %}
-                                        <img
-                                            src="{{ asset('uploads/products/' ~ product.mainImage) }}"
-                                            alt="{{ product.name }}"
-                                            class="h-52 w-full object-contain p-5 transition duration-500 group-hover:scale-[1.05]"
-                                        >
-                                    {% else %}
-                                        <div class="flex h-52 w-full items-center justify-center bg-slate-100 text-5xl">📦</div>
-                                    {% endif %}
-                                </a>
-
-                                <div class="flex flex-1 flex-col p-5">
-                                    {% if product.brand %}
-                                        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">
-                                            {{ product.brand.name }}
-                                        </span>
-                                    {% endif %}
-
-                                    <a
-                                        href="{{ path('product.show', { slug: product.slug }) }}"
-                                        class="mt-2 line-clamp-2 font-title text-base font-bold leading-snug text-slate-800 no-underline transition hover:text-secondary"
-                                    >
-                                        {{ product.name }}
-                                    </a>
-
-                                    <div class="mt-5 flex-1"></div>
-
-                                    <div class="mt-4 flex items-center justify-between gap-3">
-                                        <span class="font-title text-xl font-bold text-primary">
-                                            {{ product.price|number_format(2, ',', ' ') }} €
-                                        </span>
-
-                                        <button
-                                            type="button"
-                                            class="rounded-full bg-secondary px-4 py-2 text-xs font-semibold text-white transition duration-300 hover:bg-primary"
-                                        >
-                                            + Panier
-                                        </button>
-                                    </div>
-                                </div>
-                            </article>
-                        {% endfor %}
-                    </div>
-
-                    <div class="mt-6 md:hidden">
-                        <a
-                            href="{{ path('product.index') }}"
-                            class="inline-flex text-sm font-semibold text-secondary no-underline"
-                        >
-                            Tout voir →
-                        </a>
-                    </div>
-                </div>
-            </section>
         {% endif %}
 
         {# PERKS #}
