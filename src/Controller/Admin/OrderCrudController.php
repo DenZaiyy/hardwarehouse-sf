@@ -39,8 +39,15 @@ class OrderCrudController extends AbstractSecuredCrudController
      */
     public function configureActions(Actions $actions): Actions
     {
+        // Le PDF de la facture, ouvert par l'action de l'écran Factures, dès que la commande payée en a une
+        $invoice = Action::new('invoicePdf', 'invoice.open_pdf', 'fa-solid fa-file-pdf')
+            ->linkToRoute(InvoiceCrudController::PDF_ROUTE, static fn (Order $order): array => ['entityId' => $order->getInvoice()?->getId()])
+            ->displayIf(static fn (Order $order): bool => null !== $order->getInvoice())
+            ->setHtmlAttributes(['target' => '_blank']);
+
         return $actions
             ->add(Crud::PAGE_INDEX, Action::DETAIL)
+            ->add(Crud::PAGE_DETAIL, $invoice)
             ->disable(Action::NEW, Action::DELETE);
     }
 
