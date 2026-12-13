@@ -1,0 +1,46 @@
+{#
+    Carte d'une catégorie, partagée par l'accueil et la liste des catégories.
+    Paramètres : category (CategoryDto), position (numéro affiché sur la carte, à partir de 1).
+#}
+<a
+    href="{{ path('category.show', { slug: category.slug }) }}"
+    data-shared--reveal-target="item"
+    class="group relative min-h-[320px] overflow-hidden rounded-[24px] border border-slate-200/80 {{ category.logo ? 'bg-primary-dark' : 'bg-slate-950' }} no-underline shadow-[0_14px_40px_rgba(15,23,42,.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_60px_rgba(15,23,42,.16)]"
+>
+    {% if category.logo %}
+        {# Visuel de la catégorie téléversé dans l'API (charte et icône, voir B82). Décoratif :
+           le texte de la carte nomme déjà la catégorie. Remonté de 12 % pour que l'icône reste
+           au-dessus du titre : sous lui, la carte prend le bleu foncé du bas du visuel #}
+        <img
+            src="{{ category.logo|catalog_image }}"
+            srcset="{{ category.logo|catalog_image }} 400w, {{ category.logo|catalog_image('@2x') }} 800w"
+            sizes="(min-width: 1280px) 300px, (min-width: 768px) 50vw, 100vw"
+            width="400"
+            height="400"
+            alt=""
+            loading="lazy"
+            class="absolute inset-x-0 -top-[12%] h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        >
+    {% else %}
+        {# Sans visuel, le dégradé de la charte, comme la maquette #}
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,.14),transparent_30%)] bg-primary"></div>
+    {% endif %}
+
+    {# Voile plus léger sur un visuel : il garde le titre lisible sans griser l'icône #}
+    <div class="absolute inset-0 bg-gradient-to-t {{ category.logo ? 'from-slate-950/90 via-slate-950/20' : 'from-slate-950 via-slate-950/45' }} to-transparent"></div>
+    <div class="absolute inset-0 opacity-0 transition duration-300 group-hover:opacity-100 bg-[linear-gradient(135deg,transparent,rgba(255,255,255,.08),transparent)]"></div>
+
+    <div class="relative z-10 flex h-full flex-col justify-between p-5">
+        <div class="flex items-start justify-between">
+            <span class="rounded-full border border-white/12 bg-white/8 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/72 backdrop-blur-sm">
+                {{ position < 10 ? '0' ~ position : position }}
+            </span>
+            <span class="text-2xl text-white/35 transition duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-white">↗</span>
+        </div>
+
+        <div>
+            <h3 class="text-xl font-bold text-white">{{ category.name }}</h3>
+            <p class="mt-2 text-sm text-white/80">{{ 'home.categories.products_count'|trans({'%count%': category.productsCount ?? 0}) }}</p>
+        </div>
+    </div>
+</a>

@@ -392,6 +392,17 @@ final class ProductControllerTest extends WebTestCase
         self::assertSame('En stock uniquement', trim($label->text()));
     }
 
+    public function testProductListTitleFollowsThePageLanguage(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/en/products');
+        self::assertPageTitleContains('Available products');
+
+        $client->request('GET', '/fr/produits');
+        self::assertPageTitleContains('La liste des produits disponibles');
+    }
+
     /**
      * @return iterable<string, array{string, list<string>, string}>
      */

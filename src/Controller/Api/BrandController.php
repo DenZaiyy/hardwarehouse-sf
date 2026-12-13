@@ -44,7 +44,7 @@ final class BrandController extends AbstractController
         $result = $this->apiService->fetchPaginated(
             "brands/$slug/products",
             BrandsProductsDto::class,
-            ['page' => $page, 'limit' => 2]
+            ['page' => $page, 'limit' => 12]
         );
 
         return $this->render('brand/show.html.twig', [

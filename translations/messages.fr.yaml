@@ -54,7 +54,7 @@ user:
             verified_welcome: 'Votre adresse e-mail a été vérifiée. Un e-mail de bienvenue vous a été envoyé.'
             welcome_failed: "L'e-mail de bienvenue n'a pas pu être envoyé."
     register:
-        email: { confirm: { subject: 'Veuillez confirmer votre adresse e-mail' } }
+        email: { confirm: { subject: 'Veuillez confirmer votre adresse e-mail', greeting: 'Bonjour,', intro: 'Confirmez votre adresse e-mail en ouvrant le lien suivant :', link: 'Confirmer mon adresse e-mail', expires: 'Ce lien expire dans %expires%.', signature: "L'équipe HardWareHouse" } }
     login:
         title: 'Se connecter à votre compte'
         subtitle: 'Retrouvez vos commandes, vos adresses et vos configurations sauvegardées.'
@@ -165,7 +165,12 @@ listing:
         brand: Marque
         results_per_page: 'Nombre de résultats'
     pagination: { summary: 'Affichage %start%-%end% de %total% article(s)' }
+    categories: { title: 'Liste des catégories (%count%)', empty: 'Aucune catégorie pour le moment.' }
+    brands: { title: 'Liste des marques', empty: 'Aucune marque pour le moment.' }
+    category: { title: 'Liste des produits - %name%' }
+    brand: { empty: 'Aucun produit de cette marque pour le moment.' }
 app:
+    back_to_top: 'Revenir en haut de la page'
     locale:
         en: Anglais
         fr: Français
@@ -579,3 +584,22 @@ account:
         refused:
             active_order: "Une commande est en cours. Ce compte pourra être supprimé une fois qu'elle aura été livrée ou annulée."
             admin: "Un compte administrateur ne se supprime pas. Ses droits doivent d'abord lui être retirés."
+reset_password:
+    request:
+        title: 'Réinitialiser votre mot de passe'
+        help: 'Saisissez votre adresse e-mail : nous vous enverrons un lien pour choisir un nouveau mot de passe.'
+        submit: 'Envoyer le lien de réinitialisation'
+    check_email:
+        title: 'E-mail de réinitialisation envoyé'
+        sent: "Si un compte correspond à cette adresse, un e-mail vient de lui être envoyé avec un lien pour choisir un nouveau mot de passe. Ce lien expire dans %expires%."
+        spam: 'Si vous ne recevez rien, vérifiez votre dossier de courrier indésirable ou'
+        retry: 'recommencez'
+    reset:
+        title: 'Choisir un nouveau mot de passe'
+        submit: 'Enregistrer le mot de passe'
+    email:
+        subject: 'Réinitialisation de votre mot de passe'
+        greeting: 'Bonjour,'
+        intro: 'Pour choisir un nouveau mot de passe, ouvrez le lien suivant :'
+        expires: 'Ce lien expire dans %expires%.'
+        signature: "L'équipe HardWareHouse"

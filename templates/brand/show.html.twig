@@ -5,32 +5,11 @@
 {% block body %}
     <h1>{{ brand.name }}</h1>
 
-    {# Mesure du parcours d'achat (GA4) : la liste de la marque, retirée du cache de Turbo (bouton Retour) #}
-    {% if products is not empty %}
-        <div data-controller="ecommerce" data-ecommerce-events-value="{{ [ecommerce_view_item_list(products, 'marque-' ~ brand.slug, brand.name, (pagination.page - 1) * pagination.limit)]|json_encode }}" data-turbo-temporary hidden></div>
+    {% if products is empty %}
+        <p class="mt-4 text-muted">{{ 'listing.brand.empty'|trans }}</p>
+    {% else %}
+        {# Mêmes cartes que les catégories : prix TTC, remise, ajout au panier. La grille porte la liste mesurée par GA4 #}
+        {% include '_partials/_products_grid.html.twig' with { products: products, list: {id: 'marque-' ~ brand.slug, name: brand.name, firstIndex: (pagination.page - 1) * pagination.limit} } only %}
+        {% include '_partials/_pagination.html.twig' with {pagination: pagination} %}
     {% endif %}
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Slug</th>
-                <th>Thumbnail</th>
-                <th>Price</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for product in products %}
-                <tr>
-                    <td><a href="{{ path('product.show', {slug: product.slug}) }}">{{ product.id }}</a></td>
-                    <td>{{ product.name }}</td>
-                    <td>{{ product.slug }}</td>
-                    <td><img src="{{ product.thumbnail|catalog_image }}" alt="{{ product.name }} preview" loading="lazy" class="size-16" /></td>
-                    <td>{{ product.price|currency }}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
-    {% include '_partials/_pagination.html.twig' with {pagination: pagination} %}
 {% endblock %}

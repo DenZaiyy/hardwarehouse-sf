@@ -43,6 +43,15 @@ class ResetPasswordControllerTest extends WebTestCase
         $this->em->flush();
     }
 
+    public function testResetPasswordRequestPageSpeaksFrench(): void
+    {
+        $this->client->request('GET', '/fr/reset-password');
+
+        self::assertResponseIsSuccessful();
+        self::assertPageTitleContains('Réinitialiser votre mot de passe');
+        self::assertSelectorTextContains('main button[type="submit"]', 'Envoyer le lien de réinitialisation');
+    }
+
     public function testResetPasswordController(): void
     {
         // Create a test user
