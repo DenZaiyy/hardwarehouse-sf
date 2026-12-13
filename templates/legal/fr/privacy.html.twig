@@ -1,0 +1,120 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}{{ 'legal.privacy.title'|trans(domain = 'title') }}{% endblock %}
+{% block updated %}Dernière mise à jour : 14 décembre 2026{% endblock %}
+
+{% block legal_content %}
+    <p>
+        Cette page explique quelles données personnelles HardWareHouse traite, pourquoi, combien de temps et avec qui,
+        conformément au règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés.
+    </p>
+
+    <h2>Responsable du traitement</h2>
+    <p>
+        Kevin Grischko, éditeur du site (voir les <a href="{{ path('legal.notice') }}">mentions légales</a>). Pour toute
+        question ou demande : <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>.
+    </p>
+
+    <h2>Données traitées</h2>
+    <table>
+        <thead>
+            <tr><th scope="col">Traitement</th><th scope="col">Données</th><th scope="col">Base légale</th><th scope="col">Durée de conservation</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Compte client</td>
+                <td>Nom d'utilisateur, e-mail, mot de passe haché, adresses, photo de profil facultative</td>
+                <td>Exécution du contrat</td>
+                <td>Jusqu'à la suppression du compte</td>
+            </tr>
+            <tr>
+                <td>Commandes et factures</td>
+                <td>Nom, adresses de livraison et de facturation, e-mail, produits, montants, moyen de paiement</td>
+                <td>Exécution du contrat, obligation légale</td>
+                <td>Dix ans pour les pièces comptables (article L123-22 du Code de commerce). À la suppression du compte, l'e-mail est effacé des commandes.</td>
+            </tr>
+            <tr>
+                <td>Paiement</td>
+                <td>Traité par Stripe. Le site ne reçoit jamais les données de carte.</td>
+                <td>Exécution du contrat</td>
+                <td>Selon les obligations de Stripe</td>
+            </tr>
+            <tr>
+                <td>Avis clients</td>
+                <td>Nom d'utilisateur, note, commentaire, date</td>
+                <td>Exécution du contrat (service d'avis vérifiés)</td>
+                <td>Jusqu'à la suppression de l'avis ou du compte</td>
+            </tr>
+            <tr>
+                <td>Formulaire de contact</td>
+                <td>Nom, e-mail, objet, message</td>
+                <td>Intérêt légitime (répondre à votre demande)</td>
+                <td>Le temps de traiter la demande</td>
+            </tr>
+            <tr>
+                <td>Newsletter</td>
+                <td>E-mail</td>
+                <td>Consentement, confirmé par un second e-mail</td>
+                <td>Jusqu'à la désinscription, possible par le lien présent dans chaque envoi</td>
+            </tr>
+            <tr>
+                <td>Mesure d'audience (Google Analytics)</td>
+                <td>Pages vues, parcours d'achat, informations techniques du navigateur</td>
+                <td>Consentement</td>
+                <td>Cookies de treize mois au plus</td>
+            </tr>
+            <tr>
+                <td>Protection des formulaires (Google reCAPTCHA)</td>
+                <td>Informations techniques du navigateur et de navigation sur les pages d'inscription et de contact</td>
+                <td>Intérêt légitime (lutte contre les robots)</td>
+                <td>Selon les règles de Google</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Destinataires et sous-traitants</h2>
+    <p>Les données ne sont ni vendues ni louées. Elles sont confiées aux seuls prestataires nécessaires au service :</p>
+    <ul>
+        <li>OVH SAS (France) : hébergement du site, de son API et de la base de données</li>
+        <li>Cloudflare, Inc. (États-Unis) : distribution et sécurité du réseau</li>
+        <li>Stripe Payments Europe, Limited (Irlande) : paiement</li>
+        <li>Brevo, Sendinblue SAS (France) : envoi des e-mails et de la newsletter</li>
+        <li>Google Ireland Limited (Irlande) : mesure d'audience, sur consentement, et reCAPTCHA</li>
+    </ul>
+    <p>
+        Cloudflare, Stripe et Google peuvent transférer des données vers les États-Unis. Ces transferts reposent sur le
+        cadre de protection des données UE-États-Unis (Data Privacy Framework) ou sur les clauses contractuelles types de
+        la Commission européenne.
+    </p>
+
+    <h2>Cookies</h2>
+    <p>Le site dépose deux catégories de cookies :</p>
+    <ul>
+        <li><strong>nécessaires</strong>, sans consentement : session, panier, protection des formulaires et mémorisation de vos choix sur les cookies</li>
+        <li><strong>mesure d'audience</strong>, seulement avec votre accord : cookies de Google Analytics (<code>_ga</code>)</li>
+    </ul>
+    <p>
+        Google Analytics n'est chargé qu'après votre accord. Votre choix est conservé six mois, puis la question vous est
+        posée de nouveau. Vous pouvez le modifier à tout moment par le lien
+        <a href="#" data-consent-preferences>Gérer les cookies</a>.
+    </p>
+
+    <h2>Vos droits</h2>
+    <p>
+        Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité de
+        vos données, du droit de retirer votre consentement à tout moment et de définir des directives sur leur sort après
+        votre décès. Vous pouvez supprimer votre compte vous-même depuis votre profil. Pour les autres demandes, écrivez à
+        <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a> : une réponse vous est apportée dans un
+        délai d'un mois.
+    </p>
+    <p>
+        Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL
+        (<a href="https://www.cnil.fr" rel="noopener" target="_blank">www.cnil.fr</a>).
+    </p>
+
+    <h2>Sécurité</h2>
+    <p>
+        Les échanges sont chiffrés (HTTPS), les mots de passe sont hachés et l'accès à l'administration est réservé aux
+        administrateurs. Les mesures de sécurité du site sont revues à chaque évolution.
+    </p>
+{% endblock %}

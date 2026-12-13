@@ -38,3 +38,11 @@ payment:
         title: 'Paiement réussi'
     cancel:
         title: 'Paiement annulé'
+legal:
+    notice: { title: 'Mentions légales' }
+    terms_of_sale: { title: 'Conditions générales de vente' }
+    terms_of_use: { title: "Conditions générales d'utilisation" }
+    privacy: { title: 'Politique de confidentialité' }
+    about: { title: 'À propos' }
+    shipping: { title: 'Expédition et livraison' }
+    returns: { title: 'Retours et échanges' }
