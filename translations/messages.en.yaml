@@ -54,7 +54,7 @@ user:
             verified_welcome: 'Your email address has been verified. A welcome email has been sent to you.'
             welcome_failed: 'The welcome email could not be sent.'
     register:
-        email: { confirm: { subject: 'Please confirm your e-mail address.' } }
+        email: { confirm: { subject: 'Please confirm your e-mail address.', greeting: 'Hi! Please confirm your email!', intro: 'Please confirm your email address by clicking the following link:', link: 'Confirm my Email', expires: 'This link will expire in %expires%.', signature: 'Cheers!' } }
     password:
         title: 'Change your password'
         changed: 'Your password has been changed.'
@@ -157,6 +157,10 @@ listing:
         brand: Brand
         results_per_page: 'Results per page'
     pagination: { summary: 'Showing %start%-%end% of %total% item(s)' }
+    categories: { title: 'Categories (%count%)', empty: 'No category yet.' }
+    brands: { title: Brands, empty: 'No brand yet.' }
+    category: { title: 'Products - %name%' }
+    brand: { empty: 'No product from this brand yet.' }
 form:
     password:
         show: Show
@@ -164,6 +168,7 @@ form:
     delete:
         confirm: { message: "Do you really want to delete this item?" }
 app:
+    back_to_top: 'Back to top'
     locale:
         en: English
         fr: French
@@ -577,3 +582,22 @@ account:
         refused:
             active_order: 'An order is under way. This account can be deleted once it has been delivered or cancelled.'
             admin: 'An administrator account cannot be deleted. Its rights must be removed first.'
+reset_password:
+    request:
+        title: 'Reset your password'
+        help: 'Enter your email address, and we will send you a link to reset your password.'
+        submit: 'Send password reset email'
+    check_email:
+        title: 'Password Reset Email Sent'
+        sent: 'If an account matching your email exists, then an email was just sent that contains a link that you can use to reset your password. This link will expire in %expires%.'
+        spam: "If you don't receive an email please check your spam folder or"
+        retry: 'try again'
+    reset:
+        title: 'Reset your password'
+        submit: 'Reset password'
+    email:
+        subject: 'Your password reset request'
+        greeting: 'Hi!'
+        intro: 'To reset your password, please visit the following link'
+        expires: 'This link will expire in %expires%.'
+        signature: 'Cheers!'

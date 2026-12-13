@@ -76,9 +76,9 @@ class RegistrationControllerTest extends WebTestCase
         $verificationEmail = $sentMessages[0];
         self::assertEmailAddressContains($verificationEmail, 'from', 'support@hardwarehouse.fr');
         self::assertEmailAddressContains($verificationEmail, 'to', 'me@example.com');
-        // The expiry text is locale-dependent (e.g. "1 hour" in EN, "1 heure" in FR).
-        // Check only the locale-independent prefix.
-        self::assertEmailHtmlBodyContains($verificationEmail, 'This link will expire in');
+        // L'e-mail suit la langue de l'inscription, ici le français. La durée vient de VerifyEmailBundle :
+        // seul le début de la phrase est vérifié
+        self::assertEmailHtmlBodyContains($verificationEmail, 'Ce lien expire dans');
 
         // Login the new user
         $this->client->followRedirect();

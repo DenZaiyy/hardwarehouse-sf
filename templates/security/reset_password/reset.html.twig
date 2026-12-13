@@ -1,12 +1,14 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Reset your password{% endblock %}
+{% block title %}{{ 'reset_password.reset.title'|trans }} - HardWareHouse{% endblock %}
 
 {% block body %}
-    <h1>Reset your password</h1>
+    <div class="mx-auto max-w-md">
+        <h1>{{ 'reset_password.reset.title'|trans }}</h1>
 
-    {{ form_start(resetForm) }}
-        {{ form_row(resetForm.plainPassword) }}
-        <button class="btn btn-primary">Reset password</button>
-    {{ form_end(resetForm) }}
+        {{ form_start(resetForm, {attr: {class: 'mt-6 space-y-4'}}) }}
+            {{ form_row(resetForm.plainPassword) }}
+            <button type="submit">{{ 'reset_password.reset.submit'|trans }}</button>
+        {{ form_end(resetForm) }}
+    </div>
 {% endblock %}

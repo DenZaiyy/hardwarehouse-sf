@@ -89,7 +89,7 @@
         <div id="overlay" class="hidden fixed bg-black/50 inset-0 z-40"></div>
     </div>
     {% include '_partials/_footer.html.twig' %}
-    <button id="goTop" class="fixed bottom-8 right-8 translate-y-4 bg-secondary rounded-full p-2 text-white shadow-lg inset-shadow-sm cursor-pointer opacity-0 invisible transition-all duration-200">
+    <button id="goTop" type="button" aria-label="{{ 'app.back_to_top'|trans }}" class="fixed bottom-8 right-8 translate-y-4 bg-secondary rounded-full p-2 text-white shadow-lg inset-shadow-sm cursor-pointer opacity-0 invisible transition-all duration-200">
         {{ ux_icon('heroicons:arrow-up', {class: 'size-6'}) }}
     </button>
     {# Mesure du parcours d'achat (GA4) : événements de la page et de la session, poussés seulement après l'accord #}

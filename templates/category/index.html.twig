@@ -1,34 +1,18 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Catégories - HardWareHouse{% endblock %}
+{% block title %}{{ 'categories.title'|trans(domain = 'title') }} - HardWareHouse{% endblock %}
 
 {% block body %}
-    <h1>Categories list ({{ categoriesCount ?? 0 }})</h1>
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nom</th>
-                <th>Slug</th>
-                <th>Logo</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% if categories is not null %}
-            {% for category in categories %}
-                <tr>
-                    <td><a href="{{ path('category.show', {slug: category.slug}) }}">{{ category.id }}</a></td>
-                    <td>{{ category.name }}</td>
-                    <td>{{ category.slug }}</td>
-                    <td><img src="{{ category.logo|catalog_image }}" alt="logo of {{ category.name }}" class="size-16 rounded" /></td>
-                </tr>
-            {% endfor %}
-        {% else %}
-            <tr>
-                <td colspan="4">No results founds</td>
-            </tr>
-        {% endif %}
+    <h1>{{ 'listing.categories.title'|trans({'%count%': categoriesCount ?? 0}) }}</h1>
 
-        </tbody>
-    </table>
+    {% if categories is empty %}
+        <p class="mt-4 text-muted">{{ 'listing.categories.empty'|trans }}</p>
+    {% else %}
+        {# Mêmes cartes que l'accueil, qui n'en montre qu'une sélection #}
+        <div class="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            {% for category in categories %}
+                {{ include('_partials/_category_card.html.twig', {category: category, position: loop.index}, with_context = false) }}
+            {% endfor %}
+        </div>
+    {% endif %}
 {% endblock %}

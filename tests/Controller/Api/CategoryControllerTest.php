@@ -31,6 +31,44 @@ final class CategoryControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testCategoriesPageSpeaksThePageLanguage(): void
+    {
+        $client = static::createClient();
+        $this->apiListsCategories([['slug' => 'processeurs']]);
+
+        $client->request('GET', '/fr/categories');
+        self::assertSelectorTextContains('h1', 'Liste des catégories');
+        self::assertPageTitleContains('Catégories');
+
+        $client->request('GET', '/en/categories');
+        self::assertSelectorTextContains('h1', 'Categories');
+        self::assertPageTitleContains('Categories');
+    }
+
+    public function testCategoriesAreListedAsCardsWithoutTheirTechnicalIdentifiers(): void
+    {
+        $client = static::createClient();
+        $this->apiListsCategories([['slug' => 'processeurs', 'productsCount' => 12]]);
+
+        $crawler = $client->request('GET', '/fr/categories');
+
+        self::assertSelectorNotExists('table');
+        // Dans la page : la barre des catégories de l'en-tête a aussi un lien vers chacune
+        self::assertSelectorTextContains('main a[href$="/categories/processeurs"]', 'Processeurs');
+        self::assertSelectorTextContains('main a[href$="/categories/processeurs"]', '12 produits');
+        self::assertStringNotContainsString('categorie-processeurs', $crawler->filter('main')->text());
+    }
+
+    public function testCategoryPageTitlesItsProductsInThePageLanguage(): void
+    {
+        $client = static::createClient();
+        ApiMockResponseFactory::respondWith('categories/processeurs', ['id' => 'cat-processeurs', 'name' => 'Processeurs', 'slug' => 'processeurs', 'active' => true, 'productsCount' => 0]);
+
+        $client->request('GET', '/en/categories/processeurs');
+
+        self::assertSelectorTextContains('h1', 'Products - Processeurs');
+    }
+
     public function testInStockFilterIsSentToTheApiForACategory(): void
     {
         $client = static::createClient();
