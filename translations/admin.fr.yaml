@@ -1,0 +1,40 @@
+menu:
+    dashboard: 'Tableau de bord'
+    sales: Ventes
+    orders: Commandes
+    invoices: Factures
+    shipments: Expéditions
+    customers: Clients
+    users: Utilisateurs
+    addresses: Adresses
+    carts: Paniers
+    catalogue: Catalogue
+    reviews: 'Avis clients'
+    carriers: Transporteurs
+    catalogue_back_office: 'Back-office du catalogue'
+    back_to_site: 'Retour au site'
+    logout: Déconnexion
+dashboard:
+    title: 'Tableau de bord'
+    figures: 'Chiffres des ventes'
+    revenue: "Chiffre d'affaires"
+    revenue_hint: 'Commandes payées, TTC, sur %days% jours'
+    paid_orders: 'Commandes payées'
+    paid_orders_hint: 'Sur les %days% derniers jours'
+    average_basket: 'Panier moyen'
+    average_basket_hint: 'TTC, sur les commandes payées de la période'
+    to_ship: 'À expédier'
+    to_ship_hint: 'Payées, pas encore expédiées'
+    latest_orders: 'Dernières commandes'
+    no_order: "Aucune commande pour l'instant."
+    reference: Référence
+    date: Date
+    customer: Client
+    total: 'Total TTC'
+    status: Statut
+    all_orders: 'Voir toutes les commandes'
+    best_sellers: 'Meilleures ventes'
+    best_sellers_hint: 'Unités des commandes payées sur %days% jours'
+    no_sale: 'Aucune vente sur les %days% derniers jours.'
+    product: Produit
+    units: Unités

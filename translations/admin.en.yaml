@@ -1,0 +1,40 @@
+menu:
+    dashboard: Dashboard
+    sales: Sales
+    orders: Orders
+    invoices: Invoices
+    shipments: Shipments
+    customers: Customers
+    users: Users
+    addresses: Addresses
+    carts: Carts
+    catalogue: Catalogue
+    reviews: 'Customer reviews'
+    carriers: Carriers
+    catalogue_back_office: 'Catalogue back office'
+    back_to_site: 'Back to the website'
+    logout: 'Log out'
+dashboard:
+    title: Dashboard
+    figures: 'Sales figures'
+    revenue: Revenue
+    revenue_hint: 'Paid orders, VAT included, over %days% days'
+    paid_orders: 'Paid orders'
+    paid_orders_hint: 'Over the last %days% days'
+    average_basket: 'Average basket'
+    average_basket_hint: 'VAT included, on the paid orders of the period'
+    to_ship: 'To ship'
+    to_ship_hint: 'Paid, not shipped yet'
+    latest_orders: 'Latest orders'
+    no_order: 'No order yet.'
+    reference: Reference
+    date: Date
+    customer: Customer
+    total: 'Total incl. VAT'
+    status: Status
+    all_orders: 'See all orders'
+    best_sellers: 'Best sellers'
+    best_sellers_hint: 'Units of paid orders over %days% days'
+    no_sale: 'No sale over the last %days% days.'
+    product: Product
+    units: Units

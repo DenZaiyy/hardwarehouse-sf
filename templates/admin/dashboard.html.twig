@@ -1,7 +1,110 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
+{% trans_default_domain 'admin' %}
 
-{% block page_title %}Dashboard - HardWareHouse Admin{% endblock %}
+{% block content_title %}{{ 'dashboard.title'|trans }}{% endblock %}
 
 {% block main %}
-    test
+    {% set figures = [
+        {label: 'dashboard.revenue', value: overview.revenue|format_currency('EUR'), hint: 'dashboard.revenue_hint'},
+        {label: 'dashboard.paid_orders', value: overview.paidOrders|format_number, hint: 'dashboard.paid_orders_hint'},
+        {label: 'dashboard.average_basket', value: overview.averageBasket|format_currency('EUR'), hint: 'dashboard.average_basket_hint'},
+        {label: 'dashboard.to_ship', value: overview.toShip|format_number, hint: 'dashboard.to_ship_hint'},
+    ] %}
+    {# La couleur double le libellé du statut, jamais seule à porter l'information #}
+    {% set status_badges = {
+        PENDING: 'text-bg-warning',
+        CONFIRMED: 'text-bg-success',
+        PROCESSING: 'text-bg-info',
+        SHIPPED: 'text-bg-primary',
+        DELIVERED: 'text-bg-secondary',
+        CANCELLED: 'text-bg-light',
+    } %}
+
+    {# Marges basses plutôt que gouttières verticales : EasyAdmin retire la marge haute de la première colonne #}
+    <section id="sales-figures" class="row gx-3 mb-1" aria-label="{{ 'dashboard.figures'|trans }}">
+        {% for figure in figures %}
+            <div class="col-sm-6 col-xl-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <p class="text-muted small mb-1">{{ figure.label|trans }}</p>
+                        <p class="fs-3 fw-semibold mb-1">{{ figure.value }}</p>
+                        <p class="text-muted small mb-0">{{ figure.hint|trans({'%days%': period_days}) }}</p>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </section>
+
+    <div class="row gx-3">
+        <section id="latest-orders" class="col-xl-8 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">{{ 'dashboard.latest_orders'|trans }}</h2>
+                    {% if overview.latestOrders is empty %}
+                        <p class="text-muted mb-0">{{ 'dashboard.no_order'|trans }}</p>
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-2">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">{{ 'dashboard.reference'|trans }}</th>
+                                        <th scope="col">{{ 'dashboard.date'|trans }}</th>
+                                        <th scope="col">{{ 'dashboard.customer'|trans }}</th>
+                                        <th scope="col" class="text-end text-nowrap">{{ 'dashboard.total'|trans }}</th>
+                                        <th scope="col">{{ 'dashboard.status'|trans }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in overview.latestOrders %}
+                                        <tr>
+                                            <td class="text-nowrap"><a href="{{ path('admin_order_detail', {entityId: order.id}) }}">{{ order.reference }}</a></td>
+                                            <td class="text-nowrap">{{ order.createdAt ? order.createdAt|format_datetime('short', 'short') }}</td>
+                                            <td>{{ order.userFullNameSnapshot ?? '-' }}</td>
+                                            <td class="text-end text-nowrap">{{ order.totalAmount|format_currency(order.currency ?? 'EUR') }}</td>
+                                            <td><span class="badge {{ status_badges[order.status.value] }}">{{ order.status|trans }}</span></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <a href="{{ path('admin_order_index') }}">{{ 'dashboard.all_orders'|trans }}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <section id="best-sellers" class="col-xl-4 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">{{ 'dashboard.best_sellers'|trans }}</h2>
+                    <p class="text-muted small">{{ 'dashboard.best_sellers_hint'|trans({'%days%': period_days}) }}</p>
+                    {% if overview.bestSellers is empty %}
+                        <p class="text-muted mb-0">{{ 'dashboard.no_sale'|trans({'%days%': period_days}) }}</p>
+                    {% else %}
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{ 'dashboard.product'|trans }}</th>
+                                    <th scope="col" class="text-end">{{ 'dashboard.units'|trans }}</th>
+                                    <th scope="col" class="text-end">{{ 'dashboard.revenue'|trans }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in overview.bestSellers %}
+                                    <tr>
+                                        <td>
+                                            {{ product.productName }}
+                                            {% if product.productBrand %}<span class="text-muted small d-block">{{ product.productBrand }}</span>{% endif %}
+                                        </td>
+                                        <td class="text-end">{{ product.units|format_number }}</td>
+                                        <td class="text-end text-nowrap">{{ product.revenue|format_currency('EUR') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+    </div>
 {% endblock %}

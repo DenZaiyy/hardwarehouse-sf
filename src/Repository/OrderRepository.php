@@ -19,9 +19,61 @@ class OrderRepository extends ServiceEntityRepository
     /** Statuts d'une commande en cours, ni livrée ni annulée : elle bloque la suppression du compte de son client (B9) */
     private const array UNDERWAY_STATUSES = [OrderStatus::PENDING, OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED];
 
+    /** Statuts d'une commande payée qui n'est pas encore partie : elle attend l'équipe */
+    private const array TO_SHIP_STATUSES = [OrderStatus::CONFIRMED, OrderStatus::PROCESSING];
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Order::class);
+    }
+
+    /**
+     * Chiffre d'affaires TTC et nombre des commandes payées depuis cette date, en une requête (tableau de bord).
+     *
+     * @return array{revenue: float, orders: int}
+     */
+    public function paidSalesSince(\DateTimeImmutable $since): array
+    {
+        /** @var array{revenue: string|null, orders: int|string} $sales */
+        $sales = $this->createQueryBuilder('o')
+            ->select('SUM(o.totalAmount) AS revenue', 'COUNT(o.id) AS orders')
+            ->andWhere('o.status IN (:statuses)')
+            ->andWhere('o.created_at >= :since')
+            ->setParameter('statuses', self::PAID_STATUSES)
+            ->setParameter('since', $since)
+            ->getQuery()
+            ->getSingleResult();
+
+        return ['revenue' => (float) $sales['revenue'], 'orders' => (int) $sales['orders']];
+    }
+
+    /** Commandes payées qui attendent leur expédition. */
+    public function countToShip(): int
+    {
+        return (int) $this->createQueryBuilder('o')
+            ->select('COUNT(o.id)')
+            ->andWhere('o.status IN (:statuses)')
+            ->setParameter('statuses', self::TO_SHIP_STATUSES)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Dernières commandes, tous statuts confondus. Le nom du client est figé sur la commande : aucune jointure.
+     *
+     * @return list<Order>
+     */
+    public function findLatest(int $limit): array
+    {
+        /** @var list<Order> $orders */
+        $orders = $this->createQueryBuilder('o')
+            ->orderBy('o.created_at', 'DESC')
+            ->addOrderBy('o.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+
+        return $orders;
     }
 
     /** Une commande payée du client contient-elle ce produit ? Règle des avis vérifiés. */
