@@ -1,7 +1,7 @@
 <aside class="w-full">
     <div class="mb-5 flex items-center justify-between gap-3">
         <h2 class="text-lg font-semibold text-slate-900">
-            Filtres
+            {{ 'listing.filters.title'|trans }}
             <span
                 class="ml-1 hidden text-sm font-normal text-muted"
                 data-filter-target="count"
@@ -13,21 +13,21 @@
             class="inline-flex items-center rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white transition hover:opacity-90"
             data-action="filter#clearAll"
         >
-            Effacer tout
+            {{ 'listing.filters.clear_all'|trans }}
         </button>
     </div>
 
     <div class="space-y-4">
         {# Prix #}
         {% component 'filter_accordion' with {
-            title: "Prix",
+            title: 'listing.filters.price'|trans,
             open: false
         } %}
             {% block content %}
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="min_price" class="mb-1 block text-xs font-medium text-slate-600">
-                            Min
+                            {{ 'listing.filters.min'|trans }}
                         </label>
                         <input
                             type="number"
@@ -43,7 +43,7 @@
 
                     <div>
                         <label for="max_price" class="mb-1 block text-xs font-medium text-slate-600">
-                            Max
+                            {{ 'listing.filters.max'|trans }}
                         </label>
                         <input
                             type="number"
@@ -82,7 +82,7 @@
         {# Catégories #}
         {% if categories is defined and categories is not empty %}
             {% component 'filter_accordion' with {
-                title: "Catégorie",
+                title: 'listing.filters.category'|trans,
                 open: true
             } %}
                 {% block content %}
@@ -114,7 +114,7 @@
         {# Marques #}
         {% if brands is defined and brands is not empty %}
             {% component 'filter_accordion' with {
-                title: "Marque",
+                title: 'listing.filters.brand'|trans,
                 open: true
             } %}
                 {% block content %}
@@ -144,7 +144,7 @@
 
         {# Nombre de résultats #}
         {% component 'filter_accordion' with {
-            title: "Nombre de résultats",
+            title: 'listing.filters.results_per_page'|trans,
             open: false
         } %}
             {% block content %}
@@ -161,29 +161,5 @@
                 </label>
             {% endblock %}
         {% endcomponent %}
-
-        {# Attributs #}
-        {% if attributes is defined and attributes is not empty %}
-            {% component 'filter_accordion' with {
-                title: "Caractéristiques",
-                open: true
-            } %}
-                {% block content %}
-                    <div class="space-y-3 max-h-48 overflow-y-auto">
-                        {% for attribute in attributes %}
-                            <label class="flex cursor-pointer items-center gap-3">
-                                <input
-                                    type="checkbox"
-                                    name="attributes[]"
-                                    value="{{ attribute.id }}"
-                                    class="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary"
-                                >
-                                <span class="text-sm font-medium text-slate-800">{{ attribute.name }}</span>
-                            </label>
-                        {% endfor %}
-                    </div>
-                {% endblock %}
-            {% endcomponent %}
-        {% endif %}
     </div>
 </aside>
