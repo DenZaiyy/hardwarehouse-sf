@@ -145,6 +145,7 @@ listing:
         title: Products
         quantity: Quantity
         specs: { boolean_true: 'Yes', boolean_false: 'No' }
+    filters: { availability: Availability, in_stock_only: 'In stock only' }
 form:
     password:
         show: Show

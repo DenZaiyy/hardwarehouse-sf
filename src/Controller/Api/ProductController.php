@@ -67,6 +67,10 @@ final class ProductController extends AbstractController
             $params['maxPrice'] = $maxPrice;
         }
 
+        if ($request->query->getBoolean('inStock')) {
+            $params['inStock'] = 'true';
+        }
+
         $categoriesData = $this->categoryCatalog->all();
         $brandsData = $this->apiService->fetchAllCached('brands', BrandDto::class);
 

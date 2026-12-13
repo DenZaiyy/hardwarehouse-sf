@@ -60,6 +60,25 @@
             {% endblock %}
         {% endcomponent %}
 
+        {# Disponibilité : l'API ne garde que les produits dont le stock est positif #}
+        {% component 'filter_accordion' with {
+            title: 'listing.filters.availability'|trans,
+            open: true
+        } %}
+            {% block content %}
+                <label class="flex cursor-pointer items-center gap-3">
+                    <input
+                        type="checkbox"
+                        name="in_stock"
+                        data-filter-param="inStock"
+                        value="true"
+                        class="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary"
+                    >
+                    <span class="text-sm font-medium text-slate-800">{{ 'listing.filters.in_stock_only'|trans }}</span>
+                </label>
+            {% endblock %}
+        {% endcomponent %}
+
         {# Catégories #}
         {% if categories is defined and categories is not empty %}
             {% component 'filter_accordion' with {

@@ -153,6 +153,7 @@ listing:
         title: 'La liste des produits'
         quantity: Quantité
         specs: { boolean_true: Oui, boolean_false: Non }
+    filters: { availability: Disponibilité, in_stock_only: 'En stock uniquement' }
 app:
     locale:
         en: Anglais

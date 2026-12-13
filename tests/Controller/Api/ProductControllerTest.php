@@ -361,6 +361,36 @@ final class ProductControllerTest extends WebTestCase
         self::assertCount(1, $crawler->filter('[role="tabpanel"]:not([hidden])'));
     }
 
+    public function testInStockFilterIsSentToTheApi(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/fr/produits?inStock=true');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('true', self::apiQueryOf('products')['inStock'] ?? null);
+    }
+
+    public function testProductListAsksForEveryProductWithoutTheInStockFilter(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/fr/produits');
+
+        self::assertArrayNotHasKey('inStock', self::apiQueryOf('products'));
+    }
+
+    public function testInStockFilterHasALabel(): void
+    {
+        $client = static::createClient();
+
+        $crawler = $client->request('GET', '/fr/produits');
+
+        $label = $crawler->filter('input[type="checkbox"][data-filter-param="inStock"][value="true"]')->closest('label');
+        self::assertNotNull($label);
+        self::assertSame('En stock uniquement', trim($label->text()));
+    }
+
     /** Espaces insécables (avant une unité, entre milliers) ramenés à des espaces simples */
     private static function plain(string $text): string
     {
