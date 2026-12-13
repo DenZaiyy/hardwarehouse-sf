@@ -14,6 +14,8 @@ menu:
     catalogue_back_office: 'Catalogue back office'
     back_to_site: 'Back to the website'
     logout: 'Log out'
+invoice:
+    open_pdf: 'View invoice (PDF)'
 dashboard:
     title: Dashboard
     figures: 'Sales figures'

@@ -14,6 +14,8 @@ menu:
     catalogue_back_office: 'Back-office du catalogue'
     back_to_site: 'Retour au site'
     logout: Déconnexion
+invoice:
+    open_pdf: 'Voir la facture (PDF)'
 dashboard:
     title: 'Tableau de bord'
     figures: 'Chiffres des ventes'
