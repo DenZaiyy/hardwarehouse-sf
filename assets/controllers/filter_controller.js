@@ -216,11 +216,12 @@ export default class extends Controller {
         const multiCounted = new Set()
 
         for (const element of this.formTarget.elements) {
-            if (!element.name || element.disabled) {
+            // Seuls les champs data-filter-param sont des filtres : le nombre de résultats par page est un réglage d'affichage
+            if (!element.name || element.disabled || !element.dataset.filterParam) {
                 continue
             }
 
-            const paramName = element.dataset.filterParam || element.name
+            const paramName = element.dataset.filterParam
 
             if (element.type === "checkbox") {
                 if (multiCounted.has(paramName)) {
