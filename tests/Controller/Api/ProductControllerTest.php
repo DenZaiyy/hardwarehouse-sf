@@ -9,6 +9,7 @@ use App\Service\Catalog\CatalogImageUrl;
 use App\Tests\Http\ApiMockResponseFactory;
 use App\Tests\Support\FakesCatalogApi;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
@@ -359,6 +360,70 @@ final class ProductControllerTest extends WebTestCase
         self::assertSame(['Description', 'Caractéristiques', 'Avis'], $tabs->each(static fn (Crawler $tab): string => trim($tab->text())));
         self::assertSame('Caractéristiques', trim($crawler->filter('[role="tab"][aria-selected="true"]')->text()));
         self::assertCount(1, $crawler->filter('[role="tabpanel"]:not([hidden])'));
+    }
+
+    public function testInStockFilterIsSentToTheApi(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/fr/produits?inStock=true');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('true', self::apiQueryOf('products')['inStock'] ?? null);
+    }
+
+    public function testProductListAsksForEveryProductWithoutTheInStockFilter(): void
+    {
+        $client = static::createClient();
+
+        $client->request('GET', '/fr/produits');
+
+        self::assertArrayNotHasKey('inStock', self::apiQueryOf('products'));
+    }
+
+    public function testInStockFilterHasALabel(): void
+    {
+        $client = static::createClient();
+
+        $crawler = $client->request('GET', '/fr/produits');
+
+        $label = $crawler->filter('input[type="checkbox"][data-filter-param="inStock"][value="true"]')->closest('label');
+        self::assertNotNull($label);
+        self::assertSame('En stock uniquement', trim($label->text()));
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>, string}>
+     */
+    public static function catalogueLabels(): iterable
+    {
+        yield 'français' => ['/fr/produits', ['Filtres', 'Effacer tout', 'Prix', 'Disponibilité', 'Catégorie', 'Marque', 'Nombre de résultats'], 'Affichage 1-20 de 25 article(s)'];
+        yield 'anglais' => ['/en/products', ['Filters', 'Clear all', 'Price', 'Availability', 'Category', 'Brand', 'Results per page'], 'Showing 1-20 of 25 item(s)'];
+    }
+
+    /**
+     * @param list<string> $labels
+     */
+    #[DataProvider('catalogueLabels')]
+    public function testFiltersAndPaginationSpeakThePageLanguage(string $url, array $labels, string $summary): void
+    {
+        $client = static::createClient();
+        $this->apiListsCategories([['slug' => 'processeurs']]);
+        $this->apiListsBrands(['AMD']);
+        ApiMockResponseFactory::respondWith('products', [
+            'data' => [self::productPayload(self::newProductSlug())],
+            'total' => 25,
+            'meta' => ['page' => 1, 'limit' => 20, 'totalPages' => 2, 'hasNext' => true, 'hasPrev' => false],
+        ]);
+
+        $crawler = $client->request('GET', $url);
+
+        $filters = $crawler->filter('[data-action="filter#clearAll"]')->closest('aside');
+        self::assertNotNull($filters);
+        foreach ($labels as $label) {
+            self::assertStringContainsString($label, $filters->text());
+        }
+        self::assertStringContainsString($summary, $crawler->filter('[data-filter-pagination]')->text());
     }
 
     /** Espaces insécables (avant une unité, entre milliers) ramenés à des espaces simples */

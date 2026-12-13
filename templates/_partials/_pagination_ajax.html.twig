@@ -1,7 +1,7 @@
 {% if pagination.totalPages > 1 %}
     <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mt-8">
         <span class="text-sm text-headline/60">
-            Affichage {{ pagination.start }}-{{ pagination.end }} de {{ pagination.total }} article(s)
+            {{ 'listing.pagination.summary'|trans({'%start%': pagination.start, '%end%': pagination.end, '%total%': pagination.total}) }}
         </span>
 
         {# Jusqu'à une dizaine de boutons de 40 px : ils passent à la ligne sur mobile au lieu de déborder #}

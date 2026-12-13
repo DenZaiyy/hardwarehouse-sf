@@ -153,6 +153,18 @@ listing:
         title: 'La liste des produits'
         quantity: Quantité
         specs: { boolean_true: Oui, boolean_false: Non }
+    filters:
+        title: Filtres
+        clear_all: 'Effacer tout'
+        price: Prix
+        min: Min
+        max: Max
+        availability: Disponibilité
+        in_stock_only: 'En stock uniquement'
+        category: Catégorie
+        brand: Marque
+        results_per_page: 'Nombre de résultats'
+    pagination: { summary: 'Affichage %start%-%end% de %total% article(s)' }
 app:
     locale:
         en: Anglais

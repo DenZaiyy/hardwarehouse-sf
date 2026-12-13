@@ -67,6 +67,10 @@ final class CategoryController extends AbstractController
             $params['maxPrice'] = $maxPrice;
         }
 
+        if ($request->query->getBoolean('inStock')) {
+            $params['inStock'] = 'true';
+        }
+
         $category = $this->apiService->fetchOne('categories/'.$slug, CategoryDto::class);
         try {
             $result = $this->apiService->fetchPaginated(

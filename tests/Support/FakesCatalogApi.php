@@ -135,6 +135,23 @@ trait FakesCatalogApi
         ApiMockResponseFactory::respondWith($path, ['error' => 'Service Unavailable'], $status);
     }
 
+    /**
+     * Paramètres de la dernière requête envoyée à l'API sur ce chemin.
+     *
+     * @return array<int|string, mixed>
+     */
+    private static function apiQueryOf(string $path): array
+    {
+        $sent = array_values(array_filter(
+            ApiMockResponseFactory::requests(),
+            static fn (array $request): bool => str_ends_with('/'.$request['path'], '/'.$path),
+        ));
+        self::assertNotEmpty($sent, "Aucune requête envoyée à l'API sur $path");
+        parse_str($sent[\count($sent) - 1]['query'], $query);
+
+        return $query;
+    }
+
     #[After]
     protected function forgetApiResponses(): void
     {
