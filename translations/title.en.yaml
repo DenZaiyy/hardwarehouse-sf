@@ -37,3 +37,11 @@ payment:
         title: 'Payment successful'
     cancel:
         title: 'Payment cancelled'
+legal:
+    notice: { title: 'Legal notice' }
+    terms_of_sale: { title: 'Terms of sale' }
+    terms_of_use: { title: 'Terms of use' }
+    privacy: { title: 'Privacy policy' }
+    about: { title: 'About' }
+    shipping: { title: 'Shipping and delivery' }
+    returns: { title: 'Returns and exchanges' }

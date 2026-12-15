@@ -1,0 +1,58 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}{{ 'legal.terms_of_use.title'|trans(domain = 'title') }}{% endblock %}
+{% block updated %}Last updated: 14 December 2026. The French version is authoritative.{% endblock %}
+
+{% block legal_content %}
+    <h2>1. Purpose</h2>
+    <p>
+        These terms govern the use of the HardWareHouse website, a fictitious shop built for an exam project and published
+        by Kevin Grischko (see the <a href="{{ path('legal.notice') }}">legal notice</a>). Creating an account means
+        accepting these terms.
+    </p>
+
+    <h2>2. Access to the website</h2>
+    <p>
+        The website is free to use. As a demonstration project, it may be interrupted, changed or reset at any time,
+        without notice.
+    </p>
+
+    <h2>3. Customer account</h2>
+    <p>
+        An account is created with an email address, confirmed through a link, and a password of at least twelve
+        characters, stored hashed. You are responsible for keeping your password confidential. You may delete your account
+        at any time from your profile, except while an order is under way.
+    </p>
+
+    <h2>4. Customer reviews</h2>
+    <p>
+        Only a customer who bought a product may rate and review it. A review shows your username, your rating and your
+        comment. It must remain courteous and be about the product. The publisher may remove an abusive, off-topic or
+        unlawful review.
+    </p>
+
+    <h2>5. PC configurator</h2>
+    <p>
+        The configurator only offers parts compatible with those already chosen, based on the catalogue specifications
+        (socket, form factor, memory, size, power). These checks help you choose, but do not replace reading the
+        manufacturers' datasheets.
+    </p>
+
+    <h2>6. Intellectual property</h2>
+    <p>
+        The website and its content are protected. Product brands and pictures belong to their owners and only illustrate
+        the demonstration catalogue.
+    </p>
+
+    <h2>7. Liability</h2>
+    <p>
+        The publisher takes care of the accuracy of the information published, without being able to guarantee it for a
+        demonstration catalogue. Nor is the publisher responsible for the third-party websites some links point to.
+    </p>
+
+    <h2>8. Personal data</h2>
+    <p>See the <a href="{{ path('legal.privacy') }}">privacy policy</a>.</p>
+
+    <h2>9. Changes and governing law</h2>
+    <p>These terms may change: the online version applies. They are governed by French law.</p>
+{% endblock %}

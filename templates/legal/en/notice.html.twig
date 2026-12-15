@@ -1,0 +1,52 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}{{ 'legal.notice.title'|trans(domain = 'title') }}{% endblock %}
+{% block updated %}Last updated: 14 December 2026. The French version is authoritative.{% endblock %}
+
+{% block legal_content %}
+    <p>
+        HardWareHouse is a <strong>fictitious shop</strong>, built for an exam project (French professional title
+        Concepteur Développeur d'Applications). No order is shipped and no real payment is collected: payments go through
+        Stripe's test mode.
+    </p>
+
+    <h2>Publisher</h2>
+    <p>
+        Kevin Grischko, private individual<br>
+        10 avenue de Bruxelles, 68350 Brunstatt-Didenheim, France<br>
+        Phone: +33 7 83 45 23 75<br>
+        Email: <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>
+    </p>
+    <p>Publication director: Kevin Grischko.</p>
+
+    <h2>Hosting</h2>
+    <p>
+        The website and its API are hosted by OVH SAS, a simplified joint-stock company with a share capital of
+        €50,000,000, registered with the Lille Métropole trade register under number 424 761 419, whose registered office
+        is at 2 rue Kellermann, 59100 Roubaix, France (phone: +33 9 72 10 10 07).
+    </p>
+    <p>
+        Traffic goes through the network of Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, United
+        States), which delivers and protects the website.
+    </p>
+
+    <h2>Intellectual property</h2>
+    <p>
+        The code, texts and visual identity of the website are the work of Kevin Grischko. Product names, brands and
+        pictures belong to their owners: they illustrate a demonstration catalogue, with no commercial relationship with
+        them. Any reproduction of the website, in whole or in part, requires the publisher's consent.
+    </p>
+
+    <h2>Personal data and cookies</h2>
+    <p>
+        The processing of personal data and the use of cookies are described in the
+        <a href="{{ path('legal.privacy') }}">privacy policy</a>. You can change your cookie choices at any time with the
+        <a href="#" data-consent-preferences>Manage cookies</a> link.
+    </p>
+
+    <h2>Reporting content</h2>
+    <p>
+        Does some content seem unlawful to you, a customer review for example? Write to
+        <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>, giving the page concerned.
+    </p>
+{% endblock %}

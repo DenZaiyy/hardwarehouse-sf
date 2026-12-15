@@ -1,0 +1,40 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}{{ 'legal.returns.title'|trans(domain = 'title') }}{% endblock %}
+{% block updated %}Dernière mise à jour : 14 décembre 2026{% endblock %}
+
+{% block legal_content %}
+    <p>
+        <strong>HardWareHouse étant une boutique fictive, aucun produit n'est livré ni repris.</strong> Cette page résume
+        les droits qui s'appliqueraient à un achat réel. Le détail figure dans les
+        <a href="{{ path('legal.terms_of_sale') }}">conditions générales de vente</a>.
+    </p>
+
+    <h2>Changer d'avis : 14 jours pour se rétracter</h2>
+    <p>
+        Vous disposez de quatorze jours à compter de la réception de votre commande pour vous rétracter, sans avoir à vous
+        justifier (article L221-18 du Code de la consommation). Il suffit de le déclarer sans ambiguïté par le
+        <a href="{{ path('app.contact') }}">formulaire de contact</a> ou à
+        <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>, ou d'envoyer le formulaire type reproduit
+        en annexe des conditions générales de vente.
+    </p>
+    <p>
+        Vous renvoyez ensuite les produits dans les quatorze jours, à vos frais. Le remboursement, frais de livraison
+        initiaux compris, intervient dans les quatorze jours qui suivent votre déclaration, par le moyen de paiement
+        utilisé pour la commande. Il peut être différé jusqu'à la réception des produits.
+    </p>
+
+    <h2>Un produit défectueux : les garanties légales</h2>
+    <p>
+        Un produit qui ne fonctionne pas ou ne correspond pas à sa description relève de la garantie légale de conformité,
+        pendant deux ans à compter de la livraison : vous choisissez entre la réparation et le remplacement, dans un délai
+        de trente jours. La garantie contre les vices cachés s'applique aussi, pendant deux ans à compter de la découverte
+        du défaut.
+    </p>
+
+    <h2>Nous écrire</h2>
+    <p>
+        Indiquez la référence de votre commande, disponible dans votre espace client, à
+        <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>.
+    </p>
+{% endblock %}

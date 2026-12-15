@@ -1,0 +1,117 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}{{ 'legal.privacy.title'|trans(domain = 'title') }}{% endblock %}
+{% block updated %}Last updated: 14 December 2026. The French version is authoritative.{% endblock %}
+
+{% block legal_content %}
+    <p>
+        This page explains which personal data HardWareHouse processes, why, for how long and with whom, in accordance
+        with the General Data Protection Regulation (GDPR) and the French Data Protection Act.
+    </p>
+
+    <h2>Data controller</h2>
+    <p>
+        Kevin Grischko, publisher of the website (see the <a href="{{ path('legal.notice') }}">legal notice</a>). For any
+        question or request: <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>.
+    </p>
+
+    <h2>Data processed</h2>
+    <table>
+        <thead>
+            <tr><th scope="col">Processing</th><th scope="col">Data</th><th scope="col">Legal basis</th><th scope="col">Retention period</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Customer account</td>
+                <td>Username, email, hashed password, addresses, optional profile picture</td>
+                <td>Performance of the contract</td>
+                <td>Until the account is deleted</td>
+            </tr>
+            <tr>
+                <td>Orders and invoices</td>
+                <td>Name, delivery and billing addresses, email, products, amounts, payment method</td>
+                <td>Performance of the contract, legal obligation</td>
+                <td>Ten years for accounting records (article L123-22 of the French Commercial Code). When the account is deleted, the email is erased from the orders.</td>
+            </tr>
+            <tr>
+                <td>Payment</td>
+                <td>Handled by Stripe. The website never receives card data.</td>
+                <td>Performance of the contract</td>
+                <td>According to Stripe's obligations</td>
+            </tr>
+            <tr>
+                <td>Customer reviews</td>
+                <td>Username, rating, comment, date</td>
+                <td>Performance of the contract (verified reviews service)</td>
+                <td>Until the review or the account is deleted</td>
+            </tr>
+            <tr>
+                <td>Contact form</td>
+                <td>Name, email, subject, message</td>
+                <td>Legitimate interest (answering your request)</td>
+                <td>As long as needed to handle the request</td>
+            </tr>
+            <tr>
+                <td>Newsletter</td>
+                <td>Email</td>
+                <td>Consent, confirmed by a second email</td>
+                <td>Until you unsubscribe, with the link included in every email</td>
+            </tr>
+            <tr>
+                <td>Audience measurement (Google Analytics)</td>
+                <td>Pages viewed, purchase journey, technical browser information</td>
+                <td>Consent</td>
+                <td>Cookies of thirteen months at most</td>
+            </tr>
+            <tr>
+                <td>Form protection (Google reCAPTCHA)</td>
+                <td>Technical browser and browsing information on the sign-up and contact pages</td>
+                <td>Legitimate interest (fighting bots)</td>
+                <td>According to Google's rules</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Recipients and processors</h2>
+    <p>Data is neither sold nor rented. It is only entrusted to the providers the service needs:</p>
+    <ul>
+        <li>OVH SAS (France): hosting of the website, its API and the database</li>
+        <li>Cloudflare, Inc. (United States): network delivery and security</li>
+        <li>Stripe Payments Europe, Limited (Ireland): payment</li>
+        <li>Brevo, Sendinblue SAS (France): sending emails and the newsletter</li>
+        <li>Google Ireland Limited (Ireland): audience measurement, with consent, and reCAPTCHA</li>
+    </ul>
+    <p>
+        Cloudflare, Stripe and Google may transfer data to the United States. These transfers rely on the EU-US Data
+        Privacy Framework or on the standard contractual clauses of the European Commission.
+    </p>
+
+    <h2>Cookies</h2>
+    <p>The website sets two categories of cookies:</p>
+    <ul>
+        <li><strong>necessary</strong>, without consent: session, cart, form protection and storage of your cookie choices</li>
+        <li><strong>audience measurement</strong>, only with your consent: Google Analytics cookies (<code>_ga</code>)</li>
+    </ul>
+    <p>
+        Google Analytics is only loaded after your consent. Your choice is kept for six months, then you are asked again.
+        You can change it at any time with the <a href="#" data-consent-preferences>Manage cookies</a> link.
+    </p>
+
+    <h2>Your rights</h2>
+    <p>
+        You have the right to access, rectify, erase, restrict, object to and port your data, to withdraw your consent at
+        any time and to set instructions for what happens to your data after your death. You can delete your account
+        yourself from your profile. For any other request, write to
+        <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>: you will get an answer within one month.
+    </p>
+    <p>
+        If you believe your rights are not respected, you can lodge a complaint with the CNIL, the French data protection
+        authority (<a href="https://www.cnil.fr" rel="noopener" target="_blank">www.cnil.fr</a>).
+    </p>
+
+    <h2>Security</h2>
+    <p>
+        Traffic is encrypted (HTTPS), passwords are hashed and access to the administration is restricted to
+        administrators. The security measures of the website are reviewed with every change.
+    </p>
+{% endblock %}

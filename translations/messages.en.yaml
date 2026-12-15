@@ -41,7 +41,7 @@ user:
                 billing: 'Billing address'
     registration:
         title: 'Create your account'
-        agree_terms: { label: 'I accept the terms of use', is_true: 'You must accept the terms of use.' }
+        agree_terms: { label: "I accept the <a href='%terms_url%' target='_blank' class='underline'>terms of use<span class='sr-only'> (new tab)</span></a>", is_true: 'You must accept the terms of use.' }
         email: { label: 'Email address' }
         username: { label: Username }
         password: { label: Password, confirm: { label: 'Confirm the password' }, help: '12 to 32 characters, including at least one uppercase letter, one lowercase letter, one digit and one special character.' }
@@ -200,6 +200,7 @@ footer:
         phone: "Phone"
     information:
         title: "Information"
+        legal_notice: 'Legal notice'
         about: "About us"
         contact: "Contact us"
         shipping: "Shipping and delivery"
