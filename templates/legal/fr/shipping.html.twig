@@ -1,0 +1,43 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}{{ 'legal.shipping.title'|trans(domain = 'title') }}{% endblock %}
+{% block updated %}Dernière mise à jour : 14 décembre 2026{% endblock %}
+
+{% block legal_content %}
+    <p>
+        <strong>HardWareHouse étant une boutique fictive, aucune commande n'est réellement expédiée.</strong> Cette page
+        décrit le fonctionnement que suivrait une vraie livraison.
+    </p>
+
+    <h2>Transporteurs et tarifs</h2>
+    {% if carriers is empty %}
+        <p>Aucun transporteur n'est proposé pour le moment.</p>
+    {% else %}
+        <p>Le transporteur se choisit à l'étape Livraison de la commande. Les tarifs s'entendent toutes taxes comprises.</p>
+        <table>
+            <thead><tr><th scope="col">Transporteur</th><th scope="col">Détails</th><th scope="col">Prix TTC</th></tr></thead>
+            <tbody>
+                {% for carrier in carriers %}
+                    <tr>
+                        <td>{{ carrier.name }}</td>
+                        <td>{{ carrier.description|striptags }}</td>
+                        <td class="text-nowrap">{{ carrier.price|format_currency('EUR') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <h2>Zones de livraison</h2>
+    <p>La livraison est proposée vers les pays listés dans le formulaire d'adresse de la commande.</p>
+
+    <h2>Suivi et réception</h2>
+    <p>
+        À l'expédition, la commande passe au statut Expédié dans l'espace client. À la réception, vérifiez l'état du
+        colis devant le livreur et signalez tout dommage dans les meilleurs délais, en écrivant à
+        <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>. Les risques de perte ou d'endommagement
+        vous sont transférés quand vous prenez physiquement possession du colis (article L216-4 du Code de la consommation).
+    </p>
+
+    <p>Les conditions complètes figurent dans les <a href="{{ path('legal.terms_of_sale') }}">conditions générales de vente</a>.</p>
+{% endblock %}

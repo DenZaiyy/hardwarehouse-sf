@@ -41,7 +41,7 @@ user:
                 billing: 'Adresse de facturation'
     registration:
         title: 'Créez votre compte'
-        agree_terms: { label: "J'accepte les conditions générales d'utilisation", is_true: "Vous devez accepter les conditions générales d'utilisation." }
+        agree_terms: { label: "J'accepte les <a href='%terms_url%' target='_blank' class='underline'>conditions générales d'utilisation<span class='sr-only'> (nouvel onglet)</span></a>", is_true: "Vous devez accepter les conditions générales d'utilisation." }
         email: { label: 'Adresse e-mail' }
         username: { label: Pseudonyme }
         password: { label: 'Mot de passe', confirm: { label: 'Confirmez le mot de passe' }, help: '12 à 32 caractères, dont au moins une majuscule, une minuscule, un chiffre et un caractère spécial.' }
@@ -202,6 +202,7 @@ footer:
         phone: Téléphone
     information:
         title: Information
+        legal_notice: 'Mentions légales'
         about: 'À propos de nous'
         contact: 'Nous contacter'
         shipping: 'Expédition et livraison'

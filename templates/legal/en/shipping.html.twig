@@ -1,0 +1,43 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}{{ 'legal.shipping.title'|trans(domain = 'title') }}{% endblock %}
+{% block updated %}Last updated: 14 December 2026. The French version is authoritative.{% endblock %}
+
+{% block legal_content %}
+    <p>
+        <strong>HardWareHouse being a fictitious shop, no order is actually shipped.</strong> This page describes how a
+        real delivery would work.
+    </p>
+
+    <h2>Carriers and rates</h2>
+    {% if carriers is empty %}
+        <p>No carrier is available at the moment.</p>
+    {% else %}
+        <p>The carrier is chosen at the Delivery step of the checkout. Rates include VAT.</p>
+        <table>
+            <thead><tr><th scope="col">Carrier</th><th scope="col">Details</th><th scope="col">Price incl. VAT</th></tr></thead>
+            <tbody>
+                {% for carrier in carriers %}
+                    <tr>
+                        <td>{{ carrier.name }}</td>
+                        <td>{{ carrier.description|striptags }}</td>
+                        <td class="text-nowrap">{{ carrier.price|format_currency('EUR') }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <h2>Delivery areas</h2>
+    <p>Delivery is offered to the countries listed in the address form of the checkout.</p>
+
+    <h2>Tracking and receipt</h2>
+    <p>
+        Once shipped, the order moves to the Shipped status in the customer area. On receipt, check the parcel in front of
+        the courier and report any damage as soon as possible to
+        <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>. The risk of loss or damage passes to you
+        when you take physical possession of the parcel (article L216-4 of the French Consumer Code).
+    </p>
+
+    <p>The full conditions are set out in the <a href="{{ path('legal.terms_of_sale') }}">terms of sale</a>.</p>
+{% endblock %}

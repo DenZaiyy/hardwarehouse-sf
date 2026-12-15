@@ -1,0 +1,108 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}{{ 'legal.terms_of_sale.title'|trans(domain = 'title') }}{% endblock %}
+{% block updated %}Dernière mise à jour : 14 décembre 2026{% endblock %}
+
+{% block legal_content %}
+    <p>
+        <strong>HardWareHouse est une boutique fictive : aucun contrat de vente n'est conclu, aucun produit n'est livré et
+        aucun paiement réel n'est encaissé.</strong> Ces conditions décrivent, à titre de démonstration, celles qui
+        s'appliqueraient à une vente réelle.
+    </p>
+
+    <h2>1. Vendeur</h2>
+    <p>{{ seller.name }}, {{ seller.address }}. SIRET : {{ seller.siret }}. TVA intracommunautaire : {{ seller.vat_number }}.</p>
+    <p>Contact : <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a> ou le <a href="{{ path('app.contact') }}">formulaire de contact</a>.</p>
+
+    <h2>2. Champ d'application</h2>
+    <p>
+        Ces conditions régissent les ventes conclues sur le site entre le vendeur et un consommateur. Elles sont acceptées
+        au moment de la commande, dans la version en ligne à cette date.
+    </p>
+
+    <h2>3. Produits</h2>
+    <p>
+        Les caractéristiques essentielles de chaque produit figurent sur sa fiche. La disponibilité affichée correspond au
+        stock au moment de la consultation, et le stock est vérifié de nouveau avant le paiement.
+    </p>
+
+    <h2>4. Prix</h2>
+    <p>
+        Les prix sont indiqués en euros, toutes taxes comprises (TVA de 20 %). Les frais de livraison, eux aussi TTC,
+        dépendent du transporteur choisi et s'affichent avant la validation de la commande. Le prix facturé est celui
+        affiché au moment de la commande.
+    </p>
+
+    <h2>5. Commande</h2>
+    <p>
+        La commande suit quatre étapes : adresses, livraison, récapitulatif et paiement. Le récapitulatif permet de
+        vérifier et de corriger la commande avant de payer. Le paiement validé, un e-mail de confirmation est envoyé et la
+        facture est disponible dans l'espace client.
+    </p>
+
+    <h2>6. Paiement</h2>
+    <p>
+        Le paiement s'effectue par carte bancaire ou par PayPal, sur la page sécurisée de Stripe (Stripe Payments Europe,
+        Limited), avec l'authentification forte 3-D Secure quand la banque l'exige. Le site ne voit ni ne conserve jamais
+        les données de carte. Le montant est débité à la validation du paiement.
+    </p>
+
+    <h2>7. Livraison</h2>
+    <p>
+        Les produits sont livrés à l'adresse indiquée, par le transporteur choisi (voir la page
+        <a href="{{ path('page.shipping') }}">Expédition et livraison</a>). Les risques sont transférés au client quand il
+        prend physiquement possession des produits (article L216-4 du Code de la consommation). En cas de retard, le client
+        peut, après une mise en demeure restée sans effet, résoudre le contrat (article L216-6).
+    </p>
+
+    <h2>8. Droit de rétractation</h2>
+    <p>
+        Le client dispose de quatorze jours à compter de la réception des produits pour se rétracter, sans motif
+        (article L221-18 du Code de la consommation). Il en informe le vendeur par une déclaration dénuée d'ambiguïté :
+        formulaire de contact, e-mail ou formulaire type ci-dessous.
+    </p>
+    <p>
+        Il renvoie les produits au plus tard quatorze jours après sa déclaration. Les frais de retour sont à sa charge. Le
+        vendeur rembourse la totalité des sommes versées, frais de livraison initiaux compris (hors surcoût d'un mode de
+        livraison plus cher que l'offre standard), dans les quatorze jours suivant la déclaration, par le moyen de paiement
+        utilisé. Il peut différer le remboursement jusqu'à la récupération des produits ou la preuve de leur expédition
+        (article L221-24).
+    </p>
+
+    <h2>9. Garanties légales</h2>
+    <p>
+        Le vendeur répond des défauts de conformité existant lors de la délivrance (articles L217-3 et suivants du Code de
+        la consommation). Le client dispose de deux ans à compter de la délivrance pour agir. Pendant ce délai, il n'a pas à
+        prouver que le défaut existait déjà. Il choisit entre la réparation et le remplacement, réalisés dans un délai de
+        trente jours. Un bien réparé bénéficie d'une extension de garantie de six mois.
+    </p>
+    <p>
+        Le vendeur répond aussi des vices cachés (articles 1641 à 1649 du Code civil). Le client agit dans les deux ans de
+        la découverte du vice et choisit entre la résolution de la vente et une réduction du prix.
+    </p>
+
+    <h2>10. Données personnelles</h2>
+    <p>Voir la <a href="{{ path('legal.privacy') }}">politique de confidentialité</a>.</p>
+
+    <h2>11. Litiges</h2>
+    <p>
+        En cas de litige, le client s'adresse d'abord au vendeur. La société étant fictive, aucun médiateur de la
+        consommation n'a été désigné, alors qu'un vendeur réel y est tenu (article L612-1 du Code de la consommation).
+        Ces conditions sont soumises au droit français.
+    </p>
+
+    <h2>Annexe : formulaire de rétractation</h2>
+    <p>À compléter et renvoyer uniquement pour vous rétracter :</p>
+    <blockquote class="border-l-4 border-slate-200 pl-4 text-muted">
+        <p>À l'attention de {{ seller.name }}, {{ seller.address }}, support@hardwarehouse.fr :</p>
+        <p>
+            Je vous notifie par la présente ma rétractation du contrat portant sur la vente du bien ci-dessous.<br>
+            Commandé le : ............ Reçu le : ............<br>
+            Référence de la commande : ............<br>
+            Nom du consommateur : ............<br>
+            Adresse du consommateur : ............<br>
+            Signature du consommateur (uniquement en cas de notification sur papier) : ............<br>
+            Date : ............
+        </p>
+    </blockquote>
+{% endblock %}

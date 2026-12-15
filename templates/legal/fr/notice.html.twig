@@ -1,0 +1,52 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}{{ 'legal.notice.title'|trans(domain = 'title') }}{% endblock %}
+{% block updated %}Dernière mise à jour : 14 décembre 2026{% endblock %}
+
+{% block legal_content %}
+    <p>
+        HardWareHouse est une <strong>boutique fictive</strong>, réalisée dans le cadre d'un projet d'examen (titre
+        professionnel Concepteur Développeur d'Applications). Aucune commande n'est expédiée et aucun paiement réel n'est
+        encaissé : les paiements passent par le mode test de Stripe.
+    </p>
+
+    <h2>Éditeur du site</h2>
+    <p>
+        Kevin Grischko, particulier<br>
+        10 avenue de Bruxelles, 68350 Brunstatt-Didenheim, France<br>
+        Téléphone : +33 7 83 45 23 75<br>
+        E-mail : <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>
+    </p>
+    <p>Directeur de la publication : Kevin Grischko.</p>
+
+    <h2>Hébergement</h2>
+    <p>
+        Le site et son API sont hébergés par OVH SAS, société par actions simplifiée au capital de 50 000 000 €,
+        immatriculée au RCS de Lille Métropole sous le numéro 424 761 419, dont le siège est situé 2 rue Kellermann,
+        59100 Roubaix, France (téléphone : +33 9 72 10 10 07).
+    </p>
+    <p>
+        Le trafic transite par le réseau de Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, États-Unis),
+        qui assure la distribution et la protection du site.
+    </p>
+
+    <h2>Propriété intellectuelle</h2>
+    <p>
+        Le code, les textes et la charte graphique du site sont l'œuvre de Kevin Grischko. Les noms, marques et visuels
+        des produits appartiennent à leurs titulaires : ils illustrent un catalogue de démonstration, sans aucun lien
+        commercial avec eux. Toute reproduction du site, en tout ou partie, demande l'accord de l'éditeur.
+    </p>
+
+    <h2>Données personnelles et cookies</h2>
+    <p>
+        Le traitement des données personnelles et l'usage des cookies sont décrits dans la
+        <a href="{{ path('legal.privacy') }}">politique de confidentialité</a>. Vos choix sur les cookies se modifient à
+        tout moment par le lien <a href="#" data-consent-preferences>Gérer les cookies</a>.
+    </p>
+
+    <h2>Signaler un contenu</h2>
+    <p>
+        Un contenu vous paraît illicite, par exemple un avis client ? Écrivez à
+        <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a> en indiquant la page concernée.
+    </p>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}{{ 'legal.about.title'|trans(domain = 'title') }}{% endblock %}
+{% block updated %}Dernière mise à jour : 14 décembre 2026{% endblock %}
+
+{% block legal_content %}
+    <p>
+        HardWareHouse est une boutique de composants informatiques <strong>fictive</strong>. Je l'ai conçue et développée
+        seul, en parallèle de mon alternance, pour le titre professionnel Concepteur Développeur d'Applications. Elle
+        fonctionne comme une vraie boutique, mais aucune commande n'est expédiée et aucun paiement réel n'est encaissé.
+    </p>
+
+    <h2>Ce que le site fait</h2>
+    <ul>
+        <li>un catalogue de composants, filtrable par prix, disponibilité, catégorie et marque</li>
+        <li>un configurateur de PC qui ne propose que des pièces compatibles avec celles déjà choisies</li>
+        <li>un panier, un tunnel de commande en quatre étapes et un paiement par carte ou PayPal (mode test de Stripe)</li>
+        <li>un espace client avec les commandes, les factures, les adresses et les avis vérifiés.</li>
+    </ul>
+
+    <h2>Comment il est construit</h2>
+    <p>
+        La boutique est une application Symfony, adossée à une base PostgreSQL. Le catalogue vient d'une API REST écrite
+        avec Next.js, qui a son propre back-office. Les deux applications sont hébergées chez OVH, derrière Cloudflare.
+    </p>
+
+    <h2>Me contacter</h2>
+    <p>
+        Une question sur le projet ? Passez par le <a href="{{ path('app.contact') }}">formulaire de contact</a> ou
+        écrivez à <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>.
+    </p>
+{% endblock %}

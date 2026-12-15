@@ -1,0 +1,32 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}{{ 'legal.about.title'|trans(domain = 'title') }}{% endblock %}
+{% block updated %}Last updated: 14 December 2026{% endblock %}
+
+{% block legal_content %}
+    <p>
+        HardWareHouse is a <strong>fictitious</strong> computer parts shop. I designed and built it on my own, alongside my
+        work-study programme, for the French professional title Concepteur Développeur d'Applications. It works like a
+        real shop, but no order is shipped and no real payment is collected.
+    </p>
+
+    <h2>What the website does</h2>
+    <ul>
+        <li>a catalogue of parts, filtered by price, availability, category and brand</li>
+        <li>a PC configurator that only offers parts compatible with those already chosen</li>
+        <li>a cart, a four-step checkout and payment by card or PayPal (Stripe's test mode)</li>
+        <li>a customer area with orders, invoices, addresses and verified reviews</li>
+    </ul>
+
+    <h2>How it is built</h2>
+    <p>
+        The shop is a Symfony application backed by a PostgreSQL database. The catalogue comes from a REST API written with
+        Next.js, which has its own back office. Both applications are hosted by OVH, behind Cloudflare.
+    </p>
+
+    <h2>Contact me</h2>
+    <p>
+        A question about the project? Use the <a href="{{ path('app.contact') }}">contact form</a> or write to
+        <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>.
+    </p>
+{% endblock %}

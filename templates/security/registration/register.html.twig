@@ -57,7 +57,7 @@
         <div>
             <div class="flex items-center gap-2">
                 {{ form_widget(registrationForm.agreeTerms, {attr: {class: 'size-5'}}) }}
-                {{ form_label(registrationForm.agreeTerms) }}
+                {{ form_label(registrationForm.agreeTerms, null, {label_html: true, label_translation_parameters: {'%terms_url%': path('legal.terms_of_use')}}) }}
             </div>
             {{ form_errors(registrationForm.agreeTerms) }}
         </div>
