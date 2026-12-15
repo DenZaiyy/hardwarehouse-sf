@@ -8,6 +8,7 @@ use App\Enum\AddressType;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
@@ -17,11 +18,13 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @extends AbstractSecuredCrudController<Address>
  */
+#[IsGranted('ROLE_ADMIN')]
 class AddressCrudController extends AbstractSecuredCrudController
 {
     public function __construct(private readonly TranslatorInterface $translator)
@@ -31,6 +34,15 @@ class AddressCrudController extends AbstractSecuredCrudController
     public static function getEntityFqcn(): string
     {
         return Address::class;
+    }
+
+    // Libellés traduits dans le domaine admin : sans eux, EasyAdmin affichait le nom de la classe
+    #[\Override]
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('entity.address.singular')
+            ->setEntityLabelInPlural('entity.address.plural');
     }
 
     #[\Override]

@@ -40,6 +40,15 @@ class UserCrudController extends AbstractSecuredCrudController
         return User::class;
     }
 
+    // Libellés traduits dans le domaine admin : sans eux, EasyAdmin affichait le nom de la classe
+    #[\Override]
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('entity.user.singular')
+            ->setEntityLabelInPlural('entity.user.plural');
+    }
+
     /**
      * Un compte se crée par l'inscription ou le tunnel de commande, avec la vérification de l'e-mail et la
      * politique de mot de passe : le back-office n'en gère que les rôles et le bannissement. Il supprime un compte

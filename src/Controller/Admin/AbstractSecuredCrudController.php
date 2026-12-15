@@ -3,22 +3,19 @@
 namespace App\Controller\Admin;
 
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Base class for every admin CRUD controller.
+ * Classe de base des contrôleurs CRUD de l'administration.
  *
- * `security.yaml`'s `access_control` cannot reliably protect these routes: they are
- * prefixed by `{_locale}` (`/fr/admin/...`, `/en/admin/...`), so a plain `^/admin` rule
- * never matches. Authorization is therefore enforced here, colocated with the code it
- * protects, so a new CRUD controller is secured by construction instead of depending on
- * someone remembering to update a central regex.
+ * Chaque contrôleur qui en hérite porte lui-même son #[IsGranted] : les attributs PHP ne s'héritent pas, et Symfony ne lit
+ * que ceux de la classe concrète, si bien qu'un attribut posé ici ne protégeait aucun écran (B109). AdminControllersRoleTest
+ * fait échouer la CI quand un contrôleur l'oublie. C'est la protection colocalisée avec le code, indépendante de la règle
+ * access_control de security.yaml, qui avait cessé de correspondre aux routes quand elles ont pris le préfixe de la langue.
  *
  * @template TEntity of object
  *
  * @extends AbstractCrudController<TEntity>
  */
-#[IsGranted('ROLE_ADMIN')]
 abstract class AbstractSecuredCrudController extends AbstractCrudController
 {
 }

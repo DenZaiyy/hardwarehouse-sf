@@ -3,20 +3,32 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Carrier;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextEditorField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * @extends AbstractSecuredCrudController<Carrier>
  */
+#[IsGranted('ROLE_ADMIN')]
 class CarrierCrudController extends AbstractSecuredCrudController
 {
     public static function getEntityFqcn(): string
     {
         return Carrier::class;
+    }
+
+    // Libellés traduits dans le domaine admin : sans eux, EasyAdmin affichait le nom de la classe
+    #[\Override]
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('entity.carrier.singular')
+            ->setEntityLabelInPlural('entity.carrier.plural');
     }
 
     #[\Override]

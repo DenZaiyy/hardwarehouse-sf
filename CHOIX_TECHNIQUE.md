@@ -413,6 +413,11 @@ La boutique applique une défense en profondeur. Les couches réseau sont décri
 
 - `access_control` réserve l'administration aux administrateurs, la gestion des utilisateurs aux super-administrateurs
   et l'espace client aux clients connectés.
+- Chaque contrôleur de l'administration porte aussi son propre `#[IsGranted]` (`ROLE_ADMIN`, `ROLE_SUPER_ADMIN` pour les
+  utilisateurs). Les attributs PHP ne s'héritent pas : celui de la classe parente `AbstractSecuredCrudController` ne
+  protégeait aucun écran. `AdminControllersRoleTest` fait échouer la CI dès qu'un contrôleur l'oublie. Les deux
+  protections sont indépendantes : une règle `access_control` qui cesse de correspondre aux routes, comme lors du passage
+  au préfixe de la langue, ne laisse plus l'administration ouverte.
 - Des Voters (`AddressVoter`, `OrderVoter`, `ConfigurationVoter`, `ProductReviewVoter`) vérifient qu'une ressource
   appartient bien au client. La ressource d'un autre client répond 404 et non 403 : la réponse ne révèle pas qu'elle
   existe.
