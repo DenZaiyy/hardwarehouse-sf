@@ -20,7 +20,7 @@
                 {% for carrier in carriers %}
                     <tr>
                         <td>{{ carrier.name }}</td>
-                        <td>{{ carrier.description }}</td>
+                        <td>{{ carrier.description|striptags }}</td>
                         <td class="text-nowrap">{{ carrier.price|format_currency('EUR') }}</td>
                     </tr>
                 {% endfor %}

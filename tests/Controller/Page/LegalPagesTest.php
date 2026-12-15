@@ -57,10 +57,10 @@ final class LegalPagesTest extends WebTestCase
         }
     }
 
-    public function testShippingPageListsTheCarriersWithTheirPriceIncludingTax(): void
+    public function testShippingPageListsTheCarriersWithTheirDescriptionAndPriceIncludingTax(): void
     {
         $client = static::createClient();
-        $carrier = (new Carrier())->setName('Transporteur '.bin2hex(random_bytes(3)))->setDescription('Livré en 48 h')->setPrice('5.90');
+        $carrier = (new Carrier())->setName('Transporteur '.bin2hex(random_bytes(3)))->setDescription('<div>Livré en 48 h</div>')->setPrice('5.90');
         $this->entityManager()->persist($carrier);
         $this->entityManager()->flush();
 
@@ -68,6 +68,9 @@ final class LegalPagesTest extends WebTestCase
 
         self::assertSelectorTextContains('main table', (string) $carrier->getName());
         self::assertSelectorTextContains('main table', '5,90');
+        // La description vient de l'éditeur de texte de l'administration, en HTML : ses balises ne s'affichent pas
+        self::assertSelectorTextContains('main table', 'Livré en 48 h');
+        self::assertSelectorTextNotContains('main table', '<div>');
     }
 
     /** @return iterable<string, array{string, list<string>}> */
