@@ -1,0 +1,42 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+{% trans_default_domain 'admin' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{#
+    Page d'une étape de la commande (préparer, expédier, livrer) : un récapitulatif, puis le formulaire en POST qui
+    porte le jeton CSRF. Variables : order, transition (prepare, ship ou deliver), form, detail_url.
+#}
+{% block content_title %}{{ ('order.' ~ transition ~ '.title')|trans({'%reference%': order.reference}) }}{% endblock %}
+
+{% block main %}
+    <div class="row">
+        <div class="col-lg-7">
+            <table class="table table-borderless table-sm w-auto mb-4">
+                <tbody>
+                    <tr>
+                        <th scope="row" class="fw-normal text-secondary pe-4">{{ 'order.transition.customer'|trans }}</th>
+                        <td>{{ order.userFullNameSnapshot }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="fw-normal text-secondary pe-4">{{ 'order.transition.total'|trans }}</th>
+                        <td>{{ order.totalAmount|format_currency('EUR') }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="fw-normal text-secondary pe-4">{{ 'order.transition.carrier'|trans }}</th>
+                        <td>{{ order.carrierNameSnapshot|default('-') }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            {{ form_start(form) }}
+                {# Erreurs du formulaire entier, dont un jeton CSRF refusé : sans elles, le refus restait muet #}
+                {{ form_errors(form) }}
+                {{ form_rest(form) }}
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">{{ ('order.' ~ transition ~ '.submit')|trans }}</button>
+                    <a href="{{ detail_url }}" class="btn btn-secondary">{{ 'order.transition.cancel'|trans }}</a>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

@@ -8,6 +8,8 @@ use App\Trait\TimestampTrait;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ShipmentRepository::class)]
+// Sans cet attribut, les rappels PrePersist et PreUpdate de TimestampTrait ne se déclenchent pas : created_at restait vide
+#[ORM\HasLifecycleCallbacks]
 class Shipment
 {
     use TimestampTrait;

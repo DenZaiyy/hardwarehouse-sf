@@ -90,7 +90,8 @@ final class AdminPagesTest extends WebTestCase
      */
     public static function creationForms(): iterable
     {
-        foreach (['/address', '/carrier', '/cart', '/cart-line', '/order-line', '/shipment'] as $path) {
+        // Plus d'expédition créée à la main : elle naît de l'action Expédier d'une commande (OrderFulfillmentPagesTest)
+        foreach (['/address', '/carrier', '/cart', '/cart-line', '/order-line'] as $path) {
             yield '/fr/admin'.$path.'/new' => ['/fr/admin'.$path.'/new'];
         }
     }

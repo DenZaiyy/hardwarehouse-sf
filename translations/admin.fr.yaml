@@ -16,6 +16,32 @@ menu:
     logout: Déconnexion
 invoice:
     open_pdf: 'Voir la facture (PDF)'
+order:
+    prepare:
+        action: 'Passer en préparation'
+        title: 'Passer la commande %reference% en préparation ?'
+        submit: 'Passer en préparation'
+        done: 'La commande %reference% est en préparation.'
+    ship:
+        action: Expédier
+        title: 'Expédier la commande %reference%'
+        submit: "Valider l'expédition"
+        done: 'La commande %reference% est expédiée.'
+        carrier: Transporteur
+        carrier_placeholder: 'Choisir un transporteur'
+        tracking_number: 'Numéro de suivi'
+        tracking_help: 'Fictif, comme la boutique : il est envoyé au client sans lien vers le transporteur.'
+    deliver:
+        action: 'Marquer comme livrée'
+        title: 'Confirmer la livraison de la commande %reference% ?'
+        submit: 'Confirmer la livraison'
+        done: 'La commande %reference% est livrée.'
+    transition:
+        customer: Client
+        total: 'Total TTC'
+        carrier: 'Transporteur payé'
+        cancel: 'Retour à la commande'
+        not_allowed: "La commande %reference% a changé d'état : cette étape n'est plus possible."
 dashboard:
     title: 'Tableau de bord'
     figures: 'Chiffres des ventes'

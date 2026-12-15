@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\User\Profile;
 
+use App\Entity\Carrier;
 use App\Entity\Order;
 use App\Entity\OrderLine;
+use App\Entity\Shipment;
 use App\Entity\User;
 use App\Enum\OrderStatus;
+use App\Enum\ShipmentStatus;
 use App\Tests\Support\CreatesShopEntities;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -128,6 +131,43 @@ final class OrderControllerTest extends WebTestCase
 
         self::assertResponseRedirects();
         self::assertStringContainsString('/connexion', (string) $this->client->getResponse()->headers->get('Location'));
+    }
+
+    public function testShippedOrderShowsItsCarrierAndTrackingNumber(): void
+    {
+        $customer = $this->createUser();
+        $order = $this->orderWithLine($customer, quantity: 1)->setStatus(OrderStatus::SHIPPED);
+        $carrier = (new Carrier())->setName('Colissimo test')->setDescription('48 h')->setPrice('4.90');
+        $this->entityManager()->persist($carrier);
+        $order->addShipment((new Shipment())
+            ->setCarrier($carrier)
+            ->setTrackingNumber('6A123456789FR')
+            ->setExpeditionDate(new \DateTimeImmutable('2026-12-15 10:00:00'))
+            ->setStatus(ShipmentStatus::IN_TRANSIT));
+        $this->entityManager()->flush();
+        $this->client->loginUser($customer);
+
+        $page = $this->client->request('GET', '/fr/profile/orders/'.$order->getReference());
+
+        // L'étape atteinte porte le libellé du statut, comme le badge
+        self::assertSelectorTextContains('main ol[aria-label] [aria-current="step"]', 'Expédié');
+        $text = $page->filter('main')->text();
+        self::assertStringContainsString('6A123456789FR', $text);
+        self::assertStringContainsString('Colissimo test', $text);
+        self::assertStringContainsString('15/12/2026', $text);
+    }
+
+    public function testCancelledOrderShowsNoProgress(): void
+    {
+        $customer = $this->createUser();
+        $order = $this->orderWithLine($customer, quantity: 1)->setStatus(OrderStatus::CANCELLED);
+        $this->entityManager()->flush();
+        $this->client->loginUser($customer);
+
+        $this->client->request('GET', '/fr/profile/orders/'.$order->getReference());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('main ol[aria-label]');
     }
 
     /** Commande confirmée de 124,90 € TTC, port compris. */

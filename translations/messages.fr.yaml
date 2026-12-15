@@ -36,6 +36,14 @@ user:
             invoice:
                 label: Facture
                 download: 'Télécharger la facture (PDF)'
+            progress:
+                title: 'Suivi de la commande'
+            shipment:
+                carrier: Transporteur
+                tracking_number: 'Numéro de suivi'
+                shipped_on: 'Expédiée le'
+                delivered_on: 'Livrée le'
+                fictitious: 'Numéro fictif : HardWareHouse est une boutique de démonstration.'
             addresses:
                 delivery: 'Adresse de livraison'
                 billing: 'Adresse de facturation'

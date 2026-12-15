@@ -36,6 +36,14 @@ user:
             invoice:
                 label: Invoice
                 download: 'Download the invoice (PDF)'
+            progress:
+                title: 'Order tracking'
+            shipment:
+                carrier: Carrier
+                tracking_number: 'Tracking number'
+                shipped_on: 'Shipped on'
+                delivered_on: 'Delivered on'
+                fictitious: 'Fictitious number: HardWareHouse is a demo shop.'
             addresses:
                 delivery: 'Delivery address'
                 billing: 'Billing address'
