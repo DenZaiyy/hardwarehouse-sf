@@ -1,0 +1,24 @@
+{% extends 'emails/order/_layout.html.twig' %}
+
+{% block title %}Votre commande {{ order.reference }} est livrée{% endblock %}
+{% block heading %}Votre commande est arrivée{% endblock %}
+
+{% block content %}
+    <p>Bonjour {{ order.userFullNameSnapshot }},</p>
+    <p>Votre commande <strong>{{ order.reference }}</strong> a été livrée. Nous espérons que tout vous plaît.</p>
+
+    {# Un avis exige un compte qui a acheté le produit (ProductReviewVoter) : pas d'invitation pour une commande sans compte #}
+    {% if order.user and order.orderLines is not empty %}
+        <p>Votre avis aide les autres clients à choisir, et il ne prend qu'une minute :</p>
+        <table>
+            <tbody>
+                {% for line in order.orderLines %}
+                    <tr>
+                        <td>{{ line.productName }}</td>
+                        <td class="amount"><a href="{{ url('product.show', {slug: line.productSlug, _locale: 'fr'}) }}#avis">Donner mon avis</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

@@ -34,6 +34,9 @@ marques, stocks et remises, ainsi que leur back-office.
   compte (commandes et factures conservées sans lien avec lui, refusée pendant une commande en cours).
 - **Mesure du parcours d'achat** : événements e-commerce de Google Analytics 4 (vues, panier, tunnel, achat), envoyés
   seulement après l'accord du visiteur, sans donnée personnelle.
+- **Suivi des commandes** : une commande payée passe en préparation, puis expédiée avec son numéro de suivi, puis
+  livrée, depuis sa fiche dans l'administration. Le client suit les étapes sur sa page et reçoit un e-mail à
+  l'expédition et à la livraison.
 - **Administration** (EasyAdmin) : commandes, clients, transporteurs, factures et avis.
 - **Langues** : français et anglais.
 

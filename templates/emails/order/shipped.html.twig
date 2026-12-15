@@ -1,0 +1,34 @@
+{% extends 'emails/order/_layout.html.twig' %}
+
+{% block title %}Votre commande {{ order.reference }} est expédiée{% endblock %}
+{% block heading %}Votre commande est en route{% endblock %}
+
+{% block content %}
+    <p>Bonjour {{ order.userFullNameSnapshot }},</p>
+    <p>
+        Votre commande <strong>{{ order.reference }}</strong> a été remise au transporteur le
+        {{ shipment.expeditionDate|date('d/m/Y', false) }}.
+    </p>
+
+    <table>
+        <tbody>
+            <tr>
+                <td>Transporteur</td>
+                <td class="amount">{{ shipment.carrier.name }}</td>
+            </tr>
+            <tr class="total">
+                <td>Numéro de suivi</td>
+                <td class="amount">{{ shipment.trackingNumber }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    {# Sans lien vers le transporteur : la boutique est fictive, le numéro aussi. La date garde son fuseau (false) : c'est l'heure de Paris #}
+    <p class="muted">HardWareHouse étant une boutique de démonstration, ce numéro de suivi est fictif.</p>
+
+    {% if order.user %}
+        <p style="text-align: center;">
+            <a href="{{ url('order.show', {reference: order.reference, _locale: 'fr'}) }}" class="button">Suivre ma commande</a>
+        </p>
+    {% endif %}
+{% endblock %}

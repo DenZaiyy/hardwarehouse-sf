@@ -266,6 +266,50 @@ qu'un contrôleur de commande monolithique, sa logique est répartie entre cinq 
 - `CheckoutFlowManager` : accès aux étapes. Chaque étape exige que les précédentes soient complétées, ce qui bloque
   aussi une action Live forgée qui sauterait directement au paiement.
 
+### Le cycle de vie d'une commande
+
+Une commande payée avance par trois étapes, préparer, expédier et livrer, déclarées dans une machine à états du
+composant Workflow (`config/packages/workflow.yaml`). Le statut reste l'enum `OrderStatus` de `Order` : le marking store
+de Symfony 8.1 la lit et l'écrit directement, sans migration. Une liste de statuts modifiable à la main laissait marquer
+Livrée une commande impayée. La machine à états refuse toute étape hors de son ordre, et
+`php bin/console workflow:dump order --dump-format=mermaid` en tire le diagramme ci-dessous. Les flèches en pointillés
+n'en font pas partie : le webhook Stripe (`StripePaymentEventHandler`) pose Confirmé et Annulé lui-même, et ce chemin
+de paiement reste tel qu'il a été testé.
+
+```mermaid
+graph LR
+    PENDING(["PENDING"])
+    CONFIRMED(("CONFIRMED"))
+    PROCESSING(("PROCESSING"))
+    SHIPPED(("SHIPPED"))
+    DELIVERED(("DELIVERED"))
+    CANCELLED(("CANCELLED"))
+    CONFIRMED -->|prepare| PROCESSING
+    PROCESSING -->|ship| SHIPPED
+    SHIPPED -->|deliver| DELIVERED
+    PENDING -.->|paiement réussi| CONFIRMED
+    PENDING -.->|session expirée ou paiement annulé| CANCELLED
+    DELIVERED -.->|remboursement total| CANCELLED
+```
+
+Un remboursement total annule aussi une commande Confirmé, En cours de traitement ou Expédié. Le diagramme ne montre
+cette flèche que depuis Livré, pour rester lisible.
+
+- `OrderFulfillment` porte les trois opérations. Chacune applique la transition, enregistre, puis seulement envoie
+  l'e-mail : le client n'est jamais prévenu d'une étape qui n'a pas été enregistrée. L'expédition crée une `Shipment`
+  (transporteur, numéro de suivi, date), et la livraison la complète.
+- Dans l'administration, la fiche d'une commande n'affiche que l'étape permise. Chaque étape ouvre une page avec un
+  formulaire Symfony en POST, parce que le bouton POST d'EasyAdmin (`renderAsForm`) ne porte pas de jeton CSRF. Ce
+  jeton est un jeton de session (`admin_order_transition`), pas le jeton sans état du site : l'administration ne charge
+  pas le JavaScript de sa double soumission, et Symfony le refuse dès que la session l'a utilisée, par exemple après une
+  connexion depuis la boutique. Une étape qui n'est plus permise (double clic, deux onglets) renvoie à la fiche avec un
+  avertissement.
+- Chaque étape verrouille la commande (`SELECT … FOR UPDATE`) et la relit avant de se décider, comme le webhook Stripe :
+  un remboursement arrivé pendant l'étape n'est jamais écrasé.
+- Le client suit les étapes sur la page de sa commande, et reçoit un e-mail à l'expédition (numéro de suivi) et à la
+  livraison (invitation à laisser un avis). Le numéro de suivi s'affiche sans lien : la boutique est fictive, le numéro
+  aussi.
+
 ### Le configurateur de PC
 
 Le configurateur reprend la même organisation : `ConfiguratorComponent`, un état en session, et des gestionnaires aux
