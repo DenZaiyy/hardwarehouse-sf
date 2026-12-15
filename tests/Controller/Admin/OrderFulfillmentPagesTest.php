@@ -8,6 +8,7 @@ use App\Entity\Carrier;
 use App\Entity\Order;
 use App\Entity\Shipment;
 use App\Enum\OrderStatus;
+use App\Enum\ShipmentStatus;
 use App\Tests\Support\CreatesShopEntities;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -41,6 +42,27 @@ final class OrderFulfillmentPagesTest extends WebTestCase
         self::assertCount(1, $page->filter(\sprintf('a[href$="%s"]', $this->url($order, 'prepare'))));
         self::assertCount(0, $page->filter(\sprintf('a[href$="%s"]', $this->url($order, 'ship'))));
         self::assertCount(0, $page->filter(\sprintf('a[href$="%s"]', $this->url($order, 'deliver'))));
+    }
+
+    public function testDetailShowsTheShipmentOfAShippedOrder(): void
+    {
+        $order = $this->order(OrderStatus::SHIPPED);
+        $carrier = $this->createCarrier();
+        $order->addShipment((new Shipment())
+            ->setCarrier($carrier)
+            ->setTrackingNumber(self::TRACKING_NUMBER)
+            ->setExpeditionDate(new \DateTimeImmutable('2026-12-15 10:52:00'))
+            ->setStatus(ShipmentStatus::IN_TRANSIT));
+        $this->entityManager()->flush();
+        $this->logInAsAdministrator();
+
+        $page = $this->client->request('GET', $this->url($order));
+
+        self::assertResponseIsSuccessful();
+        $text = $page->filter('body')->text();
+        self::assertStringContainsString(self::TRACKING_NUMBER, $text);
+        self::assertStringContainsString((string) $carrier->getName(), $text);
+        self::assertStringContainsString('15/12/2026', $text);
     }
 
     public function testAdministratorPreparesAPaidOrder(): void

@@ -21,6 +21,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
@@ -28,6 +29,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
 use Symfony\Component\Workflow\WorkflowInterface;
@@ -35,6 +37,7 @@ use Symfony\Component\Workflow\WorkflowInterface;
 /**
  * @extends AbstractSecuredCrudController<Order>
  */
+#[IsGranted('ROLE_ADMIN')]
 class OrderCrudController extends AbstractSecuredCrudController
 {
     /**
@@ -60,7 +63,10 @@ class OrderCrudController extends AbstractSecuredCrudController
 
     public function configureCrud(Crud $crud): Crud
     {
-        return $crud->setDefaultSort(['id' => 'DESC']);
+        return $crud
+            ->setEntityLabelInSingular('entity.order.singular')
+            ->setEntityLabelInPlural('entity.order.plural')
+            ->setDefaultSort(['id' => 'DESC']);
     }
 
     /**
@@ -228,6 +234,8 @@ class OrderCrudController extends AbstractSecuredCrudController
         ]);
         yield ChoiceField::new('paymentMethod', 'Paiement')->hideOnForm();
         yield TextField::new('carrierNameSnapshot', 'Transporteur')->hideOnForm();
+        // Une collection : un champ générique avec son gabarit, que TextField refuserait
+        yield Field::new('shipment', 'Expédition')->onlyOnDetail()->setTemplatePath('admin/order/field_shipment.html.twig');
         yield MoneyField::new('totalAmount', 'Total TTC')->setCurrency('EUR')->setStoredAsCents(false)->hideOnForm();
     }
 

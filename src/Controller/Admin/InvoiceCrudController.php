@@ -11,10 +11,12 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * @extends AbstractSecuredCrudController<Invoice>
  */
+#[IsGranted('ROLE_ADMIN')]
 class InvoiceCrudController extends AbstractSecuredCrudController
 {
     /** Route de l'action PDF, que la fiche d'une commande reprend */
@@ -28,7 +30,10 @@ class InvoiceCrudController extends AbstractSecuredCrudController
     /** Les plus récentes d'abord, comme les commandes */
     public function configureCrud(Crud $crud): Crud
     {
-        return $crud->setDefaultSort(['id' => 'DESC']);
+        return $crud
+            ->setEntityLabelInSingular('entity.invoice.singular')
+            ->setEntityLabelInPlural('entity.invoice.plural')
+            ->setDefaultSort(['id' => 'DESC']);
     }
 
     /** Pièces comptables émises automatiquement au paiement : consultables, jamais créées ni modifiées ici. */

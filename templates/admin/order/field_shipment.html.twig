@@ -1,0 +1,14 @@
+{% trans_default_domain 'admin' %}
+{#
+    Expédition d'une commande sur sa fiche : transporteur, numéro de suivi (fictif, sans lien), dates. Les dates gardent
+    leur fuseau (false) : la base enregistre l'heure de Paris. Variables d'EasyAdmin : field, entity.
+#}
+{% set shipment = entity.instance.shipment.last %}
+{% if shipment %}
+    {{ shipment.carrier ? shipment.carrier.name : entity.instance.carrierNameSnapshot }},
+    {{ 'order.shipment.tracking'|trans }} {{ shipment.trackingNumber }}
+    {%- if shipment.expeditionDate %}, {{ 'order.shipment.shipped_on'|trans }} {{ shipment.expeditionDate|date('d/m/Y H:i', false) }}{% endif %}
+    {%- if shipment.deliveryDate %}, {{ 'order.shipment.delivered_on'|trans }} {{ shipment.deliveryDate|date('d/m/Y H:i', false) }}{% endif %}
+{% else %}
+    <span class="badge badge-secondary">{{ 'label.null'|trans({}, 'EasyAdminBundle') }}</span>
+{% endif %}

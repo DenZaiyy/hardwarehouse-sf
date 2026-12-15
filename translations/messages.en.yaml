@@ -242,7 +242,7 @@ orderStatus:
     pending:
         label: Pending
     processing:
-        label: Processing
+        label: Preparing
     shipped:
         label: Shipped
     delivered:
