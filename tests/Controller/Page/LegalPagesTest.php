@@ -22,14 +22,14 @@ final class LegalPagesTest extends WebTestCase
     /** @return iterable<string, array{string, string, list<string>}> */
     public static function pages(): iterable
     {
-        yield 'fr : mentions légales' => ['/fr/mentions-legales', 'Mentions légales', ['Kevin Grischko', 'OVH SAS', '2 rue Kellermann', 'support@hardwarehouse.fr', 'boutique fictive']];
+        yield 'fr : mentions légales' => ['/fr/mentions-legales', 'Mentions légales', ['Kevin Grischko', 'OVH SAS', '2 rue Kellermann', 'support@hardwarehouse.fr', 'boutique fictive', 'Twemoji', 'CC BY 4.0', 'SIL Open Font License']];
         yield 'fr : CGV' => ['/fr/cgv', 'Conditions générales de vente', ['quatorze jours', 'L221-18', 'L217-3', 'formulaire de rétractation', 'société fictive']];
         yield 'fr : CGU' => ['/fr/cgu', "Conditions générales d'utilisation", ['douze caractères', 'Avis clients']];
         yield 'fr : confidentialité' => ['/fr/confidentialite', 'Politique de confidentialité', ['Brevo', 'Stripe', 'CNIL', 'Gérer les cookies', 'L123-22']];
         yield 'fr : à propos' => ['/fr/a-propos', 'À propos', ['Concepteur Développeur']];
         yield 'fr : livraison' => ['/fr/livraison', 'Expédition et livraison', ['L216-4', 'statut Expédié']];
         yield 'fr : retours' => ['/fr/retours', 'Retours et échanges', ['quatorze jours', 'garantie légale de conformité']];
-        yield 'en : legal notice' => ['/en/legal-notice', 'Legal notice', ['Kevin Grischko', 'OVH SAS', '2 rue Kellermann', 'support@hardwarehouse.fr', 'French version is authoritative']];
+        yield 'en : legal notice' => ['/en/legal-notice', 'Legal notice', ['Kevin Grischko', 'OVH SAS', '2 rue Kellermann', 'support@hardwarehouse.fr', 'French version is authoritative', 'Twemoji', 'CC BY 4.0', 'SIL Open Font License']];
         yield 'en : terms of sale' => ['/en/terms-of-sale', 'Terms of sale', ['fourteen days', 'L221-18', 'L217-3', 'withdrawal form', 'company being fictitious']];
         yield 'en : terms of use' => ['/en/terms-of-use', 'Terms of use', ['twelve characters', 'Customer reviews']];
         yield 'en : privacy' => ['/en/privacy', 'Privacy policy', ['Brevo', 'Stripe', 'CNIL', 'Manage cookies', 'L123-22']];
