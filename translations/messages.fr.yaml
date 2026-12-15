@@ -244,7 +244,7 @@ orderStatus:
     pending:
         label: 'En attente de paiement'
     processing:
-        label: 'En cours de traitement'
+        label: 'En préparation'
     shipped:
         label: Expédié
     delivered:

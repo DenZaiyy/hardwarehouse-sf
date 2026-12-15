@@ -13,6 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Modération des avis vérifiés : l'administrateur les lit et supprime un avis abusif. Il ne les écrit ni ne les
@@ -20,6 +21,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
  *
  * @extends AbstractSecuredCrudController<Rating>
  */
+#[IsGranted('ROLE_ADMIN')]
 class RatingCrudController extends AbstractSecuredCrudController
 {
     public static function getEntityFqcn(): string
@@ -30,8 +32,8 @@ class RatingCrudController extends AbstractSecuredCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-            ->setEntityLabelInSingular('Review')
-            ->setEntityLabelInPlural('Reviews')
+            ->setEntityLabelInSingular('entity.rating.singular')
+            ->setEntityLabelInPlural('entity.rating.plural')
             ->setDefaultSort(['created_at' => 'DESC']);
     }
 

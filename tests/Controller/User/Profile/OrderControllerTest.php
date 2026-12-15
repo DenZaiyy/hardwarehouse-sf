@@ -157,6 +157,19 @@ final class OrderControllerTest extends WebTestCase
         self::assertStringContainsString('15/12/2026', $text);
     }
 
+    public function testOrderBeingPreparedShowsTheStepInPreparation(): void
+    {
+        $customer = $this->createUser();
+        $order = $this->orderWithLine($customer, quantity: 1)->setStatus(OrderStatus::PROCESSING);
+        $this->entityManager()->flush();
+        $this->client->loginUser($customer);
+
+        $this->client->request('GET', '/fr/profile/orders/'.$order->getReference());
+
+        // Même mot que l'action Passer en préparation de l'administration
+        self::assertSelectorTextSame('main ol[aria-label] [aria-current="step"]', 'En préparation');
+    }
+
     public function testCancelledOrderShowsNoProgress(): void
     {
         $customer = $this->createUser();

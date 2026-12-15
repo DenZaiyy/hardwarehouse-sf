@@ -106,6 +106,7 @@ class Order
      * @var Collection<int, Shipment>
      */
     #[ORM\OneToMany(targetEntity: Shipment::class, mappedBy: 'order', orphanRemoval: true, cascade: ['persist', 'remove'])]
+    #[ORM\OrderBy(['id' => 'ASC'])]
     private Collection $shipment;
 
     /**
