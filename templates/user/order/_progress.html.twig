@@ -1,0 +1,62 @@
+{#
+    Avancement d'une commande payée : les quatre étapes de la machine à états, avec les libellés du badge de statut,
+    l'étape atteinte signalée par aria-current, puis l'expédition (transporteur, numéro de suivi, dates).
+    Variable : order. Inclus seulement pour une commande payée : une commande annulée garde son seul badge.
+#}
+{% set steps = [
+    constant('App\\Enum\\OrderStatus::CONFIRMED'),
+    constant('App\\Enum\\OrderStatus::PROCESSING'),
+    constant('App\\Enum\\OrderStatus::SHIPPED'),
+    constant('App\\Enum\\OrderStatus::DELIVERED'),
+] %}
+{% set current = 0 %}
+{% for step in steps %}
+    {% if step is same as(order.status) %}{% set current = loop.index0 %}{% endif %}
+{% endfor %}
+
+<section class="flex flex-col gap-4 rounded-xl border border-secondary bg-white p-5">
+    <h2 class="mb-0 text-base">{{ 'user.orders.detail.progress.title'|trans }}</h2>
+    <ol aria-label="{{ 'user.orders.detail.progress.title'|trans }}" class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {% for step in steps %}
+            {% set reached = loop.index0 <= current %}
+            <li class="flex items-center gap-2 text-sm {{ reached ? 'font-semibold text-primary' : 'text-muted' }}"{% if loop.index0 == current %} aria-current="step"{% endif %}>
+                <span class="flex size-6 shrink-0 items-center justify-center rounded-full text-xs {{ reached ? 'bg-primary text-white' : 'border border-secondary' }}" aria-hidden="true">
+                    {%- if reached -%}
+                        {{ ux_icon('lucide:check', {class: 'size-4'}) }}
+                    {%- else -%}
+                        {{ loop.index }}
+                    {%- endif -%}
+                </span>
+                {{ step|trans }}
+            </li>
+        {% endfor %}
+    </ol>
+
+    {% set shipment = order.shipment.last %}
+    {% if shipment %}
+        <dl class="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+            <div>
+                <dt class="text-muted">{{ 'user.orders.detail.shipment.carrier'|trans }}</dt>
+                <dd class="font-semibold text-ink">{{ shipment.carrier ? shipment.carrier.name : order.carrierNameSnapshot }}</dd>
+            </div>
+            <div>
+                <dt class="text-muted">{{ 'user.orders.detail.shipment.tracking_number'|trans }}</dt>
+                <dd class="font-semibold text-ink">{{ shipment.trackingNumber }}</dd>
+            </div>
+            {% if shipment.expeditionDate %}
+                <div>
+                    <dt class="text-muted">{{ 'user.orders.detail.shipment.shipped_on'|trans }}</dt>
+                    <dd class="font-semibold text-ink">{{ shipment.expeditionDate|date('d/m/Y', false) }}</dd>
+                </div>
+            {% endif %}
+            {% if shipment.deliveryDate %}
+                <div>
+                    <dt class="text-muted">{{ 'user.orders.detail.shipment.delivered_on'|trans }}</dt>
+                    <dd class="font-semibold text-ink">{{ shipment.deliveryDate|date('d/m/Y', false) }}</dd>
+                </div>
+            {% endif %}
+        </dl>
+        {# Sans lien vers le transporteur : la boutique est fictive, le numéro aussi #}
+        <p class="mb-0 text-xs text-muted">{{ 'user.orders.detail.shipment.fictitious'|trans }}</p>
+    {% endif %}
+</section>

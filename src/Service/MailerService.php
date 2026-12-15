@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\Order;
+use App\Entity\Shipment;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -57,28 +58,22 @@ readonly class MailerService
     /**
      * Confirmation envoyée une fois la commande payée ; une commande sans compte passée avant
      * l'enregistrement de l'e-mail n'en reçoit pas.
-     */
-    /**
+     *
      * @param array<string, string> $attachments chemin du fichier => nom proposé au client
      */
     public function sendOrderConfirmation(Order $order, array $attachments = []): bool
     {
-        $email = $order->getCustomerEmail();
-        if (null === $email || !$this->validateEmail($email)) {
-            $this->logger->warning('Order confirmation not sent: no valid customer email', [
-                'reference' => $order->getReference(),
-            ]);
+        return $this->sendToCustomer($order, 'Confirmation de votre commande %s', 'emails/order/confirmation.html.twig', attachments: $attachments);
+    }
 
-            return false;
-        }
+    public function sendOrderShipped(Order $order, Shipment $shipment): bool
+    {
+        return $this->sendToCustomer($order, 'Votre commande %s est expédiée', 'emails/order/shipped.html.twig', ['shipment' => $shipment]);
+    }
 
-        return $this->sendTemplatedEmail(
-            $email,
-            sprintf('Confirmation de votre commande %s', $order->getReference()),
-            'emails/order/confirmation.html.twig',
-            ['order' => $order],
-            attachments: $attachments,
-        );
+    public function sendOrderDelivered(Order $order): bool
+    {
+        return $this->sendToCustomer($order, 'Votre commande %s est livrée', 'emails/order/delivered.html.twig');
     }
 
     /**
@@ -152,6 +147,34 @@ readonly class MailerService
 
             return false;
         }
+    }
+
+    /**
+     * Les e-mails d'une commande partent en français : une commande n'enregistre pas la langue de son client.
+     *
+     * @param string               $subject     objet, avec %s pour la référence de la commande
+     * @param array<string, mixed> $context
+     * @param array<string, string> $attachments
+     */
+    private function sendToCustomer(Order $order, string $subject, string $template, array $context = [], array $attachments = []): bool
+    {
+        $email = $order->getCustomerEmail();
+        if (null === $email || !$this->validateEmail($email)) {
+            $this->logger->warning('Order email not sent: no valid customer email', [
+                'reference' => $order->getReference(),
+                'template' => $template,
+            ]);
+
+            return false;
+        }
+
+        return $this->sendTemplatedEmail(
+            $email,
+            sprintf($subject, $order->getReference()),
+            $template,
+            ['order' => $order, ...$context],
+            attachments: $attachments,
+        );
     }
 
     private function validateEmail(string $email): bool

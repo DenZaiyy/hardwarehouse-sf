@@ -32,6 +32,10 @@
         {% endif %}
     </dl>
 
+    {% if order.status.paid %}
+        {% include 'user/order/_progress.html.twig' with {order: order} only %}
+    {% endif %}
+
     <section class="overflow-x-auto rounded-xl border border-secondary bg-white">
         <h2 class="sr-only">{{ 'user.orders.detail.items'|trans }}</h2>
         <table class="w-full">

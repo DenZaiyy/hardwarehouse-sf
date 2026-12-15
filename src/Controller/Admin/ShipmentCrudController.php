@@ -3,6 +3,9 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Shipment;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
@@ -17,6 +20,15 @@ class ShipmentCrudController extends AbstractSecuredCrudController
     public static function getEntityFqcn(): string
     {
         return Shipment::class;
+    }
+
+    /** Une expédition naît de l'action Expédier d'une commande (OrderFulfillment) : cet écran ne fait que la montrer. */
+    #[\Override]
+    public function configureActions(Actions $actions): Actions
+    {
+        return $actions
+            ->add(Crud::PAGE_INDEX, Action::DETAIL)
+            ->disable(Action::NEW, Action::EDIT, Action::DELETE);
     }
 
     #[\Override]

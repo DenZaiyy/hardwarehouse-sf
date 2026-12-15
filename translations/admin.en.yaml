@@ -16,6 +16,32 @@ menu:
     logout: 'Log out'
 invoice:
     open_pdf: 'View invoice (PDF)'
+order:
+    prepare:
+        action: 'Start preparing'
+        title: 'Start preparing order %reference%?'
+        submit: 'Start preparing'
+        done: 'Order %reference% is being prepared.'
+    ship:
+        action: Ship
+        title: 'Ship order %reference%'
+        submit: 'Confirm shipment'
+        done: 'Order %reference% has been shipped.'
+        carrier: Carrier
+        carrier_placeholder: 'Choose a carrier'
+        tracking_number: 'Tracking number'
+        tracking_help: 'Fictitious, like the shop: it is sent to the customer without a link to the carrier.'
+    deliver:
+        action: 'Mark as delivered'
+        title: 'Confirm the delivery of order %reference%?'
+        submit: 'Confirm delivery'
+        done: 'Order %reference% has been delivered.'
+    transition:
+        customer: Customer
+        total: 'Total incl. VAT'
+        carrier: 'Carrier paid for'
+        cancel: 'Back to the order'
+        not_allowed: 'Order %reference% has changed status: this step is no longer possible.'
 dashboard:
     title: Dashboard
     figures: 'Sales figures'

@@ -1,2 +1,32 @@
 framework:
-    workflows: null
+    workflows:
+        # Cycle de vie d'une commande payée. La machine à états lit et écrit directement l'enum OrderStatus
+        # (Order::$status). Le webhook Stripe pose Payée (CONFIRMED) et Annulée (CANCELLED) hors du workflow :
+        # seules la préparation, l'expédition et la livraison passent par ces transitions.
+        order:
+            type: state_machine
+            audit_trail:
+                enabled: true
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Entity\Order
+            initial_marking: PENDING
+            places:
+                - PENDING
+                - CONFIRMED
+                - PROCESSING
+                - SHIPPED
+                - DELIVERED
+                - CANCELLED
+            transitions:
+                prepare:
+                    from: CONFIRMED
+                    to: PROCESSING
+                ship:
+                    from: PROCESSING
+                    to: SHIPPED
+                deliver:
+                    from: SHIPPED
+                    to: DELIVERED
