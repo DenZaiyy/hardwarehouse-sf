@@ -54,6 +54,10 @@ when@test:
         # Seul le client de l'API du catalogue est simulé : les autres (Iconify…) restent réels
         App\Tests\Http\ApiMockResponseFactory: ~
 
+        # Aucun remboursement réel pendant les tests : la passerelle factice remplace Stripe
+        App\Tests\Support\FakeRefundGateway: ~
+        App\Service\Payment\RefundGateway: '@App\Tests\Support\FakeRefundGateway'
+
         api.client.mock:
             class: Symfony\Component\HttpClient\MockHttpClient
             decorates: api.client

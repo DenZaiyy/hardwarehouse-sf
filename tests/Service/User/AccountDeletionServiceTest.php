@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Tests\Service\User;
 
+use App\Entity\Carrier;
 use App\Entity\Configuration;
 use App\Entity\Order;
 use App\Entity\Rating;
 use App\Entity\ResetPasswordRequest;
+use App\Entity\Shipment;
 use App\Entity\User;
 use App\Enum\OrderStatus;
+use App\Enum\ShipmentStatus;
 use App\Service\User\AccountDeletionService;
 use App\Tests\Support\CreatesShopEntities;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -150,6 +153,40 @@ final class AccountDeletionServiceTest extends KernelTestCase
         // Le compte dont l'identifiant commence par les mêmes chiffres garde son avatar
         self::assertFileExists($neighbour);
         unlink($neighbour);
+    }
+
+    /** Sans e-mail, le client ne pourrait plus se rétracter en ligne ni recevoir l'accusé de réception. */
+    public function testDeletionWaitsForTheEndOfTheWithdrawalPeriod(): void
+    {
+        self::bootKernel();
+        $customer = $this->createUser();
+        $this->deliveredOrder($customer, '-3 days');
+
+        self::assertSame('account.delete.refused.withdrawal_period', $this->service()->refusal($customer));
+    }
+
+    public function testDeletionIsAllowedOnceTheWithdrawalPeriodIsOver(): void
+    {
+        self::bootKernel();
+        $customer = $this->createUser();
+        $this->deliveredOrder($customer, '-30 days');
+
+        self::assertNull($this->service()->refusal($customer));
+    }
+
+    private function deliveredOrder(User $customer, string $deliveredAt): Order
+    {
+        $order = $this->createOrder($customer)->setStatus(OrderStatus::DELIVERED);
+        $carrier = (new Carrier())->setName('Transporteur '.bin2hex(random_bytes(3)))->setDescription('48 h')->setPrice('4.90');
+        $this->entityManager()->persist($carrier);
+        $order->addShipment((new Shipment())
+            ->setCarrier($carrier)
+            ->setTrackingNumber('6A123456789FR')
+            ->setDeliveryDate(new \DateTimeImmutable($deliveredAt))
+            ->setStatus(ShipmentStatus::DELIVERED));
+        $this->entityManager()->flush();
+
+        return $order;
     }
 
     private function service(): AccountDeletionService

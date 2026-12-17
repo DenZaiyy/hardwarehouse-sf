@@ -1,7 +1,7 @@
 {% extends 'legal/_layout.html.twig' %}
 
 {% block heading %}{{ 'legal.terms_of_sale.title'|trans(domain = 'title') }}{% endblock %}
-{% block updated %}Last updated: 14 December 2026. The French version is authoritative.{% endblock %}
+{% block updated %}Last updated: 16 December 2026. The French version is authoritative.{% endblock %}
 
 {% block legal_content %}
     <p>
@@ -56,8 +56,11 @@
     <h2>8. Right of withdrawal</h2>
     <p>
         The customer has fourteen days from receipt of the products to withdraw, without giving any reason (article
-        L221-18 of the French Consumer Code). The customer informs the seller with an unambiguous statement: contact form,
-        email or the model form below.
+        L221-18 of the French Consumer Code). The customer withdraws online with the
+        <a href="{{ path('withdrawal.lookup') }}">withdrawal function</a>, which immediately sends an acknowledgment of
+        receipt by email (article L221-21), or informs the seller with another unambiguous statement: contact form, email
+        or the model form below. The online function covers the whole order: to send back only some of the products, the
+        customer says so by one of these other means.
     </p>
     <p>
         The products are sent back within fourteen days of the statement. Return costs are borne by the customer. The seller refunds

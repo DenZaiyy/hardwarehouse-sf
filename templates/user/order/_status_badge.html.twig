@@ -6,5 +6,7 @@
     SHIPPED: 'bg-[#fef3c7] text-warning',
     DELIVERED: 'bg-[#dcfce7] text-success',
     CANCELLED: 'bg-[#fee2e2] text-danger',
+    WITHDRAWAL_REQUESTED: 'bg-[#fef3c7] text-warning',
+    REFUNDED: 'bg-slate-100 text-muted',
 } %}
 <span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {{ colors[status.value] }}">{{ status|trans }}</span>

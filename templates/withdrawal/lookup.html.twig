@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'withdrawal.title'|trans(domain = 'title') }} - HardWareHouse{% endblock %}
+
+{% block body %}
+    {# Fonction de rétractation en ligne (article L221-21) : même carte que le formulaire de contact #}
+    <div class="mx-auto my-8 w-full max-w-[880px] rounded-xl border border-secondary bg-white p-4 sm:p-8">
+        <h1>{{ 'withdrawal.lookup.title'|trans }}</h1>
+        <p class="mt-2 text-sm text-muted">{{ 'withdrawal.lookup.intro'|trans }}</p>
+
+        {{ form_start(form, {attr: {class: 'mt-6 flex flex-col gap-4'}}) }}
+            {# Erreurs du formulaire entier : commande introuvable, délai passé #}
+            {{ form_errors(form) }}
+            <div class="flex flex-col gap-4 sm:flex-row">
+                <div class="sm:w-1/2">{{ form_row(form.reference) }}</div>
+                <div class="sm:w-1/2">{{ form_row(form.email) }}</div>
+            </div>
+            <button type="submit" class="w-full">{{ 'withdrawal.lookup.submit'|trans }}</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

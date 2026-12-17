@@ -6,6 +6,7 @@ namespace App\Tests\Controller\Webhook;
 
 use App\Entity\Order;
 use App\Enum\OrderStatus;
+use App\Service\Order\OrderRefund;
 use App\Tests\Support\CreatesShopEntities;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -162,18 +163,54 @@ final class StripePaymentEventsTest extends WebTestCase
         self::assertSame(OrderStatus::CONFIRMED, $this->reload($order)->getStatus());
     }
 
-    public function testFullRefundCancelsTheOrder(): void
+    public function testFullRefundMarksTheOrderRefunded(): void
     {
-        $order = $this->paidOrder('pi_fully_refunded');
+        // Remboursement fait dans le tableau de bord de Stripe : même finalisation que depuis l'administration
+        $paymentIntentId = 'pi_fully_refunded_'.bin2hex(random_bytes(4));
+        $order = $this->paidOrder($paymentIntentId)->setCustomerEmail('jean.dupont@example.com');
+        $this->entityManager()->flush();
 
         $this->send('charge.refunded', [
             'object' => 'charge',
-            'payment_intent' => 'pi_fully_refunded',
+            'payment_intent' => $paymentIntentId,
             'amount' => 12490,
             'amount_refunded' => 12490,
         ]);
 
-        self::assertSame(OrderStatus::CANCELLED, $this->reload($order)->getStatus());
+        $refunded = $this->reload($order);
+        self::assertSame(OrderStatus::REFUNDED, $refunded->getStatus());
+        self::assertNotNull($refunded->getCreditNote());
+        // Le client reçoit l'avoir, et le stock revient par le worker
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage(0);
+        self::assertNotNull($email);
+        self::assertEmailSubjectContains($email, 'est remboursée');
+        /** @var \Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport $transport */
+        $transport = static::getContainer()->get('messenger.transport.async');
+        $messages = array_map(static fn ($envelope): object => $envelope->getMessage(), $transport->getSent());
+        self::assertEquals([new \App\Message\RecordOrderStockReturn((string) $order->getReference())], $messages);
+    }
+
+    public function testFullRefundAfterTheAdminRefundIsIgnored(): void
+    {
+        $paymentIntentId = 'pi_refunded_twice_'.bin2hex(random_bytes(4));
+        $order = $this->paidOrder($paymentIntentId);
+        $refunds = static::getContainer()->get(OrderRefund::class);
+        self::assertInstanceOf(OrderRefund::class, $refunds);
+        $creditNote = $refunds->refund($order);
+
+        // L'événement de Stripe qui suit le remboursement de l'administration
+        $this->send('charge.refunded', [
+            'object' => 'charge',
+            'payment_intent' => $paymentIntentId,
+            'amount' => 12490,
+            'amount_refunded' => 12490,
+        ]);
+
+        $refunded = $this->reload($order);
+        self::assertSame(OrderStatus::REFUNDED, $refunded->getStatus());
+        self::assertSame($creditNote->getId(), $refunded->getCreditNote()?->getId());
+        self::assertEmailCount(0);
     }
 
     private function paidOrder(string $paymentIntentId): Order

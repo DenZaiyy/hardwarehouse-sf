@@ -356,7 +356,8 @@ aucun e-mail réel).
 La préproduction lit l'API de production. Depuis que la boutique fait sortir du stock les articles
 des commandes payées (`POST /api/v1/stock-exits`), une commande de test en préproduction décrémenterait
 le stock réel : **laisser `SHOP_API_TOKEN` vide en préproduction**. Les sorties de stock y partent alors
-dans la file des échecs avec un message explicite, jusqu'à ce qu'une API de préproduction existe.
+dans la file des échecs avec un message explicite, jusqu'à ce qu'une API de préproduction existe. Il en va de même
+pour les retours de stock des commandes remboursées (`POST /api/v1/stock-returns`).
 
 Le configurateur (`/configurations/new`) interroge l'API avec ses filtres d'attributs (`attr`, `attrHas`, `attrMin`,
 `attrMax`) et sa lecture groupée (`GET /products?ids=…&include=attributes`). Tant que l'API de production ne les a
@@ -637,7 +638,11 @@ En cas de problème, vérifiez dans l'ordre :
 Quand une commande est payée, le webhook Stripe met en file un message `RecordOrderStockExit` (transport
 `async`) : la réponse à Stripe n'attend pas l'API du catalogue. Un worker envoie ensuite les lignes de la
 commande à `POST /api/v1/stock-exits`. **Sans worker, les messages restent dans `messenger_messages` et
-le stock ne baisse jamais.**
+le stock ne baisse jamais.** Un remboursement met de même en file un message `RecordOrderStockReturn`, que le worker
+envoie à `POST /api/v1/stock-returns`.
+
+Cette route de l'API se déploie **avant** la boutique qui l'appelle, et son index unique se crée une fois en production
+depuis le dossier de l'API : `npm run db:push`. Sans lui, deux envois simultanés pourraient rendre deux fois le stock.
 
 Créer le service avec l'éditeur de systemd, qui évite les pièges du copier-coller dans le shell (lignes
 repliées, espaces ajoutés) :

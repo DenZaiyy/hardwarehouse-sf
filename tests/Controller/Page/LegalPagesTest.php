@@ -76,8 +76,8 @@ final class LegalPagesTest extends WebTestCase
     /** @return iterable<string, array{string, list<string>}> */
     public static function footers(): iterable
     {
-        yield 'fr' => ['/fr', ['/fr/mentions-legales', '/fr/cgv', '/fr/cgu', '/fr/confidentialite', '/fr/a-propos', '/fr/livraison', '/fr/retours']];
-        yield 'en' => ['/en', ['/en/legal-notice', '/en/terms-of-sale', '/en/terms-of-use', '/en/privacy', '/en/about', '/en/shipping', '/en/returns']];
+        yield 'fr' => ['/fr', ['/fr/mentions-legales', '/fr/cgv', '/fr/cgu', '/fr/confidentialite', '/fr/a-propos', '/fr/livraison', '/fr/retours', '/fr/retractation']];
+        yield 'en' => ['/en', ['/en/legal-notice', '/en/terms-of-sale', '/en/terms-of-use', '/en/privacy', '/en/about', '/en/shipping', '/en/returns', '/en/withdrawal']];
     }
 
     /**
@@ -94,6 +94,26 @@ final class LegalPagesTest extends WebTestCase
         foreach ($paths as $path) {
             self::assertGreaterThan(0, $crawler->filter(\sprintf('footer a[href$="%s"]', $path))->count(), $path);
         }
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function withdrawalLinks(): iterable
+    {
+        yield 'CGV' => ['/fr/cgv', '/fr/retractation'];
+        yield 'retours' => ['/fr/retours', '/fr/retractation'];
+        yield 'terms of sale' => ['/en/terms-of-sale', '/en/withdrawal'];
+        yield 'returns' => ['/en/returns', '/en/withdrawal'];
+    }
+
+    /** La fonction de rétractation en ligne (article L221-21) est liée là où le droit de rétractation est expliqué. */
+    #[DataProvider('withdrawalLinks')]
+    public function testLegalPageLinksTheWithdrawalFunction(string $page, string $withdrawal): void
+    {
+        $client = static::createClient();
+
+        $crawler = $client->request('GET', $page);
+
+        self::assertGreaterThan(0, $crawler->filter(\sprintf('main a[href$="%s"]', $withdrawal))->count());
     }
 
     /** @return iterable<string, array{string, string}> */

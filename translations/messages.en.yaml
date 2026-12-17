@@ -44,6 +44,16 @@ user:
                 shipped_on: 'Shipped on'
                 delivered_on: 'Delivered on'
                 fictitious: 'Fictitious number: HardWareHouse is a demo shop.'
+            withdrawal:
+                title: 'Withdrawal recorded'
+                on: 'Declared on %date% at %time% (Paris time).'
+                shipped: 'Send the products back within 14 days. The refund is made at the latest 14 days after your withdrawal, but may wait until we have received the products back or proof that you have sent them.'
+                not_shipped: 'The order had not left: the refund is made at the latest 14 days after your withdrawal.'
+            refund:
+                title: 'Order refunded'
+                on: 'Refunded on %date%.'
+                credit_note: 'Credit note %reference%'
+                download: 'Download the credit note (PDF)'
             addresses:
                 delivery: 'Delivery address'
                 billing: 'Billing address'
@@ -209,6 +219,7 @@ footer:
     information:
         title: "Information"
         legal_notice: 'Legal notice'
+        withdrawal: 'Withdraw from an order'
         about: "About us"
         contact: "Contact us"
         shipping: "Shipping and delivery"
@@ -239,6 +250,10 @@ paymentMethod:
     paypal:
         label: PayPal
 orderStatus:
+    withdrawalRequested:
+        label: 'Withdrawal requested'
+    refunded:
+        label: Refunded
     pending:
         label: Pending
     processing:
@@ -590,6 +605,7 @@ account:
     delete:
         refused:
             active_order: 'An order is under way. This account can be deleted once it has been delivered or cancelled.'
+            withdrawal_period: 'A delivered order is still within its withdrawal period. This account can be deleted once that period is over, 14 days after delivery.'
             admin: 'An administrator account cannot be deleted. Its rights must be removed first.'
 reset_password:
     request:
@@ -610,3 +626,29 @@ reset_password:
         intro: 'To reset your password, please visit the following link'
         expires: 'This link will expire in %expires%.'
         signature: 'Cheers!'
+withdrawal:
+    button: 'Withdraw'
+    done: 'Your withdrawal from order %reference% is recorded. An acknowledgment of receipt has been sent to you by email.'
+    done_unacknowledged: 'Your withdrawal from order %reference% is recorded, but the acknowledgment of receipt could not be emailed to you: we will send it to you by other means.'
+    lookup:
+        title: 'Withdraw from an order'
+        intro: 'You can withdraw from an order up to 14 days after receiving it, without giving any reason. It covers the whole order: to send back only some of the products, use the contact form. Give its reference and the email address used to place it.'
+        reference: 'Order reference'
+        reference_help: 'It appears in the confirmation email, for example ORD20261216AB12CD34.'
+        email: 'Email used for the order'
+        submit: Continue
+        not_found: 'No order open to withdrawal matches this reference and email.'
+        closed: 'The withdrawal period of this order has ended, or it can no longer be withdrawn.'
+    confirm:
+        title: 'Confirm the withdrawal'
+        intro: "Check the order, then confirm. An acknowledgment of receipt will be sent to the order's email address."
+        order: Order
+        date: 'Placed on'
+        total: 'Total incl. VAT'
+        shipped: 'You will send the products back within 14 days. The refund, original delivery costs included, is made at the latest 14 days after your withdrawal. It may however wait until we have received the products back or proof that you have sent them.'
+        name: 'Name'
+        acknowledgment_to: 'Acknowledgment sent to'
+        outdated: 'This confirmation page was out of date: no withdrawal was recorded. Look up the order again.'
+        not_shipped: 'The order has not left yet: it will not be sent to you, and the refund is made at the latest 14 days after your withdrawal.'
+        submit: 'Confirm the withdrawal'
+        cancel: 'Go back'

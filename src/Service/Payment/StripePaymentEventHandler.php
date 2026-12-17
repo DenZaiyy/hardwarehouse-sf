@@ -6,6 +6,7 @@ use App\Entity\Order;
 use App\Enum\OrderStatus;
 use App\Event\OrderConfirmedEvent;
 use App\Repository\OrderRepository;
+use App\Service\Order\OrderRefund;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -33,6 +34,7 @@ final readonly class StripePaymentEventHandler
         private EntityManagerInterface $entityManager,
         private LoggerInterface $logger,
         private EventDispatcherInterface $eventDispatcher,
+        private OrderRefund $orderRefund,
     ) {
     }
 
@@ -104,22 +106,46 @@ final readonly class StripePaymentEventHandler
         });
     }
 
+    /**
+     * Remboursement total fait dans le tableau de bord de Stripe : même finalisation que depuis l'administration (statut
+     * Remboursé, avoir, retour du stock), puis l'e-mail après la transaction. Une commande déjà remboursée par
+     * l'administration, juste avant cet événement, est laissée telle quelle. Un remboursement partiel reste journalisé.
+     */
     public function recordRefund(string $paymentIntentId, string $eventId, bool $isFullRefund): void
     {
-        $this->entityManager->wrapInTransaction(function () use ($paymentIntentId, $eventId, $isFullRefund): void {
+        $refunded = $this->entityManager->wrapInTransaction(function () use ($paymentIntentId, $eventId, $isFullRefund): ?Order {
             $order = $this->resolveOrder($eventId, null, $paymentIntentId);
             if (null === $order) {
-                return;
+                return null;
             }
 
-            if (!$isFullRefund || OrderStatus::CANCELLED === $order->getStatus()) {
-                $this->skip($order, $eventId, $isFullRefund ? 'full refund of a cancelled order' : 'partial refund, status unchanged');
+            if (!$isFullRefund) {
+                $this->skip($order, $eventId, 'partial refund, status unchanged');
 
-                return;
+                return null;
             }
 
-            $this->apply($order, $eventId, OrderStatus::CANCELLED, 'full refund');
+            if (!$this->orderRefund->canFinalize($order)) {
+                $this->skip($order, $eventId, 'full refund of an order already refunded, cancelled or unpaid');
+
+                return null;
+            }
+
+            $this->orderRefund->finalize($order, null);
+            $order->setLastStripeEventId($eventId);
+            $this->entityManager->flush();
+            $this->logger->info('Order refunded from Stripe webhook', [
+                'order_id' => $order->getId(),
+                'reference' => $order->getReference(),
+                'stripe_event_id' => $eventId,
+            ]);
+
+            return $order;
         });
+
+        if ($refunded instanceof Order) {
+            $this->orderRefund->notify($refunded);
+        }
     }
 
     public function recordDispute(string $paymentIntentId, string $eventId): void

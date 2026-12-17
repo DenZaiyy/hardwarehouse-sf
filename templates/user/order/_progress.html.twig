@@ -1,7 +1,8 @@
 {#
     Avancement d'une commande payée : les quatre étapes de la machine à états, avec les libellés du badge de statut,
     l'étape atteinte signalée par aria-current, puis l'expédition (transporteur, numéro de suivi, dates).
-    Variable : order. Inclus seulement pour une commande payée : une commande annulée garde son seul badge.
+    Variable : order. Inclus seulement pendant le suivi (OrderStatus::inFulfillment()) : une commande annulée garde son
+    seul badge, une commande rétractée ou remboursée affiche _withdrawal.html.twig.
 #}
 {% set steps = [
     constant('App\\Enum\\OrderStatus::CONFIRMED'),

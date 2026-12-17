@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Performance;
 
+use App\Entity\CreditNote;
+use App\Entity\Invoice;
 use App\Entity\Rating;
 use App\Entity\User;
 use App\Tests\Support\CreatesShopEntities;
@@ -36,6 +38,7 @@ final class ListQueryCountTest extends WebTestCase
         yield 'commandes' => ['order'];
         yield 'utilisateurs' => ['user'];
         yield 'avis' => ['rating'];
+        yield 'avoirs' => ['credit-note'];
     }
 
     #[DataProvider('adminLists')]
@@ -101,7 +104,30 @@ final class ListQueryCountTest extends WebTestCase
             'order' => $this->createOrder($this->createUser()),
             'user' => $this->createUser(),
             'rating' => $this->createRating(),
+            'credit-note' => $this->createCreditNote(),
         };
+    }
+
+    private function createCreditNote(): CreditNote
+    {
+        $order = $this->createOrder($this->createUser());
+        $invoice = (new Invoice())
+            ->setReference('FAC-TEST-'.bin2hex(random_bytes(4)))
+            ->setFilePath('test/facture.pdf')
+            ->setCreatedAt(new \DateTimeImmutable());
+        $order->setInvoice($invoice);
+        $creditNote = (new CreditNote())
+            ->setReference('AV-TEST-'.bin2hex(random_bytes(4)))
+            ->setFilePath('test/avoir.pdf')
+            ->setAmount('120.00')
+            ->setCreatedAt(new \DateTimeImmutable())
+            ->setInvoice($invoice);
+        $order->setCreditNote($creditNote);
+        $this->entityManager()->persist($invoice);
+        $this->entityManager()->persist($creditNote);
+        $this->entityManager()->flush();
+
+        return $creditNote;
     }
 
     private function createRating(?string $productId = null): Rating

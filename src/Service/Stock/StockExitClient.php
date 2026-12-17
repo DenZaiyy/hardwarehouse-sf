@@ -12,8 +12,9 @@ use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Seule écriture de la boutique dans l'API du catalogue : la sortie de stock d'une commande payée,
- * authentifiée par le jeton partagé SHOP_API_TOKEN. L'API l'enregistre une seule fois par commande.
+ * Sortie de stock d'une commande payée, l'une des deux écritures de la boutique dans l'API du catalogue avec son
+ * retour (StockReturnClient), authentifiée par le jeton partagé SHOP_API_TOKEN. L'API l'enregistre une seule fois par
+ * commande.
  */
 final readonly class StockExitClient
 {

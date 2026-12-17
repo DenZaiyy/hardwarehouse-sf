@@ -31,6 +31,25 @@ final class OrderStateMachineTest extends KernelTestCase
         yield 'une commande annulée ne se prépare pas' => [OrderStatus::CANCELLED, 'prepare', false];
         yield 'une commande annulée ne s\'expédie pas' => [OrderStatus::CANCELLED, 'ship', false];
         yield 'une commande annulée ne se livre pas' => [OrderStatus::CANCELLED, 'deliver', false];
+        // Rétractation, par le client
+        yield 'une commande payée se rétracte' => [OrderStatus::CONFIRMED, 'withdraw', true];
+        yield 'une commande en préparation se rétracte' => [OrderStatus::PROCESSING, 'withdraw', true];
+        yield 'une commande expédiée se rétracte' => [OrderStatus::SHIPPED, 'withdraw', true];
+        yield 'une commande livrée se rétracte' => [OrderStatus::DELIVERED, 'withdraw', true];
+        yield 'une commande impayée ne se rétracte pas' => [OrderStatus::PENDING, 'withdraw', false];
+        yield 'une commande annulée ne se rétracte pas' => [OrderStatus::CANCELLED, 'withdraw', false];
+        yield 'une rétractation ne se répète pas' => [OrderStatus::WITHDRAWAL_REQUESTED, 'withdraw', false];
+        yield 'une commande remboursée ne se rétracte pas' => [OrderStatus::REFUNDED, 'withdraw', false];
+        // Remboursement, par l'administration ou le webhook
+        yield 'une commande payée se rembourse' => [OrderStatus::CONFIRMED, 'refund', true];
+        yield 'une commande en préparation se rembourse' => [OrderStatus::PROCESSING, 'refund', true];
+        yield 'une commande expédiée se rembourse' => [OrderStatus::SHIPPED, 'refund', true];
+        yield 'une commande livrée se rembourse' => [OrderStatus::DELIVERED, 'refund', true];
+        yield 'une rétractation se rembourse' => [OrderStatus::WITHDRAWAL_REQUESTED, 'refund', true];
+        yield 'une commande impayée ne se rembourse pas' => [OrderStatus::PENDING, 'refund', false];
+        yield 'une commande annulée ne se rembourse pas' => [OrderStatus::CANCELLED, 'refund', false];
+        yield 'une commande remboursée ne se rembourse plus' => [OrderStatus::REFUNDED, 'refund', false];
+        yield 'une rétractation ne repart pas' => [OrderStatus::WITHDRAWAL_REQUESTED, 'ship', false];
     }
 
     #[DataProvider('transitions')]
