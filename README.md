@@ -40,6 +40,8 @@ marques, stocks et remises, ainsi que leur back-office.
   l'expédition et à la livraison.
 - **Rétractation et remboursement** : rétractation en ligne pour tout client, avec accusé de réception par e-mail,
   remboursement Stripe depuis l'administration, avoir numéroté en PDF et retour du stock dans l'API.
+- **Newsletter** : inscription depuis le pied de page, avec double confirmation par Brevo et page de confirmation.
+  Les e-mails de la boutique partent par l'API de Brevo.
 - **Administration** (EasyAdmin) : commandes, clients, transporteurs, factures et avis.
 - **Langues** : français et anglais.
 
@@ -99,7 +101,8 @@ dans `.env.local`, jamais versionné. En local, avec Docker Compose :
 | `SHOP_API_TOKEN` | Jeton partagé avec l'API pour les sorties de stock (même valeur des deux côtés) |
 | `MESSENGER_TRANSPORT_DSN` | Transport des messages asynchrones (sorties de stock) |
 | `MAILER_DSN` | Transport des e-mails |
-| `FROM_EMAIL` | Adresse d'expédition, celle du compte SMTP authentifié en production |
+| `FROM_EMAIL` | Adresse d'expédition, l'expéditeur validé dans Brevo en production (`noreply@hardwarehouse.fr`) |
+| `BREVO_API_KEY` | Clé API de Brevo : newsletter, et `MAILER_DSN` en production. Vide, l'inscription à la newsletter répond qu'elle est indisponible |
 | `ADMIN_EMAIL` | Boîte qui reçoit les messages de contact et les notifications |
 | `STRIPE_SECRET_KEY` | Clé secrète Stripe (clé de test) |
 | `STRIPE_WEBHOOK_SECRET` | Secret de signature des webhooks Stripe |

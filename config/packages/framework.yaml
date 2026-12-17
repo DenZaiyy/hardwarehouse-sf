@@ -11,6 +11,12 @@ framework:
                 timeout: 3
                 max_duration: 5
                 # caching géré automatiquement si tu utilises HttpCache
+            # Brevo : double confirmation de la newsletter. La clé est ajoutée par NewsletterSubscriber, qui ne
+            # l'envoie pas quand elle manque (préproduction)
+            brevo.client:
+                base_uri: 'https://api.brevo.com/v3/'
+                timeout: 3
+                max_duration: 5
 
     # Note that the session will be started ONLY if you read or write from it.
     # Values below match Symfony's own defaults, made explicit so a future Symfony

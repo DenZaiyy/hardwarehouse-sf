@@ -30,3 +30,10 @@ framework:
             policy: 'sliding_window'
             limit: 3
             interval: '1 hour'
+
+        # Newsletter : 50 e-mails de confirmation par jour pour toute la boutique (NewsletterSubscriber), sur les 300
+        # de l'offre gratuite de Brevo, partagés avec les e-mails des commandes
+        newsletter_global:
+            policy: 'fixed_window'
+            limit: 50
+            interval: '1 day'

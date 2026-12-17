@@ -240,6 +240,7 @@ footer:
         subtitle: "Exclusive offers & new arrivals"
         placeholder: "Your email address"
         submit: "Subscribe"
+        label: 'Email address'
     payment:
         mastercard: { alt: { message: "Mastercard ID Check" } }
         cb: { alt: { message: "Cartes Bancaires (CB)" } }
@@ -652,3 +653,14 @@ withdrawal:
         not_shipped: 'The order has not left yet: it will not be sent to you, and the refund is made at the latest 14 days after your withdrawal.'
         submit: 'Confirm the withdrawal'
         cancel: 'Go back'
+newsletter:
+    notice: 'Unsubscribe at any time with the link in every email.'
+    privacy_link: 'Privacy policy'
+    honeypot: 'Leave this field empty'
+    subscribed: 'If this address is not already subscribed, a confirmation email has just been sent. Click its link to confirm your subscription.'
+    invalid: 'This email address is not valid.'
+    unavailable: 'The newsletter is unavailable at the moment. Please try again later.'
+    confirmed:
+        heading: 'Subscription confirmed'
+        text: 'Thank you, your subscription to the HardWareHouse newsletter is confirmed. Every email contains a link to unsubscribe at any time.'
+        back: 'Browse the shop'
