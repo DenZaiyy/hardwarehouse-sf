@@ -1,0 +1,18 @@
+{% extends 'invoice/invoice.html.twig' %}
+
+{#
+    Avoir d'une commande remboursée : même mise en page que la facture, qu'il crédite pour le montant remboursé (toute la
+    commande). Variables : credit_note, invoice (la facture créditée), order, seller et les montants de la facture.
+#}
+{% block title %}Avoir {{ credit_note.reference }}{% endblock %}
+
+{% block document %}
+    <h1>Avoir</h1>
+    <div><strong>N° {{ credit_note.reference }}</strong></div>
+    <div>Date : {{ credit_note.createdAt|date('d/m/Y') }}</div>
+    <div class="muted">Avoir sur la facture {{ invoice.reference }} du {{ invoice.createdAt|date('d/m/Y') }}</div>
+{% endblock %}
+
+{% block grand_total_label %}Total TTC remboursé{% endblock %}
+
+{% block payment_note %}Remboursé par {{ order.paymentMethod.value == 'paypal' ? 'PayPal' : 'carte bancaire' }}, le moyen de paiement de la commande.{% endblock %}

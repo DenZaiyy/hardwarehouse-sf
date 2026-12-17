@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Facture {{ invoice.reference }}</title>
-    {# Mise en page pour dompdf (CSS 2.1, tableaux) ; DejaVu Sans pour le signe € et les accents #}
+    <title>{% block title %}Facture {{ invoice.reference }}{% endblock %}</title>
+    {# Mise en page pour dompdf (CSS 2.1, tableaux) ; DejaVu Sans pour le signe € et les accents. Blocs repris par l'avoir (credit_note.html.twig) #}
     <style>
         @page { margin: 18mm 16mm; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 10pt; color: #212121; }
@@ -37,9 +37,11 @@
             <div class="muted">TVA intracommunautaire : {{ seller.vat_number }}</div>
         </td>
         <td style="width: 45%; text-align: right;">
-            <h1>Facture</h1>
-            <div><strong>N° {{ invoice.reference }}</strong></div>
-            <div>Date : {{ invoice.createdAt|date('d/m/Y') }}</div>
+            {% block document %}
+                <h1>Facture</h1>
+                <div><strong>N° {{ invoice.reference }}</strong></div>
+                <div>Date : {{ invoice.createdAt|date('d/m/Y') }}</div>
+            {% endblock %}
             <div class="muted">Commande {{ order.reference }} du {{ order.createdAt|date('d/m/Y') }}</div>
         </td>
     </tr>
@@ -107,13 +109,13 @@
         <td class="number">{{ vat|format_currency('EUR', locale = 'fr') }}</td>
     </tr>
     <tr class="grand-total">
-        <td>Total TTC</td>
+        <td>{% block grand_total_label %}Total TTC{% endblock %}</td>
         <td class="number">{{ order.totalAmount|format_currency('EUR', locale = 'fr') }}</td>
     </tr>
 </table>
 
 <div class="paid">
-    Facture acquittée : réglée par {{ order.paymentMethod.value == 'paypal' ? 'PayPal' : 'carte bancaire' }}.
+    {% block payment_note %}Facture acquittée : réglée par {{ order.paymentMethod.value == 'paypal' ? 'PayPal' : 'carte bancaire' }}.{% endblock %}
 </div>
 
 {% if seller.notice is not empty %}

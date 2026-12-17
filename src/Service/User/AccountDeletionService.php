@@ -7,7 +7,9 @@ namespace App\Service\User;
 use App\Entity\User;
 use App\Repository\OrderRepository;
 use App\Service\ImageUploadService;
+use App\Service\Order\OrderWithdrawal;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 
 /**
  * Suppression d'un compte client (B9, point 6 du dossier) : le compte, ses adresses, son panier, ses
@@ -21,6 +23,8 @@ final readonly class AccountDeletionService
         private EntityManagerInterface $entityManager,
         private OrderRepository $orders,
         private ImageUploadService $images,
+        private OrderWithdrawal $withdrawals,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -38,7 +42,25 @@ final readonly class AccountDeletionService
             return 'account.delete.refused.active_order';
         }
 
+        if ($this->inWithdrawalPeriod($user)) {
+            // Sans e-mail, le client ne pourrait plus se rétracter en ligne, ni recevoir l'accusé de réception
+            return 'account.delete.refused.withdrawal_period';
+        }
+
         return null;
+    }
+
+    private function inWithdrawalPeriod(User $user): bool
+    {
+        // Quatorze jours après la livraison, plus un éventuel week-end : au-delà de vingt jours, aucun délai ne court
+        $since = $this->clock->now()->modify('-20 days');
+        foreach ($this->orders->findDeliveredSinceForCustomer($user, $since) as $order) {
+            if ($this->withdrawals->isOpen($order)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

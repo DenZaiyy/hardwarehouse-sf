@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'withdrawal.title'|trans(domain = 'title') }} - HardWareHouse{% endblock %}
+
+{#
+    Étape de confirmation de la fonction de rétractation : la commande retrouvée, ce que la rétractation implique, puis le
+    bouton Confirmer la rétractation. Variables : order, form (la référence affichée en champ caché, et le jeton CSRF).
+    Le nom, la commande et l'adresse de l'accusé sont confirmés ici (article 11 bis de la directive 2011/83).
+#}
+{% block body %}
+    <div class="mx-auto my-8 w-full max-w-[880px] rounded-xl border border-secondary bg-white p-4 sm:p-8">
+        <h1>{{ 'withdrawal.confirm.title'|trans }}</h1>
+        <p class="mt-2 text-sm text-muted">{{ 'withdrawal.confirm.intro'|trans }}</p>
+
+        <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+            {% if order.customerName %}
+                <div>
+                    <dt class="text-muted">{{ 'withdrawal.confirm.name'|trans }}</dt>
+                    <dd class="font-semibold text-ink">{{ order.customerName }}</dd>
+                </div>
+            {% endif %}
+            <div>
+                <dt class="text-muted">{{ 'withdrawal.confirm.order'|trans }}</dt>
+                <dd class="font-semibold text-ink">{{ order.reference }}</dd>
+            </div>
+            <div>
+                <dt class="text-muted">{{ 'withdrawal.confirm.date'|trans }}</dt>
+                <dd class="font-semibold text-ink">{{ order.createdAt|date('d/m/Y') }}</dd>
+            </div>
+            <div>
+                <dt class="text-muted">{{ 'withdrawal.confirm.total'|trans }}</dt>
+                <dd class="font-semibold text-ink">{{ order.totalAmount|format_currency('EUR') }}</dd>
+            </div>
+            <div>
+                <dt class="text-muted">{{ 'withdrawal.confirm.acknowledgment_to'|trans }}</dt>
+                <dd class="font-semibold text-ink">{{ order.customerEmail ?? '-' }}</dd>
+            </div>
+        </dl>
+
+        {% if order.orderLines is not empty %}
+            <ul class="mt-4 list-disc pl-6 text-sm text-ink">
+                {% for line in order.orderLines %}
+                    <li>{{ line.quantity }} × {{ line.productName }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <p class="mt-4 text-sm text-ink">{{ (order.shipment is empty ? 'withdrawal.confirm.not_shipped' : 'withdrawal.confirm.shipped')|trans }}</p>
+
+        {{ form_start(form, {attr: {class: 'mt-6 flex flex-col gap-3 sm:flex-row'}}) }}
+            <button type="submit">{{ 'withdrawal.confirm.submit'|trans }}</button>
+            <a href="{{ path('withdrawal.lookup') }}" class="self-center text-sm underline">{{ 'withdrawal.confirm.cancel'|trans }}</a>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

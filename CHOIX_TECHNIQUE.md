@@ -268,11 +268,13 @@ qu'un contrôleur de commande monolithique, sa logique est répartie entre cinq 
 
 ### Le cycle de vie d'une commande
 
-Une commande payée avance par trois étapes, préparer, expédier et livrer, déclarées dans une machine à états du
-composant Workflow (`config/packages/workflow.yaml`). Le statut reste l'enum `OrderStatus` de `Order` : le marking store
+Une commande payée avance par trois étapes, préparer, expédier et livrer, puis peut être rétractée par le client et
+remboursée. Ces transitions sont déclarées dans une machine à états du composant Workflow
+(`config/packages/workflow.yaml`). Le statut reste l'enum `OrderStatus` de `Order` : le marking store
 de Symfony 8.1 la lit et l'écrit directement, sans migration. Une liste de statuts modifiable à la main laissait marquer
 Livrée une commande impayée. La machine à états refuse toute étape hors de son ordre, et
-`php bin/console workflow:dump order --dump-format=mermaid` en tire le diagramme ci-dessous. Les flèches en pointillés
+`php bin/console workflow:dump order --dump-format=mermaid` en tire le diagramme ci-dessous, où les transitions qui
+partent de plusieurs statuts sont regroupées. Les flèches en pointillés
 n'en font pas partie : le webhook Stripe (`StripePaymentEventHandler`) pose Confirmé et Annulé lui-même, et ce chemin
 de paiement reste tel qu'il a été testé.
 
@@ -283,17 +285,21 @@ graph LR
     PROCESSING(("PROCESSING"))
     SHIPPED(("SHIPPED"))
     DELIVERED(("DELIVERED"))
+    WITHDRAWAL_REQUESTED(("WITHDRAWAL_REQUESTED"))
+    REFUNDED(("REFUNDED"))
     CANCELLED(("CANCELLED"))
     CONFIRMED -->|prepare| PROCESSING
     PROCESSING -->|ship| SHIPPED
     SHIPPED -->|deliver| DELIVERED
+    CONFIRMED & PROCESSING & SHIPPED & DELIVERED -->|withdraw| WITHDRAWAL_REQUESTED
+    CONFIRMED & PROCESSING & SHIPPED & DELIVERED & WITHDRAWAL_REQUESTED -->|refund| REFUNDED
     PENDING -.->|paiement réussi| CONFIRMED
     PENDING -.->|session expirée ou paiement annulé| CANCELLED
-    DELIVERED -.->|remboursement total| CANCELLED
 ```
 
-Un remboursement total annule aussi une commande Confirmé, En cours de traitement ou Expédié. Le diagramme ne montre
-cette flèche que depuis Livré, pour rester lisible.
+L'administration ne propose le remboursement que pour une commande payée pas encore partie et pour une rétractation.
+Les autres départs de `refund` servent au webhook, qui reflète un remboursement total fait dans le tableau de bord de
+Stripe.
 
 - `OrderFulfillment` porte les trois opérations. Chacune applique la transition, enregistre, puis seulement envoie
   l'e-mail : le client n'est jamais prévenu d'une étape qui n'a pas été enregistrée. L'expédition crée une `Shipment`
@@ -309,6 +315,24 @@ cette flèche que depuis Livré, pour rester lisible.
 - Le client suit les étapes sur la page de sa commande, et reçoit un e-mail à l'expédition (numéro de suivi) et à la
   livraison (invitation à laisser un avis). Le numéro de suivi s'affiche sans lien : la boutique est fictive, le numéro
   aussi.
+- La rétractation en ligne (article L221-21 du Code de la consommation, obligatoire depuis le 19 juin 2026) est ouverte à
+  tout client, avec ou sans compte : `/fr/retractation` retrouve la commande par sa référence et l'e-mail utilisé (débit
+  limité, message neutre si rien ne correspond), puis une page de confirmation applique `withdraw`
+  (`OrderWithdrawal`). Cette page fait confirmer le nom du client, la commande et l'adresse de l'accusé, comme l'exige
+  l'article 11 bis de la directive 2011/83 (modifiée par la directive 2023/2673). Son formulaire porte la référence
+  qu'elle affiche : une recherche faite entre-temps dans un autre onglet ne fait jamais rétracter une autre commande.
+  Le délai (`WithdrawalPolicy`) court jusqu'à la fin du quatorzième jour après la livraison, reporté au lundi s'il finit
+  un week-end. Les jours fériés ne sont pas reportés, une limite assumée. L'accusé de réception part aussitôt par
+  e-mail, avec la déclaration et sa date. S'il ne peut pas partir, la rétractation reste enregistrée, le client en est
+  averti, et l'alerte le signale à l'administrateur. Un compte ne se supprime pas tant qu'une commande livrée est dans
+  son délai : sans e-mail, le client ne pourrait plus se rétracter en ligne.
+- Le remboursement (`OrderRefund`) appelle Stripe par une passerelle (`RefundGateway`, factice dans les tests), avec une
+  clé d'idempotence par commande (`refund-<référence>`). Stripe rejoue pendant au moins 24 heures la réponse du premier
+  appel fait avec cette clé, erreur comprise : après un refus, un nouvel essai dans la journée rend le même refus. Le
+  remboursement produit ensuite un avoir (`CreditNoteGenerator`, numéro `AV-AAAA-NNNNNN` sans rupture,
+  qui crédite la facture), demande le retour du stock à l'API (`POST /api/v1/stock-returns`, qui n'accepte que ce qui est
+  sorti pour la commande) et envoie l'avoir au client. Le webhook `charge.refunded` suit la même finalisation, et le
+  verrou sérialise les deux chemins : une commande n'est remboursée qu'une fois.
 
 ### Le configurateur de PC
 

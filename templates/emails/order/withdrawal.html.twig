@@ -1,0 +1,55 @@
+{% extends 'emails/order/_layout.html.twig' %}
+
+{#
+    Accusé de réception de la rétractation, sur un support durable (article L221-21) : la déclaration, sa date et son
+    heure, puis la suite. Les dates gardent leur fuseau (false) : la base enregistre l'heure de Paris.
+#}
+{% block title %}Votre rétractation pour la commande {{ order.reference }}{% endblock %}
+{% block heading %}Votre rétractation est enregistrée{% endblock %}
+
+{% block content %}
+    <p>Bonjour {{ order.userFullNameSnapshot }},</p>
+    <p>
+        Nous avons bien reçu votre rétractation le
+        <strong>{{ order.withdrawalRequestedAt|date('d/m/Y à H:i', false) }}</strong> (heure de Paris).
+    </p>
+
+    <table>
+        <tbody>
+            {% if order.customerName %}
+                <tr>
+                    <td>Votre nom</td>
+                    <td>{{ order.customerName }}</td>
+                </tr>
+            {% endif %}
+            <tr>
+                <td>Votre déclaration</td>
+                <td>Je me rétracte du contrat portant sur la commande {{ order.reference }} du {{ order.createdAt|date('d/m/Y') }}.</td>
+            </tr>
+            <tr>
+                <td>Montant de la commande</td>
+                <td class="amount">{{ order.totalAmount|format_currency('EUR', locale = 'fr') }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    {% if order.shipment is empty %}
+        <p>Votre commande n'étant pas encore partie, elle ne vous sera pas envoyée.</p>
+    {% else %}
+        <p>
+            Renvoyez les produits sous 14 jours à l'adresse du vendeur indiquée dans nos
+            <a href="{{ url('legal.terms_of_sale', {_locale: 'fr'}) }}">conditions générales de vente</a>. Les frais de
+            retour restent à votre charge.
+        </p>
+    {% endif %}
+
+    <p>
+        Le remboursement, frais de livraison initiaux compris, intervient au plus tard 14 jours après votre rétractation,
+        sur le moyen de paiement de la commande.
+        {% if order.shipment is not empty %}
+            Il peut toutefois attendre que nous ayons récupéré les produits ou reçu la preuve de leur expédition.
+        {% endif %}
+        Vous recevrez alors l'avoir correspondant par e-mail.
+    </p>
+    <p class="muted">Conservez cet e-mail : il atteste de la date de votre rétractation.</p>
+{% endblock %}

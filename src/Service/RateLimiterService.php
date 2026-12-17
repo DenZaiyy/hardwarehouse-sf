@@ -18,6 +18,8 @@ class RateLimiterService
         private readonly RateLimiterFactoryInterface $contactFormLimiter,
         #[Target]
         private readonly RateLimiterFactoryInterface $newsletterFormLimiter,
+        #[Target]
+        private readonly RateLimiterFactoryInterface $withdrawalFormLimiter,
     ) {
     }
 
@@ -59,5 +61,10 @@ class RateLimiterService
     public function checkNewsletter(?string $key = null): bool
     {
         return $this->checkLimit($this->newsletterFormLimiter, $key);
+    }
+
+    public function checkWithdrawal(?string $key = null): bool
+    {
+        return $this->checkLimit($this->withdrawalFormLimiter, $key);
     }
 }

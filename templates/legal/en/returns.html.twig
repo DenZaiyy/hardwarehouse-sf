@@ -1,7 +1,7 @@
 {% extends 'legal/_layout.html.twig' %}
 
 {% block heading %}{{ 'legal.returns.title'|trans(domain = 'title') }}{% endblock %}
-{% block updated %}Last updated: 14 December 2026. The French version is authoritative.{% endblock %}
+{% block updated %}Last updated: 16 December 2026. The French version is authoritative.{% endblock %}
 
 {% block legal_content %}
     <p>
@@ -13,9 +13,12 @@
     <h2>Changing your mind: 14 days to withdraw</h2>
     <p>
         You have fourteen days from receipt of your order to withdraw, without giving any reason (article L221-18 of the
-        French Consumer Code). Simply state it unambiguously through the <a href="{{ path('app.contact') }}">contact
-        form</a> or at <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>, or send the model form
-        appended to the terms of sale.
+        French Consumer Code). The simplest way is the <a href="{{ path('withdrawal.lookup') }}">online withdrawal
+        function</a>: the order reference and your email are enough, and an acknowledgment of receipt is sent to you at
+        once. You can also state it through the <a href="{{ path('app.contact') }}">contact form</a> or at
+        <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>, or send the model form appended to the terms
+        of sale. The online function covers the whole order: to send back only some of the products, say so by one of
+        these other means.
     </p>
     <p>
         You then send the products back within fourteen days, at your own cost. The refund, original delivery costs

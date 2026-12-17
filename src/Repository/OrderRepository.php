@@ -14,10 +14,10 @@ use Doctrine\Persistence\ManagerRegistry;
 class OrderRepository extends ServiceEntityRepository
 {
     /** Statuts d'une commande payée : son client a reçu ou recevra le produit, il peut le noter */
-    public const array PAID_STATUSES = [OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED, OrderStatus::DELIVERED];
+    public const array PAID_STATUSES = [OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED, OrderStatus::DELIVERED, OrderStatus::WITHDRAWAL_REQUESTED];
 
     /** Statuts d'une commande en cours, ni livrée ni annulée : elle bloque la suppression du compte de son client (B9) */
-    private const array UNDERWAY_STATUSES = [OrderStatus::PENDING, OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED];
+    private const array UNDERWAY_STATUSES = [OrderStatus::PENDING, OrderStatus::CONFIRMED, OrderStatus::PROCESSING, OrderStatus::SHIPPED, OrderStatus::WITHDRAWAL_REQUESTED];
 
     /** Statuts d'une commande payée qui n'est pas encore partie : elle attend l'équipe */
     private const array TO_SHIP_STATUSES = [OrderStatus::CONFIRMED, OrderStatus::PROCESSING];
@@ -104,11 +104,13 @@ class OrderRepository extends ServiceEntityRepository
     public function findForCustomer(User $customer): array
     {
         /** @var list<Order> */
-        // La facture est le côté inverse d'un un-à-un : sans jointure, Doctrine la chargeait commande par commande
+        // La facture et l'avoir sont les côtés inverses d'un un-à-un : sans jointure, Doctrine les chargeait commande par
+        // commande
         return $this->createQueryBuilder('o')
-            ->addSelect('l', 'invoice')
+            ->addSelect('l', 'invoice', 'creditNote')
             ->leftJoin('o.orderLines', 'l')
             ->leftJoin('o.invoice', 'invoice')
+            ->leftJoin('o.creditNote', 'creditNote')
             ->andWhere('o.user = :customer')
             ->setParameter('customer', $customer)
             ->orderBy('o.created_at', 'DESC')
@@ -142,6 +144,28 @@ class OrderRepository extends ServiceEntityRepository
     }
 
     /** Commandes ni livrées ni annulées du client : elles bloquent la suppression de son compte (B9). */
+    /**
+     * Commandes livrées d'un client depuis une date, avec leur expédition : celles dont le délai de rétractation peut
+     * courir encore. OrderWithdrawal::isOpen() tranche ensuite, commande par commande.
+     *
+     * @return list<Order>
+     */
+    public function findDeliveredSinceForCustomer(User $customer, \DateTimeImmutable $since): array
+    {
+        /** @var list<Order> */
+        return $this->createQueryBuilder('o')
+            ->addSelect('s')
+            ->innerJoin('o.shipment', 's')
+            ->andWhere('o.user = :customer')
+            ->andWhere('o.status = :delivered')
+            ->andWhere('s.delivery_date >= :since')
+            ->setParameter('customer', $customer)
+            ->setParameter('delivered', OrderStatus::DELIVERED)
+            ->setParameter('since', $since)
+            ->getQuery()
+            ->getResult();
+    }
+
     public function countUnderwayForCustomer(User $customer): int
     {
         return (int) $this->createQueryBuilder('o')

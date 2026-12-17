@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Enum\AddressType;
 use App\Enum\OrderStatus;
 use App\Enum\PaymentMethod;
 use App\Repository\OrderRepository;
@@ -57,6 +58,20 @@ class Order
 
     #[ORM\OneToOne(mappedBy: 'order', cascade: ['persist', 'remove'])]
     private ?Invoice $invoice = null;
+
+    #[ORM\OneToOne(mappedBy: 'order', cascade: ['persist', 'remove'])]
+    private ?CreditNote $creditNote = null;
+
+    /** Date de la déclaration de rétractation du client, envoyée dans son accusé de réception (article L221-21). */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $withdrawalRequestedAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $refundedAt = null;
+
+    /** Remboursement Stripe (re_…), absent pour un remboursement fait dans le tableau de bord de Stripe. */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $stripeRefundId = null;
 
     #[ORM\Column(length: 50)]
     private ?string $reference = null;
@@ -129,6 +144,20 @@ class Order
 
     public function getUserFullNameSnapshot(): ?string
     {
+        return $this->userFullNameSnapshot;
+    }
+
+    /** Nom du client tel que facturé, repris par la déclaration de rétractation, sinon le nom gardé à la commande. */
+    public function getCustomerName(): ?string
+    {
+        foreach ($this->getOrderAddresses() as $address) {
+            if (AddressType::BILLING === $address->getType()) {
+                $name = trim(\sprintf('%s %s', $address->getFirstName(), $address->getLastName()));
+
+                return '' !== $name ? $name : $this->userFullNameSnapshot;
+            }
+        }
+
         return $this->userFullNameSnapshot;
     }
 
@@ -221,6 +250,57 @@ class Order
     public function setPaymentMethod(PaymentMethod $paymentMethod): static
     {
         $this->paymentMethod = $paymentMethod;
+
+        return $this;
+    }
+
+    public function getCreditNote(): ?CreditNote
+    {
+        return $this->creditNote;
+    }
+
+    public function setCreditNote(CreditNote $creditNote): static
+    {
+        if ($creditNote->getOrder() !== $this) {
+            $creditNote->setOrder($this);
+        }
+        $this->creditNote = $creditNote;
+
+        return $this;
+    }
+
+    public function getWithdrawalRequestedAt(): ?\DateTimeImmutable
+    {
+        return $this->withdrawalRequestedAt;
+    }
+
+    public function setWithdrawalRequestedAt(?\DateTimeImmutable $withdrawalRequestedAt): static
+    {
+        $this->withdrawalRequestedAt = $withdrawalRequestedAt;
+
+        return $this;
+    }
+
+    public function getRefundedAt(): ?\DateTimeImmutable
+    {
+        return $this->refundedAt;
+    }
+
+    public function setRefundedAt(?\DateTimeImmutable $refundedAt): static
+    {
+        $this->refundedAt = $refundedAt;
+
+        return $this;
+    }
+
+    public function getStripeRefundId(): ?string
+    {
+        return $this->stripeRefundId;
+    }
+
+    public function setStripeRefundId(?string $stripeRefundId): static
+    {
+        $this->stripeRefundId = $stripeRefundId;
 
         return $this;
     }

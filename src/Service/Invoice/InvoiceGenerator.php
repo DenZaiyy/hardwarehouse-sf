@@ -8,8 +8,6 @@ use App\Entity\Invoice;
 use App\Entity\Order;
 use App\Service\Pricing\PriceCalculator;
 use Doctrine\ORM\EntityManagerInterface;
-use Dompdf\Dompdf;
-use Dompdf\Options;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Twig\Environment;
@@ -27,6 +25,7 @@ final readonly class InvoiceGenerator
         private Environment $twig,
         private Filesystem $filesystem,
         private PriceCalculator $priceCalculator,
+        private PdfRenderer $pdfRenderer,
         #[Autowire('%kernel.project_dir%/var/invoices/%kernel.environment%')]
         private string $directory,
         #[Autowire(param: 'app.invoice_seller')]
@@ -55,7 +54,7 @@ final readonly class InvoiceGenerator
             $this->entityManager->persist($invoice);
 
             // Écrit avant la validation : si l'écriture échoue, le numéro n'est pas consommé
-            $this->filesystem->dumpFile($this->absolutePath($invoice), $this->render($invoice, $order));
+            $this->filesystem->dumpFile($this->absolutePath($invoice), $this->pdfRenderer->render($this->html($invoice, $order)));
 
             return $invoice;
         });
@@ -82,21 +81,6 @@ final readonly class InvoiceGenerator
         return (int) $number;
     }
 
-    private function render(Invoice $invoice, Order $order): string
-    {
-        $options = new Options();
-        // Aucune ressource distante : le PDF ne déclenche aucune requête sortante
-        $options->setIsRemoteEnabled(false);
-        $options->setDefaultFont('DejaVu Sans');
-
-        $dompdf = new Dompdf($options);
-        $dompdf->loadHtml($this->html($invoice, $order));
-        $dompdf->setPaper('A4');
-        $dompdf->render();
-
-        return (string) $dompdf->output();
-    }
-
     /**
      * Le port est une ligne de la vente, imposée comme elle (2° du I de l'article 267 du CGI, B108). La TVA de la
      * facture est l'écart entre le TTC encaissé et le HT des lignes : juste aussi pour une commande enregistrée avant
@@ -104,17 +88,26 @@ final readonly class InvoiceGenerator
      */
     public function html(Invoice $invoice, Order $order): string
     {
+        return $this->twig->render('invoice/invoice.html.twig', ['invoice' => $invoice, ...$this->documentVariables($order)]);
+    }
+
+    /**
+     * Vendeur et montants d'une pièce comptable de la commande, partagés par la facture et l'avoir (CreditNoteGenerator).
+     *
+     * @return array{order: Order, seller: array<string, string>, shipping_excluding_tax: string, total_excluding_tax: string, vat: string}
+     */
+    public function documentVariables(Order $order): array
+    {
         $shipping = $this->priceCalculator->splitIncludingTax(self::cents($order->getShippingAmount()));
         $totalExcludingTax = self::cents($order->getSubtotal()) + $shipping['excluding_tax'];
 
-        return $this->twig->render('invoice/invoice.html.twig', [
-            'invoice' => $invoice,
+        return [
             'order' => $order,
             'seller' => $this->seller,
             'shipping_excluding_tax' => PriceCalculator::toDecimal($shipping['excluding_tax']),
             'total_excluding_tax' => PriceCalculator::toDecimal($totalExcludingTax),
             'vat' => PriceCalculator::toDecimal(self::cents($order->getTotalAmount()) - $totalExcludingTax),
-        ]);
+        ];
     }
 
     private static function cents(?string $amount): int

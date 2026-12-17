@@ -11,7 +11,9 @@ use App\Entity\Shipment;
 use App\Entity\User;
 use App\Enum\OrderStatus;
 use App\Enum\ShipmentStatus;
+use App\Service\Order\OrderRefund;
 use App\Tests\Support\CreatesShopEntities;
+use App\Tests\Support\FakeRefundGateway;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -168,6 +170,69 @@ final class OrderControllerTest extends WebTestCase
 
         // Même mot que l'action Passer en préparation de l'administration
         self::assertSelectorTextSame('main ol[aria-label] [aria-current="step"]', 'En préparation');
+    }
+
+    public function testWithdrawnOrderShowsTheDateOfTheWithdrawal(): void
+    {
+        $customer = $this->createUser();
+        $order = $this->orderWithLine($customer, quantity: 1)
+            ->setStatus(OrderStatus::WITHDRAWAL_REQUESTED)
+            ->setWithdrawalRequestedAt(new \DateTimeImmutable('2026-12-16 15:42:00'));
+        $this->entityManager()->flush();
+        $this->client->loginUser($customer);
+
+        $page = $this->client->request('GET', '/fr/profile/orders/'.$order->getReference());
+
+        self::assertStringContainsString('16/12/2026', $page->filter('main')->text());
+        // Plus d'étapes de suivi : la commande attend son remboursement
+        self::assertSelectorNotExists('main ol[aria-label]');
+    }
+
+    public function testWithdrawalDateIsWrittenInEnglishOnTheEnglishPage(): void
+    {
+        $customer = $this->createUser();
+        $order = $this->orderWithLine($customer, quantity: 1)
+            ->setStatus(OrderStatus::WITHDRAWAL_REQUESTED)
+            ->setWithdrawalRequestedAt(new \DateTimeImmutable('2026-12-16 15:42:00'));
+        $this->entityManager()->flush();
+        $this->client->loginUser($customer);
+
+        $page = $this->client->request('GET', '/en/profile/orders/'.$order->getReference());
+
+        self::assertStringContainsString('Declared on 16/12/2026 at 15:42', $page->filter('main')->text());
+    }
+
+    public function testRefundedOrderOffersItsCreditNote(): void
+    {
+        $customer = $this->createUser();
+        $order = $this->orderWithLine($customer, quantity: 1)->setStripePaymentIntentId('pi_test_'.bin2hex(random_bytes(6)));
+        $this->entityManager()->flush();
+        $refunds = static::getContainer()->get(OrderRefund::class);
+        self::assertInstanceOf(OrderRefund::class, $refunds);
+        $refunds->refund($order);
+        $this->client->loginUser($customer);
+
+        $page = $this->client->request('GET', '/fr/profile/orders/'.$order->getReference());
+        $link = $page->filter(\sprintf('main a[href$="/fr/profile/orders/%s/credit-note"]', $order->getReference()));
+        self::assertCount(1, $link);
+        $this->client->request('GET', '/fr/profile/orders/'.$order->getReference().'/credit-note');
+
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('content-type', 'application/pdf');
+    }
+
+    public function testCreditNoteOfAnotherCustomerIsNotFound(): void
+    {
+        $order = $this->orderWithLine($this->createUser(), quantity: 1)->setStripePaymentIntentId('pi_test_'.bin2hex(random_bytes(6)));
+        $this->entityManager()->flush();
+        $refunds = static::getContainer()->get(OrderRefund::class);
+        self::assertInstanceOf(OrderRefund::class, $refunds);
+        $refunds->refund($order);
+        $this->client->loginUser($this->createUser('voisin'));
+
+        $this->client->request('GET', '/fr/profile/orders/'.$order->getReference().'/credit-note');
+
+        self::assertResponseStatusCodeSame(404);
     }
 
     public function testCancelledOrderShowsNoProgress(): void

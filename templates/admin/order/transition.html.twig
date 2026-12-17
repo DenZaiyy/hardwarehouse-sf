@@ -3,8 +3,8 @@
 {% form_theme form 'bootstrap_5_layout.html.twig' %}
 
 {#
-    Page d'une étape de la commande (préparer, expédier, livrer) : un récapitulatif, puis le formulaire en POST qui
-    porte le jeton CSRF. Variables : order, transition (prepare, ship ou deliver), form, detail_url.
+    Page d'une étape de la commande (préparer, expédier, livrer, rembourser) : un récapitulatif, puis le formulaire en
+    POST qui porte le jeton CSRF. Variables : order, transition (prepare, ship, deliver ou refund), form, detail_url.
 #}
 {% block content_title %}{{ ('order.' ~ transition ~ '.title')|trans({'%reference%': order.reference}) }}{% endblock %}
 
@@ -21,12 +21,18 @@
                         <th scope="row" class="fw-normal text-secondary pe-4">{{ 'order.transition.total'|trans }}</th>
                         <td>{{ order.totalAmount|format_currency('EUR') }}</td>
                     </tr>
-                    <tr>
-                        <th scope="row" class="fw-normal text-secondary pe-4">{{ 'order.transition.carrier'|trans }}</th>
-                        <td>{{ order.carrierNameSnapshot|default('-') }}</td>
-                    </tr>
+                    {% if transition != 'refund' %}
+                        <tr>
+                            <th scope="row" class="fw-normal text-secondary pe-4">{{ 'order.transition.carrier'|trans }}</th>
+                            <td>{{ order.carrierNameSnapshot|default('-') }}</td>
+                        </tr>
+                    {% endif %}
                 </tbody>
             </table>
+
+            {% if transition == 'refund' %}
+                <p class="text-secondary">{{ 'order.refund.help'|trans({'%amount%': order.totalAmount|format_currency('EUR')}) }}</p>
+            {% endif %}
 
             {{ form_start(form) }}
                 {# Erreurs du formulaire entier, dont un jeton CSRF refusé : sans elles, le refus restait muet #}

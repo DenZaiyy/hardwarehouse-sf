@@ -32,8 +32,15 @@
         {% endif %}
     </dl>
 
-    {% if order.status.paid %}
+    {% if withdrawalOpen %}
+        {# Fonction de rétractation en ligne (article L221-21) : la même confirmation que pour un client sans compte #}
+        <a href="{{ path('order.withdraw', {reference: order.reference}) }}" class="self-start rounded-lg border border-secondary px-4 py-2 text-sm font-semibold">{{ 'withdrawal.button'|trans }}</a>
+    {% endif %}
+
+    {% if order.status.inFulfillment %}
         {% include 'user/order/_progress.html.twig' with {order: order} only %}
+    {% elseif order.status.value in ['WITHDRAWAL_REQUESTED', 'REFUNDED'] %}
+        {% include 'user/order/_withdrawal.html.twig' with {order: order} only %}
     {% endif %}
 
     <section class="overflow-x-auto rounded-xl border border-secondary bg-white">

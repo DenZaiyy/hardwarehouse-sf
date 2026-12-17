@@ -45,3 +45,5 @@ legal:
     about: { title: 'About' }
     shipping: { title: 'Shipping and delivery' }
     returns: { title: 'Returns and exchanges' }
+withdrawal:
+    title: Withdrawal
