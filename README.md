@@ -31,12 +31,15 @@ marques, stocks et remises, ainsi que leur back-office.
 - **Commande** : panier, tunnel en quatre étapes (identité, adresse, livraison, paiement), commande possible sans
   compte, paiement par Stripe Checkout (carte ou PayPal), facture PDF et e-mail de confirmation.
 - **Espace client** : profil, adresses, commandes et factures, configurations, mot de passe, suppression du
-  compte (commandes et factures conservées sans lien avec lui, refusée pendant une commande en cours).
+  compte (commandes et factures conservées sans lien avec lui, refusée pendant une commande en cours ou pendant le
+  délai de rétractation d'une commande livrée).
 - **Mesure du parcours d'achat** : événements e-commerce de Google Analytics 4 (vues, panier, tunnel, achat), envoyés
   seulement après l'accord du visiteur, sans donnée personnelle.
 - **Suivi des commandes** : une commande payée passe en préparation, puis expédiée avec son numéro de suivi, puis
   livrée, depuis sa fiche dans l'administration. Le client suit les étapes sur sa page et reçoit un e-mail à
   l'expédition et à la livraison.
+- **Rétractation et remboursement** : rétractation en ligne pour tout client, avec accusé de réception par e-mail,
+  remboursement Stripe depuis l'administration, avoir numéroté en PDF et retour du stock dans l'API.
 - **Administration** (EasyAdmin) : commandes, clients, transporteurs, factures et avis.
 - **Langues** : français et anglais.
 

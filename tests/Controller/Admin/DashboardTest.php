@@ -63,6 +63,24 @@ final class DashboardTest extends WebTestCase
         self::assertStringContainsString('Revenue', $crawler->filter('#sales-figures')->text());
     }
 
+    public function testLatestOrdersShowEveryStatusWithItsColour(): void
+    {
+        $client = static::createClient();
+        foreach (OrderStatus::cases() as $status) {
+            $this->createOrder(null)->setStatus($status);
+        }
+        $this->logInAdministrator($client);
+
+        $crawler = $client->request('GET', '/fr/admin');
+
+        self::assertResponseIsSuccessful();
+        $badges = $crawler->filter('#latest-orders .badge');
+        self::assertCount(\count(OrderStatus::cases()), $badges);
+        foreach ($badges as $badge) {
+            self::assertMatchesRegularExpression('/\btext-bg-\w+/', (string) $badge->getAttribute('class'));
+        }
+    }
+
     private function logInAdministrator(KernelBrowser $client): void
     {
         $client->loginUser($this->createUser('admin')->setRoles(['ROLE_ADMIN']));

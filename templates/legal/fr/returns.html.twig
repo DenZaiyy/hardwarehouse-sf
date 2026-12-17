@@ -1,7 +1,7 @@
 {% extends 'legal/_layout.html.twig' %}
 
 {% block heading %}{{ 'legal.returns.title'|trans(domain = 'title') }}{% endblock %}
-{% block updated %}Dernière mise à jour : 14 décembre 2026{% endblock %}
+{% block updated %}Dernière mise à jour : 16 décembre 2026{% endblock %}
 
 {% block legal_content %}
     <p>
@@ -13,10 +13,13 @@
     <h2>Changer d'avis : 14 jours pour se rétracter</h2>
     <p>
         Vous disposez de quatorze jours à compter de la réception de votre commande pour vous rétracter, sans avoir à vous
-        justifier (article L221-18 du Code de la consommation). Il suffit de le déclarer sans ambiguïté par le
+        justifier (article L221-18 du Code de la consommation). Le plus simple est la
+        <a href="{{ path('withdrawal.lookup') }}">fonction de rétractation en ligne</a> : la référence de la commande et
+        votre e-mail suffisent, et un accusé de réception vous est envoyé aussitôt. Vous pouvez aussi le déclarer par le
         <a href="{{ path('app.contact') }}">formulaire de contact</a> ou à
-        <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>, ou d'envoyer le formulaire type reproduit
-        en annexe des conditions générales de vente.
+        <a href="mailto:support@hardwarehouse.fr">support@hardwarehouse.fr</a>, ou envoyer le formulaire type reproduit en
+        annexe des conditions générales de vente. La fonction en ligne porte sur toute la commande : pour ne renvoyer qu'une
+        partie des produits, précisez-le par l'un de ces autres moyens.
     </p>
     <p>
         Vous renvoyez ensuite les produits dans les quatorze jours, à vos frais. Le remboursement, frais de livraison

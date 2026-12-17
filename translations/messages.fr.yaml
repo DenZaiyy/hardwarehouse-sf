@@ -44,6 +44,16 @@ user:
                 shipped_on: 'Expédiée le'
                 delivered_on: 'Livrée le'
                 fictitious: 'Numéro fictif : HardWareHouse est une boutique de démonstration.'
+            withdrawal:
+                title: 'Rétractation enregistrée'
+                on: 'Déclarée le %date% à %time% (heure de Paris).'
+                shipped: 'Renvoyez les produits sous 14 jours. Le remboursement intervient au plus tard 14 jours après votre rétractation, mais peut attendre que nous ayons récupéré les produits ou reçu la preuve de leur expédition.'
+                not_shipped: "La commande n'était pas partie : le remboursement intervient au plus tard 14 jours après votre rétractation."
+            refund:
+                title: 'Commande remboursée'
+                on: 'Remboursée le %date%.'
+                credit_note: 'Avoir %reference%'
+                download: "Télécharger l'avoir (PDF)"
             addresses:
                 delivery: 'Adresse de livraison'
                 billing: 'Adresse de facturation'
@@ -211,6 +221,7 @@ footer:
     information:
         title: Information
         legal_notice: 'Mentions légales'
+        withdrawal: 'Se rétracter'
         about: 'À propos de nous'
         contact: 'Nous contacter'
         shipping: 'Expédition et livraison'
@@ -241,6 +252,10 @@ paymentMethod:
     paypal:
         label: PayPal
 orderStatus:
+    withdrawalRequested:
+        label: 'Rétractation demandée'
+    refunded:
+        label: Remboursé
     pending:
         label: 'En attente de paiement'
     processing:
@@ -592,6 +607,7 @@ account:
     delete:
         refused:
             active_order: "Une commande est en cours. Ce compte pourra être supprimé une fois qu'elle aura été livrée ou annulée."
+            withdrawal_period: 'Une commande livrée est encore dans son délai de rétractation. Ce compte pourra être supprimé à la fin de ce délai, 14 jours après la livraison.'
             admin: "Un compte administrateur ne se supprime pas. Ses droits doivent d'abord lui être retirés."
 reset_password:
     request:
@@ -612,3 +628,29 @@ reset_password:
         intro: 'Pour choisir un nouveau mot de passe, ouvrez le lien suivant :'
         expires: 'Ce lien expire dans %expires%.'
         signature: "L'équipe HardWareHouse"
+withdrawal:
+    button: 'Se rétracter'
+    done: 'Votre rétractation pour la commande %reference% est enregistrée. Un accusé de réception vous a été envoyé par e-mail.'
+    done_unacknowledged: "Votre rétractation pour la commande %reference% est enregistrée, mais l'accusé de réception n'a pas pu vous être envoyé par e-mail : nous vous l'adresserons par un autre moyen."
+    lookup:
+        title: 'Se rétracter'
+        intro: "Vous pouvez vous rétracter d'une commande jusqu'à 14 jours après sa réception, sans avoir à vous justifier. Elle porte sur toute la commande : pour ne renvoyer qu'une partie des produits, passez par le formulaire de contact. Indiquez sa référence et l'adresse e-mail utilisée pour la passer."
+        reference: 'Référence de la commande'
+        reference_help: "Elle figure dans l'e-mail de confirmation, par exemple ORD20261216AB12CD34."
+        email: 'E-mail utilisé pour la commande'
+        submit: Continuer
+        not_found: "Aucune commande ouverte à la rétractation ne correspond à cette référence et à cet e-mail."
+        closed: 'Le délai de rétractation de cette commande est passé, ou elle ne peut plus être rétractée.'
+    confirm:
+        title: 'Confirmer la rétractation'
+        intro: "Vérifiez la commande, puis confirmez. Un accusé de réception sera envoyé à l'adresse e-mail de la commande."
+        order: Commande
+        date: 'Passée le'
+        total: 'Total TTC'
+        shipped: 'Vous renverrez les produits sous 14 jours. Le remboursement, frais de livraison initiaux compris, intervient au plus tard 14 jours après votre rétractation. Il peut toutefois attendre que nous ayons récupéré les produits ou reçu la preuve de leur expédition.'
+        name: 'Nom'
+        acknowledgment_to: 'Accusé de réception envoyé à'
+        outdated: "Cette page de confirmation n'était plus à jour : aucune rétractation n'a été enregistrée. Recherchez de nouveau la commande."
+        not_shipped: "La commande n'est pas encore partie : elle ne vous sera pas envoyée, et le remboursement intervient au plus tard 14 jours après votre rétractation."
+        submit: 'Confirmer la rétractation'
+        cancel: 'Revenir en arrière'

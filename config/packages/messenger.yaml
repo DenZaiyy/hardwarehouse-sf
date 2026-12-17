@@ -26,6 +26,8 @@ framework:
             Symfony\Component\Notifier\Message\SmsMessage: sync
             # Sortie de stock d'une commande payée, envoyée à l'API par le worker (messenger:consume async)
             App\Message\RecordOrderStockExit: async
+            # Retour en stock d'une commande remboursée, symétrique de la sortie
+            App\Message\RecordOrderStockReturn: async
 
             # Route your messages to the transports
             # 'App\Message\YourMessage': async

@@ -51,6 +51,7 @@ class DashboardController extends AbstractDashboardController
             MenuItem::subMenu('menu.sales', 'fa-solid fa-cash-register')->setSubItems([
                 MenuItem::linkTo(OrderCrudController::class, 'menu.orders', 'fa-solid fa-cart-shopping'),
                 MenuItem::linkTo(InvoiceCrudController::class, 'menu.invoices', 'fa-solid fa-file-invoice'),
+                MenuItem::linkTo(CreditNoteCrudController::class, 'menu.credit_notes', 'fa-solid fa-file-invoice-dollar'),
                 MenuItem::linkTo(ShipmentCrudController::class, 'menu.shipments', 'fa-solid fa-box'),
             ]),
 

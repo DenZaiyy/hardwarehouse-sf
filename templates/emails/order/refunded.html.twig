@@ -1,0 +1,15 @@
+{% extends 'emails/order/_layout.html.twig' %}
+
+{% block title %}Votre commande {{ order.reference }} est remboursée{% endblock %}
+{% block heading %}Votre commande est remboursée{% endblock %}
+
+{% block content %}
+    <p>Bonjour {{ order.userFullNameSnapshot }},</p>
+    <p>
+        Votre commande <strong>{{ order.reference }}</strong> a été remboursée de
+        <strong>{{ credit_note.amount|format_currency('EUR', locale = 'fr') }}</strong>, sur
+        {{ order.paymentMethod.value == 'paypal' ? 'votre compte PayPal' : 'la carte utilisée pour la commande' }}.
+        Selon votre banque, le montant apparaît sous quelques jours.
+    </p>
+    <p>L'avoir {{ credit_note.reference }}, qui crédite votre facture, est joint à cet e-mail.</p>
+{% endblock %}

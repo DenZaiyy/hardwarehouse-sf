@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\CreditNote;
 use App\Entity\Order;
 use App\Entity\Shipment;
 use Psr\Log\LoggerInterface;
@@ -74,6 +75,20 @@ readonly class MailerService
     public function sendOrderDelivered(Order $order): bool
     {
         return $this->sendToCustomer($order, 'Votre commande %s est livrée', 'emails/order/delivered.html.twig');
+    }
+
+    /** Accusé de réception de la rétractation, sur un support durable (article L221-21) : la déclaration et sa date. */
+    public function sendWithdrawalAcknowledgment(Order $order): bool
+    {
+        return $this->sendToCustomer($order, 'Votre rétractation pour la commande %s', 'emails/order/withdrawal.html.twig');
+    }
+
+    /** Avoir joint au remboursement, sous le nom proposé au client. */
+    public function sendOrderRefunded(Order $order, CreditNote $creditNote, string $creditNotePath): bool
+    {
+        return $this->sendToCustomer($order, 'Votre commande %s est remboursée', 'emails/order/refunded.html.twig', ['credit_note' => $creditNote], [
+            $creditNotePath => \sprintf('avoir-%s.pdf', $creditNote->getReference()),
+        ]);
     }
 
     /**
@@ -179,8 +194,8 @@ readonly class MailerService
 
     private function validateEmail(string $email): bool
     {
-        $pattern = "/^[_a-z0-9-]+(\.[_a-z0-9-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,})$/i";
-
-        return (bool) preg_match($pattern, $email);
+        // Validation native de PHP : l'expression maison refusait le + (prenom+boutique@…), adresse que l'inscription
+        // et la commande acceptent, et ces clients ne recevaient plus aucun e-mail
+        return false !== filter_var($email, \FILTER_VALIDATE_EMAIL);
     }
 }

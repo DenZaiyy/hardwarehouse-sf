@@ -11,6 +11,7 @@ use App\Enum\OrderStatus;
 use App\Service\Invoice\InvoiceGenerator;
 use App\Tests\Support\CreatesShopEntities;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -19,6 +20,7 @@ use Symfony\Component\DomCrawler\Crawler;
  */
 final class InvoiceGeneratorTest extends KernelTestCase
 {
+    use ClockSensitiveTrait;
     use CreatesShopEntities;
 
     public function testInvoicesOfTheYearAreNumberedWithoutGaps(): void
@@ -28,6 +30,17 @@ final class InvoiceGeneratorTest extends KernelTestCase
 
         self::assertMatchesRegularExpression(\sprintf('/^FAC-%s-\d{6}$/', date('Y')), (string) $first->getReference());
         self::assertSame($this->number($first) + 1, $this->number($second));
+    }
+
+    public function testInvoiceIssuedJustAfterMidnightInParisTakesTheParisDate(): void
+    {
+        // 23 h 30 à Greenwich le 31 décembre : 0 h 30 le 1er janvier à Paris, numéro et date de la nouvelle année
+        self::mockTime('2031-12-31 23:30:00 UTC');
+
+        $invoice = $this->generator()->forOrder($this->confirmedOrder());
+
+        self::assertStringStartsWith('FAC-2032-', (string) $invoice->getReference());
+        self::assertSame('2032-01-01 00:30', $invoice->getCreatedAt()?->format('Y-m-d H:i'));
     }
 
     public function testAnOrderGetsASingleInvoice(): void

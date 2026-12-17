@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service;
 
+use App\Entity\Order;
 use App\Service\MailerService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -23,6 +24,16 @@ final class MailerServiceTest extends TestCase
         // L'échec était journalisé puis passé sous silence : les appelants croyaient l'e-mail parti
         self::assertFalse($service->sendTemplatedEmail('client@example.com', 'Sujet', 'emails/welcome.html.twig'));
         self::assertFalse($service->sendWelcomeMail('client@example.com'));
+    }
+
+    public function testPlusAddressReceivesTheOrderEmails(): void
+    {
+        $mailer = $this->createMock(MailerInterface::class);
+        $mailer->expects(self::once())->method('send');
+        $order = (new Order())->setCustomerEmail('prenom+boutique@example.com');
+
+        // Adresse acceptée à l'inscription et à la commande : l'ancienne expression refusait le +, plus rien ne partait
+        self::assertTrue($this->service($mailer)->sendWithdrawalAcknowledgment($order));
     }
 
     public function testWelcomeMailLinksToTheLoginPageFromTheShopAddress(): void

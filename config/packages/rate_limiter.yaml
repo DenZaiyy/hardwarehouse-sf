@@ -19,6 +19,12 @@ framework:
             policy: 'compound'
             limiters: [contact_form_minute, contact_form_hour]
 
+        # Rétractation : 5 recherches de commande par quart d'heure par IP, contre les essais en rafale
+        withdrawal_form:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
+
         # Newsletter : 3 soumissions par heure par IP
         newsletter_form:
             policy: 'sliding_window'

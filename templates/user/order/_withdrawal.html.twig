@@ -1,0 +1,24 @@
+{#
+    Après la rétractation : sa date et la suite (retour du colis, remboursement sous 14 jours). Après le remboursement :
+    sa date et l'avoir à télécharger. Variable : order. Les dates gardent leur fuseau (false) : l'heure de Paris.
+#}
+<section class="flex flex-col gap-3 rounded-xl border border-secondary bg-white p-5 text-sm text-ink">
+    {% if order.status.value == 'REFUNDED' %}
+        <h2 class="mb-0 text-base">{{ 'user.orders.detail.refund.title'|trans }}</h2>
+        {% if order.refundedAt %}
+            <p class="mb-0">{{ 'user.orders.detail.refund.on'|trans({'%date%': order.refundedAt|date('d/m/Y', false)}) }}</p>
+        {% endif %}
+        {% if order.creditNote %}
+            <p class="mb-0">
+                {{ 'user.orders.detail.refund.credit_note'|trans({'%reference%': order.creditNote.reference}) }}
+                <a href="{{ path('order.credit_note', {reference: order.reference}) }}" class="font-semibold underline">{{ 'user.orders.detail.refund.download'|trans }}</a>
+            </p>
+        {% endif %}
+    {% else %}
+        <h2 class="mb-0 text-base">{{ 'user.orders.detail.withdrawal.title'|trans }}</h2>
+        {% if order.withdrawalRequestedAt %}
+            <p class="mb-0">{{ 'user.orders.detail.withdrawal.on'|trans({'%date%': order.withdrawalRequestedAt|date('d/m/Y', false), '%time%': order.withdrawalRequestedAt|date('H:i', false)}) }}</p>
+        {% endif %}
+        <p class="mb-0">{{ (order.shipment is empty ? 'user.orders.detail.withdrawal.not_shipped' : 'user.orders.detail.withdrawal.shipped')|trans }}</p>
+    {% endif %}
+</section>

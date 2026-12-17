@@ -3,6 +3,7 @@ menu:
     sales: Sales
     orders: Orders
     invoices: Invoices
+    credit_notes: 'Credit notes'
     shipments: Shipments
     customers: Customers
     users: Users
@@ -19,12 +20,15 @@ entity:
     carrier: { singular: 'Carrier', plural: 'Carriers' }
     cart: { singular: 'Cart', plural: 'Carts' }
     cart_line: { singular: 'Cart line', plural: 'Cart lines' }
+    credit_note: { singular: 'Credit note', plural: 'Credit notes' }
     invoice: { singular: 'Invoice', plural: 'Invoices' }
     order: { singular: 'Order', plural: 'Orders' }
     order_line: { singular: 'Order line', plural: 'Order lines' }
     rating: { singular: 'Review', plural: 'Reviews' }
     shipment: { singular: 'Shipment', plural: 'Shipments' }
     user: { singular: 'User', plural: 'Users' }
+credit_note:
+    open_pdf: 'View credit note (PDF)'
 invoice:
     open_pdf: 'View invoice (PDF)'
 order:
@@ -47,6 +51,15 @@ order:
         title: 'Confirm the delivery of order %reference%?'
         submit: 'Confirm delivery'
         done: 'Order %reference% has been delivered.'
+    refund:
+        action: Refund
+        help: "Stripe refunds %amount% to the order's payment method. A credit note is issued and sent to the customer, and the products taken out of stock are put back. This cannot be undone."
+        title: 'Refund order %reference%?'
+        submit: 'Refund the order'
+        done: 'Order %reference% is refunded, with credit note %credit_note%.'
+        failed: 'Stripe refused the refund: %reason%'
+        invoice_on_refund: 'Issued with the credit note'
+        not_recorded: 'Stripe refunded the order (%refund%), but the shop could not record it: %reason%. The Stripe webhook will record it once the cause is fixed.'
     shipment:
         tracking: tracking
         shipped_on: 'shipped on'
@@ -57,6 +70,7 @@ order:
         carrier: 'Carrier paid for'
         cancel: 'Back to the order'
         not_allowed: 'Order %reference% has changed status: this step is no longer possible.'
+        invoice: 'Credited invoice'
 dashboard:
     title: Dashboard
     figures: 'Sales figures'
