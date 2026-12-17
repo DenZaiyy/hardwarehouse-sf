@@ -59,7 +59,8 @@ final readonly class InvoiceGenerator
             $this->entityManager->persist($invoice);
 
             // Écrit avant la validation : si l'écriture échoue, le numéro n'est pas consommé
-            $this->filesystem->dumpFile($this->absolutePath($invoice), $this->pdfRenderer->render($this->html($invoice, $order)));
+            $pdf = $this->pdfRenderer->render($this->html($invoice, $order));
+            $this->filesystem->dumpFile($this->absolutePath($invoice), $pdf);
 
             return $invoice;
         });

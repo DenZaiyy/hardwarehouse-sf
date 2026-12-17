@@ -104,8 +104,7 @@ class OrderRepository extends ServiceEntityRepository
     public function findForCustomer(User $customer): array
     {
         /** @var list<Order> */
-        // La facture et l'avoir sont les côtés inverses d'un un-à-un : sans jointure, Doctrine les chargeait commande par
-        // commande
+        // Facture et avoir, côtés inverses d'un un-à-un : sans jointure, Doctrine les lisait commande par commande
         return $this->createQueryBuilder('o')
             ->addSelect('l', 'invoice', 'creditNote')
             ->leftJoin('o.orderLines', 'l')

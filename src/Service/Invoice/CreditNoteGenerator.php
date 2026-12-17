@@ -58,7 +58,8 @@ final readonly class CreditNoteGenerator
             $this->entityManager->persist($creditNote);
 
             // Écrit avant la validation : si l'écriture échoue, le numéro n'est pas consommé
-            $this->filesystem->dumpFile($this->absolutePath($creditNote), $this->pdfRenderer->render($this->html($creditNote, $order)));
+            $pdf = $this->pdfRenderer->render($this->html($creditNote, $order));
+            $this->filesystem->dumpFile($this->absolutePath($creditNote), $pdf);
 
             return $creditNote;
         });
