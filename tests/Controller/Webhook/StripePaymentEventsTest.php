@@ -167,7 +167,8 @@ final class StripePaymentEventsTest extends WebTestCase
     {
         // Remboursement fait dans le tableau de bord de Stripe : même finalisation que depuis l'administration
         $paymentIntentId = 'pi_fully_refunded_'.bin2hex(random_bytes(4));
-        $order = $this->paidOrder($paymentIntentId);
+        $order = $this->paidOrder($paymentIntentId)->setCustomerEmail('jean.dupont@example.com');
+        $this->entityManager()->flush();
 
         $this->send('charge.refunded', [
             'object' => 'charge',
@@ -179,6 +180,15 @@ final class StripePaymentEventsTest extends WebTestCase
         $refunded = $this->reload($order);
         self::assertSame(OrderStatus::REFUNDED, $refunded->getStatus());
         self::assertNotNull($refunded->getCreditNote());
+        // Le client reçoit l'avoir, et le stock revient par le worker
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage(0);
+        self::assertNotNull($email);
+        self::assertEmailSubjectContains($email, 'est remboursée');
+        /** @var \Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport $transport */
+        $transport = static::getContainer()->get('messenger.transport.async');
+        $messages = array_map(static fn ($envelope): object => $envelope->getMessage(), $transport->getSent());
+        self::assertEquals([new \App\Message\RecordOrderStockReturn((string) $order->getReference())], $messages);
     }
 
     public function testFullRefundAfterTheAdminRefundIsIgnored(): void

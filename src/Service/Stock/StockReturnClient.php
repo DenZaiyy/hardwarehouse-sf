@@ -25,9 +25,9 @@ final readonly class StockReturnClient
     }
 
     /**
-     * @throws NothingToReturnException si l'API ne trouve aucune sortie à compenser (inutile de réessayer)
+     * @throws NothingToReturnException si l'API répond 422 : aucune sortie à compenser (inutile de réessayer)
      * @throws \LogicException          si le jeton manque ou si l'API rejette la requête (inutile de réessayer)
-     * @throws \RuntimeException        si l'API ne répond pas ou est en erreur (à réessayer)
+     * @throws \RuntimeException        si l'API ne répond pas, est en erreur ou en conflit passager (à réessayer)
      */
     public function record(Order $order): void
     {
@@ -49,11 +49,16 @@ final readonly class StockReturnClient
             throw new \RuntimeException(\sprintf('The catalogue API is unreachable for the stock return of %s.', $order->getReference()), 0, $e);
         }
 
-        if (409 === $status) {
+        if (422 === $status) {
             throw new NothingToReturnException(\sprintf('The catalogue API refused the stock return of %s: no stock exit to compensate.', $order->getReference()));
         }
 
-        // Jeton refusé, produit sans stock, requête invalide : la même requête échouerait encore
+        // Deux écritures simultanées sur le même stock : l'API a annulé la sienne, un nouvel essai passera
+        if (409 === $status) {
+            throw new \RuntimeException(\sprintf('The catalogue API had a write conflict on the stock return of %s.', $order->getReference()));
+        }
+
+        // Jeton refusé, requête invalide : la même requête échouerait encore
         if ($status >= 400 && $status < 500 && 429 !== $status) {
             throw new \LogicException(\sprintf('The catalogue API rejected the stock return of %s with %d.', $order->getReference(), $status));
         }

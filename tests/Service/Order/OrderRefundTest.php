@@ -10,12 +10,15 @@ use App\Enum\OrderStatus;
 use App\Message\RecordOrderStockReturn;
 use App\Service\Order\OrderRefund;
 use App\Service\Order\RefundNotOfferedException;
+use App\Service\Order\RefundNotRecordedException;
 use App\Service\Payment\RefundFailedException;
 use App\Tests\Support\CreatesShopEntities;
 use App\Tests\Support\FakeRefundGateway;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Before;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 /**
@@ -24,6 +27,7 @@ use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
  */
 final class OrderRefundTest extends KernelTestCase
 {
+    use ClockSensitiveTrait;
     use CreatesShopEntities;
 
     #[Before]
@@ -103,6 +107,32 @@ final class OrderRefundTest extends KernelTestCase
         self::assertFalse($this->refunds()->isOfferedFor($order));
         $this->expectException(RefundNotOfferedException::class);
         $this->refunds()->refund($order);
+    }
+
+    public function testRefundNotRecordedKeepsTheStripeIdentifier(): void
+    {
+        // Une année sans avoir : un dossier occupe déjà le chemin du PDF du premier avoir, qui ne peut pas s'écrire
+        self::mockTime('2031-06-15 10:00:00');
+        $blocked = static::getContainer()->getParameter('kernel.project_dir').'/var/invoices/test/2031/AV-2031-000001.pdf';
+        $filesystem = new Filesystem();
+        $filesystem->mkdir($blocked);
+        $order = $this->paidOrder(OrderStatus::CONFIRMED);
+
+        try {
+            $this->refunds()->refund($order);
+            self::fail('Un enregistrement en échec après le remboursement Stripe doit le signaler.');
+        } catch (RefundNotRecordedException $exception) {
+            self::assertSame('re_fake_1', $exception->refundId);
+        } finally {
+            $filesystem->remove($blocked);
+        }
+
+        // Stripe a remboursé une fois, et l'administrateur reçoit l'identifiant du remboursement
+        self::assertCount(1, FakeRefundGateway::$refunds);
+        self::assertEmailCount(1);
+        $alert = self::getMailerMessage(0);
+        self::assertNotNull($alert);
+        self::assertEmailHtmlBodyContains($alert, 're_fake_1');
     }
 
     private function paidOrder(OrderStatus $status): Order

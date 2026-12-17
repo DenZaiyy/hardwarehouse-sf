@@ -10,6 +10,7 @@ use App\Repository\CarrierRepository;
 use App\Service\Order\OrderFulfillment;
 use App\Service\Order\OrderRefund;
 use App\Service\Order\RefundNotOfferedException;
+use App\Service\Order\RefundNotRecordedException;
 use App\Service\Payment\RefundFailedException;
 use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
@@ -195,6 +196,8 @@ class OrderCrudController extends AbstractSecuredCrudController
                 $this->addFlash('warning', $this->notAllowed($order));
             } catch (RefundFailedException $exception) {
                 $this->addFlash('danger', new TranslatableMessage('order.refund.failed', ['%reason%' => $exception->getMessage()], 'admin'));
+            } catch (RefundNotRecordedException $exception) {
+                $this->addFlash('danger', new TranslatableMessage('order.refund.not_recorded', ['%refund%' => $exception->refundId, '%reason%' => (string) $exception->getPrevious()?->getMessage()], 'admin'));
             }
 
             return $this->redirect($detailUrl);

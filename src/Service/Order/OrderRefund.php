@@ -15,6 +15,7 @@ use App\Service\Payment\RefundGateway;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
 use Symfony\Component\Workflow\WorkflowInterface;
@@ -42,6 +43,7 @@ final readonly class OrderRefund
         private MessageBusInterface $bus,
         private MailerService $mailer,
         private ClockInterface $clock,
+        private LoggerInterface $logger,
     ) {
     }
 
@@ -67,26 +69,36 @@ final readonly class OrderRefund
     {
         $refusal = null;
         $creditNote = null;
-        $this->entityManager->wrapInTransaction(function () use ($order, &$refusal, &$creditNote): void {
-            $this->entityManager->lock($order, LockMode::PESSIMISTIC_WRITE);
-            $this->entityManager->refresh($order);
-            if (!$this->isOfferedFor($order)) {
-                $refusal = new RefundNotOfferedException(\sprintf('La commande %s ne se rembourse pas depuis l\'administration (statut %s).', $order->getReference(), $order->getStatus()->value));
+        $refundId = null;
+        try {
+            $this->entityManager->wrapInTransaction(function () use ($order, &$refusal, &$creditNote, &$refundId): void {
+                $this->entityManager->lock($order, LockMode::PESSIMISTIC_WRITE);
+                $this->entityManager->refresh($order);
+                if (!$this->isOfferedFor($order)) {
+                    $refusal = new RefundNotOfferedException(\sprintf('La commande %s ne se rembourse pas depuis l\'administration (statut %s).', $order->getReference(), $order->getStatus()->value));
 
-                return;
+                    return;
+                }
+
+                try {
+                    $refundId = $this->refundGateway->refund((string) $order->getStripePaymentIntentId(), 'refund-'.$order->getReference());
+                } catch (RefundFailedException $exception) {
+                    // Refus sorti de la transaction sans exception : wrapInTransaction() fermerait l'EntityManager
+                    $refusal = $exception;
+
+                    return;
+                }
+
+                $creditNote = $this->finalize($order, $refundId);
+            });
+        } catch (\Throwable $exception) {
+            if (null === $refundId) {
+                throw $exception;
             }
 
-            try {
-                $refundId = $this->refundGateway->refund((string) $order->getStripePaymentIntentId(), 'refund-'.$order->getReference());
-            } catch (RefundFailedException $exception) {
-                // Refus sorti de la transaction sans exception : wrapInTransaction() fermerait l'EntityManager
-                $refusal = $exception;
-
-                return;
-            }
-
-            $creditNote = $this->finalize($order, $refundId);
-        });
+            // Stripe a remboursé, mais rien n'est enregistré ici : l'identifiant du remboursement ne doit pas se perdre
+            throw $this->notRecorded($order, $refundId, $exception);
+        }
 
         if (null !== $refusal) {
             throw $refusal;
@@ -96,6 +108,32 @@ final readonly class OrderRefund
         $this->notify($order);
 
         return $creditNote;
+    }
+
+    /** Journalise, prévient l'administrateur et rend l'erreur qui porte l'identifiant du remboursement Stripe. */
+    private function notRecorded(Order $order, string $refundId, \Throwable $exception): RefundNotRecordedException
+    {
+        $this->logger->critical('Stripe refunded the order but the shop could not record it.', [
+            'reference' => $order->getReference(),
+            'refund' => $refundId,
+            'exception' => $exception,
+        ]);
+        $this->mailer->sendAdminNotification(
+            'Remboursement à enregistrer',
+            \sprintf(
+                'Stripe a remboursé la commande %s (remboursement %s), mais la boutique n\'a pas pu l\'enregistrer : %s. Le webhook de Stripe reprendra l\'enregistrement une fois la cause corrigée.',
+                $order->getReference(),
+                $refundId,
+                $exception->getMessage(),
+            ),
+            ['reference' => $order->getReference()],
+        );
+
+        return new RefundNotRecordedException(
+            $refundId,
+            \sprintf('Stripe refunded order %s (%s), but the shop could not record it: %s', $order->getReference(), $refundId, $exception->getMessage()),
+            $exception,
+        );
     }
 
     /**

@@ -48,7 +48,7 @@ final class RecordOrderStockReturnHandlerTest extends KernelTestCase
     public function testNothingToReturnIsNotRetriedAndAlertsAnAdministrator(): void
     {
         $order = $this->refundedOrder();
-        ApiMockResponseFactory::respondWith('stock-returns', ['error' => 'Aucune sortie de stock enregistrée pour cette commande', 'code' => 'CONFLICT'], 409);
+        ApiMockResponseFactory::respondWith('stock-returns', ['error' => 'Aucune sortie de stock enregistrée pour cette commande', 'code' => 'NOTHING_TO_RETURN'], 422);
 
         try {
             $this->handle($order);
@@ -57,6 +57,22 @@ final class RecordOrderStockReturnHandlerTest extends KernelTestCase
         }
 
         self::assertEmailCount(1);
+    }
+
+    public function testWriteConflictIsRetried(): void
+    {
+        $order = $this->refundedOrder();
+        // Deux écritures simultanées sur le même stock : l'API annule la sienne, un nouvel essai passera
+        ApiMockResponseFactory::respondWith('stock-returns', ['error' => 'Une autre modification était en cours', 'code' => 'CONFLICT'], 409);
+
+        try {
+            $this->handle($order);
+            self::fail('Un conflit passager doit lever une exception pour que Messenger réessaie.');
+        } catch (\RuntimeException $e) {
+            self::assertNotInstanceOf(UnrecoverableMessageHandlingException::class, $e);
+        }
+
+        self::assertEmailCount(0);
     }
 
     public function testRejectedRequestIsNotRetried(): void

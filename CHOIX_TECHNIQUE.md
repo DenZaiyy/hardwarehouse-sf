@@ -331,8 +331,12 @@ Stripe.
   appel fait avec cette clé, erreur comprise : après un refus, un nouvel essai dans la journée rend le même refus. Le
   remboursement produit ensuite un avoir (`CreditNoteGenerator`, numéro `AV-AAAA-NNNNNN` sans rupture,
   qui crédite la facture), demande le retour du stock à l'API (`POST /api/v1/stock-returns`, qui n'accepte que ce qui est
-  sorti pour la commande) et envoie l'avoir au client. Le webhook `charge.refunded` suit la même finalisation, et le
-  verrou sérialise les deux chemins : une commande n'est remboursée qu'une fois.
+  sorti pour la commande) et envoie l'avoir au client. L'API répond 422 (`NOTHING_TO_RETURN`) quand rien n'est sorti pour
+  la commande : la boutique alerte l'administrateur sans réessayer. Un 409, conflit d'écriture passager, est réessayé.
+  Le webhook `charge.refunded` suit la même finalisation, et le verrou sérialise les deux chemins : une commande n'est
+  remboursée qu'une fois. Si l'enregistrement échoue après le remboursement Stripe, l'identifiant du remboursement est
+  journalisé, envoyé à l'administrateur et affiché sur la fiche, et le webhook reprend l'enregistrement une fois la cause
+  corrigée.
 
 ### Le configurateur de PC
 
@@ -410,8 +414,10 @@ et des instantanés.
   des prix au consommateur. Le prix affiché est toujours le TTC, le hors taxes n'apparaît qu'en complément (fiche produit, détail de la
   facture, administration).
 - **Factures** : la numérotation annuelle est atomique (`INSERT … ON CONFLICT DO UPDATE` sur `invoice_counter`), deux
-  paiements simultanés ne peuvent pas recevoir le même numéro. Le PDF est rangé dans `var/invoices`, hors du dossier
-  public, et servi par un contrôleur qui vérifie que la commande appartient au client.
+  paiements simultanés ne peuvent pas recevoir le même numéro. Factures et avoirs sont datés à l'heure de Paris, par
+  l'horloge injectée : un paiement à 0 h 30 le 1er janvier ouvre bien la numérotation de la nouvelle année. Le PDF est
+  rangé dans `var/invoices`, hors du dossier public, et servi par un contrôleur qui vérifie que la commande appartient
+  au client.
 - **Intégrité** : le schéma évolue par migrations Doctrine versionnées, exécutées à chaque déploiement. La base supprime
   elle-même le panier d'un client supprimé et les lignes de ce panier (`ON DELETE CASCADE`).
 - **Performances** : les listes chargent leurs relations par jointure (lignes et facture des commandes, auteur des

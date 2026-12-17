@@ -58,6 +58,8 @@ order:
         submit: 'Refund the order'
         done: 'Order %reference% is refunded, with credit note %credit_note%.'
         failed: 'Stripe refused the refund: %reason%'
+        invoice_on_refund: 'Issued with the credit note'
+        not_recorded: 'Stripe refunded the order (%refund%), but the shop could not record it: %reason%. The Stripe webhook will record it once the cause is fixed.'
     shipment:
         tracking: tracking
         shipped_on: 'shipped on'
@@ -68,6 +70,7 @@ order:
         carrier: 'Carrier paid for'
         cancel: 'Back to the order'
         not_allowed: 'Order %reference% has changed status: this step is no longer possible.'
+        invoice: 'Credited invoice'
 dashboard:
     title: Dashboard
     figures: 'Sales figures'

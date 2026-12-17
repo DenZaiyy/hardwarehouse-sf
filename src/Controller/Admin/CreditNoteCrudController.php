@@ -6,11 +6,16 @@ namespace App\Controller\Admin;
 
 use App\Entity\CreditNote;
 use App\Service\Invoice\CreditNoteGenerator;
+use Doctrine\ORM\QueryBuilder;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
@@ -55,6 +60,18 @@ class CreditNoteCrudController extends AbstractSecuredCrudController
             ->add(Crud::PAGE_INDEX, $pdf)
             ->add(Crud::PAGE_DETAIL, $pdf)
             ->disable(Action::NEW, Action::EDIT, Action::DELETE);
+    }
+
+    // La commande et la facture de chaque avoir viennent avec la liste, et la facture de la commande aussi : côté inverse
+    // d'un un-à-un, Doctrine la chargeait avoir par avoir (N+1)
+    #[\Override]
+    public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
+    {
+        return parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters)
+            ->leftJoin('entity.order', 'creditNoteOrder')
+            ->leftJoin('creditNoteOrder.invoice', 'creditNoteOrderInvoice')
+            ->leftJoin('entity.invoice', 'creditNoteInvoice')
+            ->addSelect('creditNoteOrder', 'creditNoteOrderInvoice', 'creditNoteInvoice');
     }
 
     #[\Override]

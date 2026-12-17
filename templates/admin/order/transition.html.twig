@@ -21,7 +21,12 @@
                         <th scope="row" class="fw-normal text-secondary pe-4">{{ 'order.transition.total'|trans }}</th>
                         <td>{{ order.totalAmount|format_currency('EUR') }}</td>
                     </tr>
-                    {% if transition != 'refund' %}
+                    {% if transition == 'refund' %}
+                        <tr>
+                            <th scope="row" class="fw-normal text-secondary pe-4">{{ 'order.transition.invoice'|trans }}</th>
+                            <td>{{ order.invoice ? order.invoice.reference : 'order.refund.invoice_on_refund'|trans }}</td>
+                        </tr>
+                    {% else %}
                         <tr>
                             <th scope="row" class="fw-normal text-secondary pe-4">{{ 'order.transition.carrier'|trans }}</th>
                             <td>{{ order.carrierNameSnapshot|default('-') }}</td>

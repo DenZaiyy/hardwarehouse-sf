@@ -7,6 +7,7 @@ namespace App\Tests\Controller\Admin;
 use App\Entity\Order;
 use App\Entity\OrderLine;
 use App\Enum\OrderStatus;
+use App\Service\Invoice\InvoiceGenerator;
 use App\Tests\Support\CreatesShopEntities;
 use App\Tests\Support\FakeRefundGateway;
 use PHPUnit\Framework\Attributes\After;
@@ -75,6 +76,19 @@ final class OrderRefundPagesTest extends WebTestCase
         self::assertStringContainsString('Cette action est définitive.', $page->filter('body')->text());
         // Le transporteur payé sert aux étapes de suivi, pas au remboursement
         self::assertStringNotContainsString('Transporteur payé', $page->filter('body')->text());
+    }
+
+    public function testRefundPageShowsTheCreditedInvoice(): void
+    {
+        $order = $this->order(OrderStatus::CONFIRMED);
+        $invoices = static::getContainer()->get(InvoiceGenerator::class);
+        self::assertInstanceOf(InvoiceGenerator::class, $invoices);
+        $invoice = $invoices->forOrder($order);
+        $this->logInAsAdministrator();
+
+        $page = $this->client->request('GET', $this->url($order, 'refund'));
+
+        self::assertStringContainsString((string) $invoice->getReference(), $page->filter('body')->text());
     }
 
     public function testStripeRefusalChangesNothing(): void

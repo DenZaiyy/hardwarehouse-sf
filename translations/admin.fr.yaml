@@ -58,6 +58,8 @@ order:
         submit: 'Rembourser la commande'
         done: "La commande %reference% est remboursée, avec l'avoir %credit_note%."
         failed: 'Stripe a refusé le remboursement : %reason%'
+        invoice_on_refund: "Émise avec l'avoir"
+        not_recorded: "Stripe a remboursé la commande (%refund%), mais la boutique n'a pas pu l'enregistrer : %reason%. Le webhook de Stripe reprendra l'enregistrement une fois la cause corrigée."
     shipment:
         tracking: suivi
         shipped_on: 'expédiée le'
@@ -68,6 +70,7 @@ order:
         carrier: 'Transporteur payé'
         cancel: 'Retour à la commande'
         not_allowed: "La commande %reference% a changé d'état : cette étape n'est plus possible."
+        invoice: 'Facture créditée'
 dashboard:
     title: 'Tableau de bord'
     figures: 'Chiffres des ventes'

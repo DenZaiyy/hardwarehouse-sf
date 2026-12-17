@@ -9,13 +9,10 @@ use App\Entity\Order;
 use App\Entity\OrderLine;
 use App\Enum\OrderStatus;
 use App\Service\Invoice\CreditNoteGenerator;
-use App\Service\Invoice\InvoiceGenerator;
-use App\Service\Invoice\PdfRenderer;
 use App\Tests\Support\CreatesShopEntities;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\Filesystem\Filesystem;
-use Twig\Environment;
 
 /**
  * Une facture émise ne se modifie pas : un remboursement produit un avoir, numéroté sans rupture dans sa propre suite
@@ -23,6 +20,7 @@ use Twig\Environment;
  */
 final class CreditNoteGeneratorTest extends KernelTestCase
 {
+    use ClockSensitiveTrait;
     use CreatesShopEntities;
 
     public function testCreditNotesOfTheYearAreNumberedWithoutGaps(): void
@@ -32,6 +30,17 @@ final class CreditNoteGeneratorTest extends KernelTestCase
 
         self::assertMatchesRegularExpression(\sprintf('/^AV-%s-\d{6}$/', date('Y')), (string) $first->getReference());
         self::assertSame($this->number($first) + 1, $this->number($second));
+    }
+
+    public function testCreditNoteIssuedJustAfterMidnightInParisTakesTheParisDate(): void
+    {
+        // 23 h 30 à Greenwich le 31 décembre : 0 h 30 le 1er janvier à Paris, numéro et date de la nouvelle année
+        self::mockTime('2031-12-31 23:30:00 UTC');
+
+        $creditNote = $this->generator()->forOrder($this->paidOrder());
+
+        self::assertStringStartsWith('AV-2032-', (string) $creditNote->getReference());
+        self::assertSame('2032-01-01 00:30', $creditNote->getCreatedAt()?->format('Y-m-d H:i'));
     }
 
     public function testAnOrderGetsASingleCreditNote(): void
@@ -92,21 +101,9 @@ final class CreditNoteGeneratorTest extends KernelTestCase
     /** Construit à la main : tant qu'aucun écran ne s'en sert, le conteneur de test ne garde pas ce service. */
     private function generator(): CreditNoteGenerator
     {
-        $container = static::getContainer();
-        $invoiceGenerator = $container->get(InvoiceGenerator::class);
-        $twig = $container->get('twig');
-        $seller = $container->getParameter('app.invoice_seller');
-        self::assertInstanceOf(InvoiceGenerator::class, $invoiceGenerator);
-        self::assertInstanceOf(Environment::class, $twig);
-        self::assertIsArray($seller);
+        $generator = static::getContainer()->get(CreditNoteGenerator::class);
+        self::assertInstanceOf(CreditNoteGenerator::class, $generator);
 
-        return new CreditNoteGenerator(
-            $this->entityManager(),
-            $twig,
-            new Filesystem(),
-            $invoiceGenerator,
-            new PdfRenderer(),
-            $container->getParameter('kernel.project_dir').'/var/invoices/test',
-        );
+        return $generator;
     }
 }

@@ -8,6 +8,7 @@ use App\Entity\Invoice;
 use App\Entity\Order;
 use App\Service\Pricing\PriceCalculator;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Twig\Environment;
@@ -17,6 +18,9 @@ use Twig\Environment;
  */
 final readonly class InvoiceGenerator
 {
+    // Heure de Paris : la date et l'année de l'facture, donc son numéro, sont celles du client
+    private const string TIMEZONE = 'Europe/Paris';
+
     /**
      * @param array{name: string, address: string, siret: string, vat_number: string, notice: string} $seller
      */
@@ -30,6 +34,7 @@ final readonly class InvoiceGenerator
         private string $directory,
         #[Autowire(param: 'app.invoice_seller')]
         private array $seller,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -42,7 +47,7 @@ final readonly class InvoiceGenerator
         }
 
         return $this->entityManager->wrapInTransaction(function () use ($order): Invoice {
-            $issuedAt = new \DateTimeImmutable();
+            $issuedAt = $this->clock->now()->setTimezone(new \DateTimeZone(self::TIMEZONE));
             $year = (int) $issuedAt->format('Y');
             $reference = \sprintf('FAC-%d-%06d', $year, $this->nextNumber($year));
 

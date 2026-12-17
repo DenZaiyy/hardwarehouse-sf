@@ -7,6 +7,7 @@ namespace App\Service\Invoice;
 use App\Entity\CreditNote;
 use App\Entity\Order;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Twig\Environment;
@@ -17,6 +18,9 @@ use Twig\Environment;
  */
 final readonly class CreditNoteGenerator
 {
+    // Heure de Paris : la date et l'année de l'avoir, donc son numéro, sont celles du client
+    private const string TIMEZONE = 'Europe/Paris';
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private Environment $twig,
@@ -25,6 +29,7 @@ final readonly class CreditNoteGenerator
         private PdfRenderer $pdfRenderer,
         #[Autowire('%kernel.project_dir%/var/invoices/%kernel.environment%')]
         private string $directory,
+        private ClockInterface $clock,
     ) {
     }
 
@@ -39,7 +44,7 @@ final readonly class CreditNoteGenerator
         $invoice = $this->invoiceGenerator->forOrder($order);
 
         return $this->entityManager->wrapInTransaction(function () use ($order, $invoice): CreditNote {
-            $issuedAt = new \DateTimeImmutable();
+            $issuedAt = $this->clock->now()->setTimezone(new \DateTimeZone(self::TIMEZONE));
             $year = (int) $issuedAt->format('Y');
             $reference = \sprintf('AV-%d-%06d', $year, $this->nextNumber($year));
 
