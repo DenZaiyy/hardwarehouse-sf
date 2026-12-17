@@ -194,8 +194,8 @@ readonly class MailerService
 
     private function validateEmail(string $email): bool
     {
-        $pattern = "/^[_a-z0-9-]+(\.[_a-z0-9-]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*(\.[a-z]{2,})$/i";
-
-        return (bool) preg_match($pattern, $email);
+        // Validation native de PHP : l'expression maison refusait le + (prenom+boutique@…), adresse que l'inscription
+        // et la commande acceptent, et ces clients ne recevaient plus aucun e-mail
+        return false !== filter_var($email, \FILTER_VALIDATE_EMAIL);
     }
 }
