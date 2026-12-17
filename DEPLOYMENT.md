@@ -641,8 +641,9 @@ commande à `POST /api/v1/stock-exits`. **Sans worker, les messages restent dans
 le stock ne baisse jamais.** Un remboursement met de même en file un message `RecordOrderStockReturn`, que le worker
 envoie à `POST /api/v1/stock-returns`.
 
-Cette route de l'API se déploie **avant** la boutique qui l'appelle, et son index unique se crée une fois en production
-depuis le dossier de l'API : `npm run db:push`. Sans lui, deux envois simultanés pourraient rendre deux fois le stock.
+Cette route de l'API se déploie **avant** la boutique qui l'appelle. Son index unique se crée avec elle : le job
+`deploy-vps` de l'API (CircleCI) lance `prisma db push` sur la base de production avant chaque mise en service, et rien
+n'est à lancer sur le VPS. Sans cet index, deux envois simultanés pourraient rendre deux fois le stock.
 
 Créer le service avec l'éditeur de systemd, qui évite les pièges du copier-coller dans le shell (lignes
 repliées, espaces ajoutés) :
