@@ -121,19 +121,31 @@
                 </summary>
                 <div class="p-4">
                     <p class="text-blue-200 mb-3">{{ 'footer.newsletter.subtitle'|trans }}</p>
-                    <input type="email" placeholder="{{ 'footer.newsletter.placeholder'|trans }}" class="w-full px-3 py-2 text-sm text-gray-800 bg-white rounded mb-2 outline-none focus:ring-2 focus:ring-blue-400">
-                    <button class="w-full bg-gray-900 hover:bg-gray-700 text-white font-medium py-2 rounded transition-colors">
-                        {{ 'footer.newsletter.submit'|trans }}
-                    </button>
+                    {% set newsletter = newsletter_form('mobile') %}
+                    {{ form_start(newsletter) }}
+                        {{ form_label(newsletter.email, null, {label_attr: {class: 'sr-only'}}) }}
+                        {{ form_widget(newsletter.email, {attr: {class: 'w-full px-3 py-2 text-sm text-gray-800 bg-white rounded mb-2 outline-none focus:ring-2 focus:ring-blue-400'}}) }}
+                        {# Champ piège : masqué et hors de la tabulation, seul un robot le remplit #}
+                        <div class="hidden" aria-hidden="true">{{ form_row(newsletter.website) }}</div>
+                        <button type="submit" class="w-full bg-gray-900 hover:bg-gray-700 text-white font-medium py-2 rounded transition-colors">{{ 'footer.newsletter.submit'|trans }}</button>
+                        {# Article 13 du RGPD : informer au moment de la collecte #}
+                        <p class="mt-2 text-xs text-blue-200">{{ 'newsletter.notice'|trans }} <a href="{{ path('legal.privacy') }}" class="underline hover:text-white">{{ 'newsletter.privacy_link'|trans }}</a></p>
+                    {{ form_end(newsletter) }}
                 </div>
             </details>
             <div class="hidden md:block p-4">
                 <h2 class="font-bold text-lg font-title text-paragraph mb-4">{{ 'footer.newsletter.title'|trans }}</h2>
                 <p class="text-sm text-blue-200 mb-3">{{ 'footer.newsletter.subtitle'|trans }}</p>
-                <input type="email" placeholder="{{ 'footer.newsletter.placeholder'|trans }}" class="w-full px-3 py-2 text-sm text-gray-800 bg-white rounded mb-2 outline-none focus:ring-2 focus:ring-blue-400">
-                <button class="w-full bg-gray-900 hover:bg-gray-700 text-white text-sm font-medium py-2 rounded transition-colors">
-                    {{ 'footer.newsletter.submit'|trans }}
-                </button>
+                {% set newsletter = newsletter_form('desktop') %}
+                {{ form_start(newsletter) }}
+                    {{ form_label(newsletter.email, null, {label_attr: {class: 'sr-only'}}) }}
+                    {{ form_widget(newsletter.email, {attr: {class: 'w-full px-3 py-2 text-sm text-gray-800 bg-white rounded mb-2 outline-none focus:ring-2 focus:ring-blue-400'}}) }}
+                    {# Champ piège : masqué et hors de la tabulation, seul un robot le remplit #}
+                    <div class="hidden" aria-hidden="true">{{ form_row(newsletter.website) }}</div>
+                    <button type="submit" class="w-full bg-gray-900 hover:bg-gray-700 text-white text-sm font-medium py-2 rounded transition-colors">{{ 'footer.newsletter.submit'|trans }}</button>
+                    {# Article 13 du RGPD : informer au moment de la collecte #}
+                    <p class="mt-2 text-xs text-blue-200">{{ 'newsletter.notice'|trans }} <a href="{{ path('legal.privacy') }}" class="underline hover:text-white">{{ 'newsletter.privacy_link'|trans }}</a></p>
+                {{ form_end(newsletter) }}
             </div>
         </section>
     </div>

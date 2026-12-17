@@ -242,6 +242,7 @@ footer:
         subtitle: 'Offres exclusives & nouveautés'
         placeholder: 'Votre adresse email'
         submit: "S'inscrire"
+        label: 'Adresse e-mail'
     payment:
         mastercard: { alt: { message: 'Mastercard ID Check' } }
         cb: { alt: { message: 'Cartes Bancaires (CB)' } }
@@ -654,3 +655,14 @@ withdrawal:
         not_shipped: "La commande n'est pas encore partie : elle ne vous sera pas envoyée, et le remboursement intervient au plus tard 14 jours après votre rétractation."
         submit: 'Confirmer la rétractation'
         cancel: 'Revenir en arrière'
+newsletter:
+    notice: 'Désinscription possible à tout moment par le lien présent dans chaque envoi.'
+    privacy_link: 'Politique de confidentialité'
+    honeypot: 'Laissez ce champ vide'
+    subscribed: "Si cette adresse n'est pas déjà inscrite, un e-mail de confirmation vient de partir. Cliquez sur son lien pour confirmer votre inscription."
+    invalid: "Cette adresse e-mail n'est pas valide."
+    unavailable: 'La newsletter est indisponible pour le moment. Réessayez plus tard.'
+    confirmed:
+        heading: 'Inscription confirmée'
+        text: 'Merci, votre inscription à la newsletter de HardWareHouse est confirmée. Chaque envoi contient un lien pour vous désinscrire à tout moment.'
+        back: 'Découvrir la boutique'

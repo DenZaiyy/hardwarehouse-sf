@@ -48,3 +48,5 @@ legal:
     returns: { title: 'Retours et échanges' }
 withdrawal:
     title: Rétractation
+newsletter:
+    title: 'Inscription confirmée'

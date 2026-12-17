@@ -173,6 +173,39 @@ Destination en erreur : ouvrir une tentative de livraison dans Workbench et lire
 Au passage aux clés réelles (`sk_live_…`), créer la destination dans l'environnement de production de Stripe
 et reporter son secret.
 
+### 6. Brevo : e-mails et newsletter
+
+La boutique envoie ses e-mails par l'API de Brevo (pont `symfony/brevo-mailer`) et inscrit à la newsletter par la double
+confirmation de Brevo (liste 7, modèle 2, fixés dans `config/services.yaml`). Réglages faits une fois dans Brevo :
+domaine authentifié (code Brevo, DKIM `brevo1` et `brevo2`, DMARC existant gardé), expéditeur `noreply@hardwarehouse.fr`,
+clé API restreinte (Emails transactionnels et contact en écriture, rien d'autre).
+
+Dans `/var/www/hardwarehouse/.env.local`, avec un éditeur (`nano`), jamais avec `echo >>` :
+
+```bash
+BREVO_API_KEY=xkeysib-...
+MAILER_DSN=brevo+api://${BREVO_API_KEY}@default
+```
+
+- Sans `BREVO_API_KEY`, le formulaire s'affiche mais l'inscription répond que la newsletter est indisponible, sans erreur :
+  c'est le cas voulu en préproduction, qui garde aussi `MAILER_DSN=null://null`.
+- Au-delà de 50 e-mails de confirmation dans la journée, l'inscription répond aussi « indisponible » (journal `error`) :
+  le quota quotidien de Brevo reste aux e-mails des commandes.
+- Symfony relit `.env.local` à chaque requête, mais le worker Messenger garde l'ancien DSN : après la bascule,
+  `sudo systemctl restart hardwarehouse-messenger`.
+- Si le blocage des IP inconnues est actif dans Brevo (Sécurité, IP autorisées), y ajouter l'IP du VPS, l'IPv6 aussi s'il
+  sort en IPv6 : sinon Brevo refuse les appels, même avec une clé valide.
+- La clé expire le 17 décembre 2027, ou après 90 jours sans appel : sans aucun envoi pendant trois mois, en générer une
+  nouvelle.
+- Suivi des clics des e-mails transactionnels coupé dans Brevo (Réglages, Emails transactionnels) : les liens de
+  réinitialisation du mot de passe et des commandes ne passent pas par un domaine de Brevo.
+
+Mise en service, dans cet ordre : déployer le code, ajouter `BREVO_API_KEY`, s'inscrire avec sa propre adresse (e-mail
+de confirmation, clic, page `/fr/newsletter/confirmee`, contact dans la liste 7), puis se réinscrire avec la même
+adresse : le message doit rester le même, sans ligne d'erreur dans `var/log/`. Brevo ne documente pas ses réponses
+d'erreur : cet essai valide le traitement d'une adresse déjà inscrite. Ensuite, basculer `MAILER_DSN`, redémarrer le
+worker et vérifier un e-mail réel, par exemple une réinitialisation de mot de passe.
+
 ## Secrets GitHub Requis
 
 Dans `Settings > Secrets and variables > Actions` :
@@ -442,6 +475,8 @@ APP_ENV=prod
 APP_SECRET=votre-secret-32-caracteres-aleatoires
 DATABASE_URL="postgresql://user:password@127.0.0.1:5432/hardwarehouse_prod?serverVersion=16&charset=utf8"
 MAILER_DSN=smtp://localhost:587
+# Avec Brevo (section 6 de la configuration du serveur) : MAILER_DSN=brevo+api://${BREVO_API_KEY}@default
+BREVO_API_KEY=...
 
 # Sorties de stock : même valeur que la variable SHOP_API_TOKEN de l'API (openssl rand -hex 32)
 SHOP_API_TOKEN=...

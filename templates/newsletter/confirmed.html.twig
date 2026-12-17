@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'newsletter.title'|trans(domain = 'title') }} - HardWareHouse{% endblock %}
+
+{% block body %}
+    {# Brevo renvoie ici après le clic dans l'e-mail de confirmation : le contact est alors dans la liste #}
+    <div class="mx-auto my-8 w-full max-w-[880px] rounded-xl border border-secondary bg-white p-4 sm:p-8">
+        <h1>{{ 'newsletter.confirmed.heading'|trans }}</h1>
+        <p class="mt-2 text-ink">{{ 'newsletter.confirmed.text'|trans }}</p>
+        <p class="mt-6"><a href="{{ path('homepage') }}" class="font-semibold underline">{{ 'newsletter.confirmed.back'|trans }}</a></p>
+    </div>
+{% endblock %}
