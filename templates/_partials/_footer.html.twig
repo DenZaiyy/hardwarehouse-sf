@@ -129,7 +129,7 @@
                         <div class="hidden" aria-hidden="true">{{ form_row(newsletter.website) }}</div>
                         <button type="submit" class="w-full bg-gray-900 hover:bg-gray-700 text-white font-medium py-2 rounded transition-colors">{{ 'footer.newsletter.submit'|trans }}</button>
                         {# Article 13 du RGPD : informer au moment de la collecte #}
-                        <p class="mt-2 text-xs text-blue-200">{{ 'newsletter.notice'|trans }} <a href="{{ path('legal.privacy') }}" class="underline hover:text-white">{{ 'newsletter.privacy_link'|trans }}</a></p>
+                        <p class="mt-2 text-xs text-blue-200">{{ 'newsletter.notice'|trans }} <a href="{{ path('legal.privacy') }}" class="text-blue-300 underline hover:text-white transition-colors">{{ 'newsletter.privacy_link'|trans }}</a></p>
                     {{ form_end(newsletter) }}
                 </div>
             </details>
@@ -144,7 +144,7 @@
                     <div class="hidden" aria-hidden="true">{{ form_row(newsletter.website) }}</div>
                     <button type="submit" class="w-full bg-gray-900 hover:bg-gray-700 text-white text-sm font-medium py-2 rounded transition-colors">{{ 'footer.newsletter.submit'|trans }}</button>
                     {# Article 13 du RGPD : informer au moment de la collecte #}
-                    <p class="mt-2 text-xs text-blue-200">{{ 'newsletter.notice'|trans }} <a href="{{ path('legal.privacy') }}" class="underline hover:text-white">{{ 'newsletter.privacy_link'|trans }}</a></p>
+                    <p class="mt-2 text-xs text-blue-200">{{ 'newsletter.notice'|trans }} <a href="{{ path('legal.privacy') }}" class="text-blue-300 underline hover:text-white transition-colors">{{ 'newsletter.privacy_link'|trans }}</a></p>
                 {{ form_end(newsletter) }}
             </div>
         </section>
