@@ -47,3 +47,5 @@ legal:
     returns: { title: 'Returns and exchanges' }
 withdrawal:
     title: Withdrawal
+newsletter:
+    title: 'Subscription confirmed'

@@ -15,6 +15,13 @@ parameters:
     # SITE_INDEXABLE=1 dans .env.local la rétablit, sans redéploiement.
     env(SITE_INDEXABLE): '0'
 
+    # Newsletter par Brevo (double confirmation) : liste et modèle du compte, non secrets. La clé reste dans
+    # .env.local, jamais versionnée : sans elle, la newsletter s'affiche indisponible.
+    env(BREVO_API_KEY): ''
+    app.brevo.api_key: '%env(BREVO_API_KEY)%'
+    app.brevo.newsletter_list_id: 7
+    app.brevo.doi_template_id: 2
+
     # Identité du vendeur portée sur les factures. Valeurs fictives (projet d'examen), remplaçables par
     # les variables d'environnement du même nom ; vider INVOICE_NOTICE avec de vraies valeurs.
     app.invoice_seller:
@@ -50,6 +57,8 @@ services:
 when@test:
     parameters:
         app.gtm_id: 'GTM-TEST'
+        # Une clé factice : .env définit BREVO_API_KEY vide, qui l'emporterait sur un défaut env()
+        app.brevo.api_key: 'cle-de-test'
     services:
         # Seul le client de l'API du catalogue est simulé : les autres (Iconify…) restent réels
         App\Tests\Http\ApiMockResponseFactory: ~
@@ -62,6 +71,12 @@ when@test:
             class: Symfony\Component\HttpClient\MockHttpClient
             decorates: api.client
             arguments: ['@App\Tests\Http\ApiMockResponseFactory', '%env(API_BASE_URL)%']
+
+        # Aucun appel réel à Brevo pendant les tests : même fabrique de réponses, base de l'API de Brevo
+        brevo.client.mock:
+            class: Symfony\Component\HttpClient\MockHttpClient
+            decorates: brevo.client
+            arguments: ['@App\Tests\Http\ApiMockResponseFactory', 'https://api.brevo.com/v3/']
 
 when@dev:
     parameters:

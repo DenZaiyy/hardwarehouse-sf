@@ -140,8 +140,30 @@ En développement, Mailpit capture tous les e-mails envoyés par l'application e
 on vérifie un e-mail (contenu, pièces jointes, en-têtes) sans risque d'écrire à une vraie adresse. C'est le successeur
 maintenu de Mailhog, dont le développement est arrêté, et le service que propose la recette Symfony de Mailer. En
 test, le transport `null://null` n'envoie rien, et PHPUnit vérifie les e-mails produits. En production, les e-mails
-partent par le SMTP d'OVH, avec toujours l'adresse du compte authentifié en expéditeur : OVH bloque tout autre
-expéditeur. L'adresse d'un visiteur, sur le formulaire de contact, n'est donc qu'une adresse de réponse.
+partent par l'API de Brevo (question suivante), depuis `noreply@hardwarehouse.fr`, sur un domaine authentifié par DKIM.
+L'adresse d'un visiteur, sur le formulaire de contact, n'est qu'une adresse de réponse.
+
+### Pourquoi Brevo pour les e-mails et la newsletter ?
+
+Brevo, sous-traitant français déjà cité dans la politique de confidentialité, envoie les e-mails de la boutique et gère
+la newsletter, dans son offre gratuite (300 envois par jour). Les e-mails passent par le pont `symfony/brevo-mailer` en
+mode API (`brevo+api://`) : seul `MAILER_DSN` change, `MailerService` reste tel quel, et l'appel HTTPS évite des
+identifiants SMTP à part. La mise en service est décrite dans `DEPLOYMENT.md`.
+
+La newsletter confie la double confirmation à Brevo. `NewsletterSubscriber` appelle
+`POST /v3/contacts/doubleOptinConfirmation` (liste 7, modèle 2) : Brevo envoie l'e-mail de confirmation, garde la preuve
+du consentement et n'ajoute le contact qu'après le clic, puis renvoie vers `/fr/newsletter/confirmee` (`/en/newsletter/confirmed`
+en anglais). La boutique ne
+garde donc aucune liste d'inscrits, et la liste vit là où partent les campagnes. Une double confirmation faite par la
+boutique aurait demandé une table, des jetons et une synchronisation vers Brevo. Un formulaire hébergé par Brevo aurait
+ajouté des scripts tiers, à concilier avec la CSP par nonce et le consentement.
+
+Le formulaire du pied de page répond par le même message à toute adresse, que Brevo la connaisse déjà ou non (à
+vérifier par l'essai de mise en service, Brevo ne documentant pas ses erreurs). Il porte un jeton CSRF, le même champ
+piège `website` que l'inscription (rempli, la réponse reste la même, sans appel à Brevo), une mention qui renvoie à la
+politique de confidentialité, et deux limites : 3 soumissions par heure et par adresse IP, et 50 e-mails de confirmation
+par jour pour toute la boutique, pour garder le quota de Brevo aux e-mails des commandes. Sans clé, en préproduction, le
+formulaire s'affiche mais l'inscription répond que la newsletter est indisponible.
 
 ### Et la connexion avec Google ?
 
