@@ -134,7 +134,8 @@ final class NewsletterControllerTest extends WebTestCase
         $page = $this->client->request('GET', '/fr');
 
         foreach (['mobile', 'desktop'] as $variant) {
-            self::assertCount(1, $page->filter(\sprintf('form[name="newsletter_%s"] a[href$="/fr/confidentialite"]', $variant)), $variant);
+            // La couleur des liens du pied de page (text-blue-300) : la couleur globale des liens est celle de son fond
+            self::assertCount(1, $page->filter(\sprintf('form[name="newsletter_%s"] a.text-blue-300[href$="/fr/confidentialite"]', $variant)), $variant);
         }
     }
 
