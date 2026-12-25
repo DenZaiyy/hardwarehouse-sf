@@ -52,7 +52,7 @@ final readonly class AccountDeletionService
 
     private function inWithdrawalPeriod(User $user): bool
     {
-        // Quatorze jours après la livraison, plus un éventuel week-end : au-delà de vingt jours, aucun délai ne court
+        // Quatorze jours après la livraison, quatre de report au pire : au-delà de vingt jours, aucun délai ne court
         $since = $this->clock->now()->modify('-20 days');
         foreach ($this->orders->findDeliveredSinceForCustomer($user, $since) as $order) {
             if ($this->withdrawals->isOpen($order)) {
