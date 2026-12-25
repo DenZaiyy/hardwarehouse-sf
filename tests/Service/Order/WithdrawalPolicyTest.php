@@ -14,7 +14,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Délai de rétractation : ouvert avant la livraison, puis jusqu'à la fin du quatorzième jour après la livraison (heure
- * de Paris), reporté au lundi s'il finit un samedi ou un dimanche (articles L221-18 et L221-19 du Code de la consommation).
+ * de Paris), reporté au premier jour ouvrable s'il finit un samedi, un dimanche ou un jour férié (articles L221-18 et
+ * L221-19 du Code de la consommation).
  */
 final class WithdrawalPolicyTest extends TestCase
 {
@@ -48,6 +49,24 @@ final class WithdrawalPolicyTest extends TestCase
     public function testDeadlineEndingOnAWeekendMovesToMonday(string $deliveredAt, string $deadline): void
     {
         self::assertSame($deadline, new WithdrawalPolicy()->deadline($this->delivered($deliveredAt))?->format('Y-m-d'));
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function holidayDeadlines(): iterable
+    {
+        yield 'délai du samedi avant le lundi de Pâques, reporté au mardi' => ['2027-03-13 10:00:00', '2027-03-30'];
+        yield 'délai du vendredi 25 décembre, reporté au lundi' => ['2026-12-11 10:00:00', '2026-12-28'];
+        yield "délai du jeudi de l'Ascension, reporté au vendredi" => ['2027-04-22 10:00:00', '2027-05-07'];
+        yield 'délai du mercredi 14 juillet, reporté au jeudi' => ['2027-06-30 10:00:00', '2027-07-15'];
+        // Le plus long report : un férié le jeudi et le vendredi, puis le week-end
+        yield "délai du jeudi 7 mai de l'Ascension, suivi du 8 mai, reporté au lundi" => ['2043-04-23 10:00:00', '2043-05-11'];
+    }
+
+    #[DataProvider('holidayDeadlines')]
+    public function testDeadlineEndingOnAPublicHolidayMovesToTheNextWorkingDay(string $deliveredAt, string $deadline): void
+    {
+        // Le report garde la fin de journée, heure de Paris
+        self::assertSame($deadline.' 23:59:59', new WithdrawalPolicy()->deadline($this->delivered($deliveredAt))?->format('Y-m-d H:i:s'));
     }
 
     public function testDeliveredOrderWithoutDeliveryDateStaysOpen(): void

@@ -343,8 +343,9 @@ Stripe.
   (`OrderWithdrawal`). Cette page fait confirmer le nom du client, la commande et l'adresse de l'accusé, comme l'exige
   l'article 11 bis de la directive 2011/83 (modifiée par la directive 2023/2673). Son formulaire porte la référence
   qu'elle affiche : une recherche faite entre-temps dans un autre onglet ne fait jamais rétracter une autre commande.
-  Le délai (`WithdrawalPolicy`) court jusqu'à la fin du quatorzième jour après la livraison, reporté au lundi s'il finit
-  un week-end. Les jours fériés ne sont pas reportés, une limite assumée. L'accusé de réception part aussitôt par
+  Le délai (`WithdrawalPolicy`) court jusqu'à la fin du quatorzième jour après la livraison, prorogé jusqu'au premier
+  jour ouvrable s'il expire un samedi, un dimanche ou l'un des onze jours fériés légaux (article L221-19,
+  `FrenchPublicHolidays`, Pâques calculé sans l'extension calendar). L'accusé de réception part aussitôt par
   e-mail, avec la déclaration et sa date. S'il ne peut pas partir, la rétractation reste enregistrée, le client en est
   averti, et l'alerte le signale à l'administrateur. Un compte ne se supprime pas tant qu'une commande livrée est dans
   son délai : sans e-mail, le client ne pourrait plus se rétracter en ligne.
